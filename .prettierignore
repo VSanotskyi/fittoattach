@@ -1,0 +1,9 @@
+/.next/
+/out/
+/coverage/
+/playwright-report/
+/test-results/
+/docs/uk/
+/next-env.d.ts
+/pnpm-lock.yaml
+*.tsbuildinfo

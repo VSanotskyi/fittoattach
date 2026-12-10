@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+if ! command -v pnpm >/dev/null 2>&1; then
+  PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+  export PATH
+fi
+
+if ! command -v pnpm >/dev/null 2>&1; then
+  printf '%s\n' 'Fit to Attach: pnpm is required for pre-commit. See README.md.' >&2
+  exit 1
+fi
+
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test:all
