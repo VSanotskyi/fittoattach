@@ -25,6 +25,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Prioritize organic search as described in [docs/seo.md](docs/seo.md). Treat mobile performance as a release requirement; do not add meta keywords.
 - Preserve static export. Do not add server runtime features, API routes for uploads, accounts, storage, or new dependencies without a task-specific reason and approval for an architectural change.
 - Look in `src/components/ui/` first for shared UI. Add only the shadcn/ui primitives needed by the feature. Keep product copy and logic outside these primitives.
+- Use the same component variant for actions with the same role. Use the shared shadcn/ui `Button` with its `variant` and `size` props. Use an accent variant for the primary action, a lower-emphasis variant for secondary actions, and a shared icon size for icon-only buttons.
+- Keep button colors, borders, radii, typography, padding, and hover, focus, and disabled states in the shared component or theme. Check existing variants before adding a style there. Use local `className` only for layout, such as width or alignment. Preserve visible keyboard focus.
+- After processing, "Save JPEG" is the primary action and "Choose a photo" is secondary. Use the shared `Select` for "Output format" and reserve `Button` styles for buttons.
 - Choose UI icons from the Lucide set in the [shadcn icons directory](https://www.shadcn.io/icons) and use named imports from `lucide-react`. Do not hand-draw a duplicate SVG or mix icon sets. Keep the brand logo separate.
 - Keep image processing separate from React, routes, and dictionaries. Pass error codes to the UI for translation. Never send user files, filenames, or their metadata to a server or analytics provider.
 - Keep locale URLs and metadata in sync. Update all supported dictionaries when adding user-facing text. EN stays at `/`; do not redirect based on browser language or location.
