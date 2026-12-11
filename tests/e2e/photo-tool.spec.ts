@@ -1,0 +1,1137 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  imageFormats,
+  MAX_OUTPUT_BYTES,
+  outputExtensions,
+  type OutputMime,
+} from "../../src/lib/image-processing";
+import { inspectImage } from "../../src/lib/image-processing/inspect";
+
+const originalMessage = "This file is already within 2 MB. Use the original.";
+
+async function fixture(
+  page: Page,
+  kind:
+    "jpeg" | "portrait" | "large" | "overEdge" | "png" | "webp" | "largeWebp",
+) {
+  const base64 = await page.evaluate((kind) => {
+    const canvas = document.createElement("canvas");
+    const oriented =
+      kind === "portrait" || kind === "large" || kind === "largeWebp";
+    canvas.width =
+      kind === "large"
+        ? 8000
+        : kind === "overEdge"
+          ? 8193
+          : oriented
+            ? 2400
+            : 64;
+    canvas.height = kind === "large" ? 6000 : oriented ? 1600 : 48;
+    const context = canvas.getContext("2d")!;
+    if (oriented) {
+      const image = context.createImageData(
+        canvas.width,
+        kind === "large" ? 1600 : canvas.height,
+      );
+      let seed = 123;
+      for (let index = 0; index < image.data.length; index += 4) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        image.data[index] = seed >>> 24;
+        image.data[index + 1] = (seed >>> 16) & 255;
+        image.data[index + 2] = (seed >>> 8) & 255;
+        image.data[index + 3] = 255;
+      }
+      context.putImageData(image, 0, 0);
+      context.translate(0, canvas.height);
+      context.rotate(-Math.PI / 2);
+      context.scale(canvas.height / 1600, canvas.width / 2400);
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, 1600, 160);
+      context.fillStyle = "#000";
+      context.fillRect(40, 90, 300, 40);
+      context.font = "28px sans-serif";
+      context.fillText("Synthetic portrait - small text", 40, 55);
+    } else {
+      context.fillStyle = "#e32";
+      context.fillRect(0, 0, kind === "webp" ? 64 : 32, 48);
+    }
+    return canvas
+      .toDataURL(
+        kind === "webp" || kind === "largeWebp"
+          ? "image/webp"
+          : kind === "png"
+            ? "image/png"
+            : "image/jpeg",
+        kind === "large" ? 0.85 : 1,
+      )
+      .split(",")[1];
+  }, kind);
+
+  const bytes = Buffer.from(base64, "base64");
+  if (kind !== "portrait" && kind !== "large") return bytes;
+
+  const exif = Buffer.from(
+    "ffe100224578696600004d4d002a00000008000101120003000000010006000000000000",
+    "hex",
+  );
+  return Buffer.concat([bytes.subarray(0, 2), exif, bytes.subarray(2)]);
+}
+
+async function select(
+  page: Page,
+  name: string,
+  mimeType: string,
+  buffer: Buffer,
+) {
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name, mimeType, buffer });
+}
+
+async function chooseFormat(page: Page, format: "JPEG" | "PNG" | "WebP") {
+  await page.getByRole("combobox", { name: "Output format" }).click();
+  await page.getByRole("option", { name: format, exact: true }).click();
+}
+
+async function save(page: Page, output: OutputMime = "image/jpeg") {
+  const format = imageFormats[output];
+  const link = page.getByRole("link", { name: `Save ${format}` });
+  await expect(link).toBeVisible();
+  const blob = await link.evaluate(async (element) => {
+    const response = await fetch((element as HTMLAnchorElement).href);
+    const blob = await response.blob();
+    return { type: blob.type, size: blob.size };
+  });
+  expect(blob.type).toBe(output);
+  expect(blob.size).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+  const divisor =
+    blob.size >= 1_000_000 ? 1_000_000 : blob.size >= 1_000 ? 1_000 : 1;
+  const size = new Intl.NumberFormat("en", {
+    style: "unit",
+    unit:
+      divisor === 1_000_000
+        ? "megabyte"
+        : divisor === 1_000
+          ? "kilobyte"
+          : "byte",
+    unitDisplay: "short",
+    maximumFractionDigits: 2,
+  }).format(blob.size / divisor);
+  await expect(
+    page
+      .getByText(`${format} · ${size}`, {
+        exact: true,
+      })
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
+
+  const downloading = page.waitForEvent("download");
+  await link.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe(
+    `fit-to-attach.${outputExtensions[output]}`,
+  );
+  const path = test.info().outputPath(download.suggestedFilename());
+  await download.saveAs(path);
+  const bytes = await readFile(path);
+  expect(bytes.length).toBe(blob.size);
+  expect(inspectImage(bytes)).toMatchObject({ mime: output });
+  return { bytes, path };
+}
+
+async function checkAttachment(page: Page, path: string) {
+  await page.setContent(
+    '<form><label>Test attachment <input type="file" accept="image/jpeg"></label></form>',
+  );
+  const input = page.getByLabel("Test attachment");
+  await input.setInputFiles(path);
+  return input.evaluate(async (element: HTMLInputElement) => {
+    const file = element.files![0];
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d")!;
+    context.drawImage(bitmap, 0, 0);
+    bitmap.close();
+
+    function pixel(x: number, y: number) {
+      return Array.from(context.getImageData(x, y, 1, 1).data);
+    }
+
+    const textContrast = context.getImageData(
+      Math.floor(canvas.width * 0.025),
+      Math.floor(canvas.height * 0.011),
+      Math.max(1, Math.floor(canvas.width * 0.28)),
+      Math.max(1, Math.floor(canvas.height * 0.013)),
+    ).data;
+    const ink = textContrast.filter(
+      (channel, index) => index % 4 === 0 && channel < 64,
+    ).length;
+    const paper = textContrast.filter(
+      (channel, index) => index % 4 === 0 && channel > 220,
+    ).length;
+
+    return {
+      ink,
+      paper,
+      type: file.type,
+      size: file.size,
+      width: canvas.width,
+      height: canvas.height,
+      rightPixel: pixel(
+        Math.max(0, canvas.width - 3),
+        Math.min(3, canvas.height - 1),
+      ),
+      topMark: pixel(
+        Math.floor(canvas.width / 10),
+        Math.floor(canvas.height * 0.045),
+      ),
+    };
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+for (const { route, locale, choose, empty, key } of [
+  {
+    route: "/",
+    locale: "uk-UA",
+    choose: "Choose a photo",
+    empty: "No file selected",
+    key: "Enter",
+  },
+  {
+    route: "/uk/",
+    locale: "en-US",
+    choose: "Обрати фото",
+    empty: "Файл не вибрано",
+    key: "Space",
+  },
+]) {
+  test.describe(`photo picker at ${route} with browser locale ${locale}`, () => {
+    test.use({ locale, viewport: { width: 320, height: 740 } });
+
+    test(`opens with ${key} and shows the file name at 320 px`, async ({
+      page,
+    }) => {
+      await page.goto(route);
+      const button = page.getByRole("button", { name: choose, exact: true });
+      const fileStatus = page.locator("#photo-file-status");
+      await expect(fileStatus).toHaveText(empty);
+      await expect(page.locator('input[type="file"]')).toBeHidden();
+
+      const name = "Фото-" + "long".repeat(30) + ".webp";
+      const buffer = await fixture(page, "webp");
+      const opening = page.waitForEvent("filechooser");
+      await button.press(key);
+      await (await opening).setFiles({ name, mimeType: "image/webp", buffer });
+      await expect(fileStatus).toHaveText(name);
+      const saveLink = page.locator("a[download]");
+      await expect(saveLink).toHaveAttribute("href", /^blob:/);
+      const firstUrl = await saveLink.getAttribute("href");
+      await expect(page.locator('input[type="file"]')).toHaveValue("");
+
+      const repeat = page.waitForEvent("filechooser");
+      await button.press(key);
+      await (await repeat).setFiles({ name, mimeType: "image/webp", buffer });
+      await expect(saveLink).not.toHaveAttribute("href", firstUrl!);
+      await expect(saveLink).toHaveAttribute("href", /^blob:/);
+
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(320);
+    });
+  });
+}
+
+test("uses the original WebP and only offers a download for its JPEG conversion", async ({
+  page,
+}) => {
+  const source = await fixture(page, "webp");
+  expect(inspectImage(source)).toMatchObject({ mime: "image/webp" });
+  expect(source.length).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+  await select(page, "mislabeled.jpg", "image/jpeg", source);
+  const format = page.getByRole("combobox", { name: "Output format" });
+  await expect(format).toHaveText("JPEG");
+  const unchanged = page.getByText(originalMessage, { exact: true });
+  const download = page.locator("a[download]");
+  const tool = page.locator('div[data-slot="card"]').filter({ has: format });
+  const previewCards = tool.getByRole("heading", { level: 3 });
+
+  await chooseFormat(page, "WebP");
+  await expect(unchanged).toBeVisible();
+  await expect(previewCards).toHaveText(["Original"]);
+  await expect(download).toHaveCount(0);
+  await expect(format).toBeEnabled();
+  await format.click();
+  await expect(page.getByRole("option")).toHaveText(["JPEG", "PNG", "WebP"]);
+  await page.getByRole("option", { name: "JPEG", exact: true }).click();
+
+  await expect(page.getByText(/^WebP · /)).toBeVisible();
+  await expect(previewCards).toHaveText(["Original", "Ready JPEG"]);
+  await expect(
+    page.getByText(
+      "The JPEG is larger than the original, but still fits the 2 MB limit.",
+    ),
+  ).toBeVisible();
+  const { bytes } = await save(page);
+  expect(bytes.length).toBeGreaterThan(source.length);
+  const jpegUrl = (await download.getAttribute("href"))!;
+
+  await chooseFormat(page, "WebP");
+  await expect(unchanged).toBeVisible();
+  await expect(previewCards).toHaveText(["Original"]);
+  await expect(download).toHaveCount(0);
+  expect(
+    await page.evaluate(async (url) => {
+      try {
+        await fetch(url);
+        return true;
+      } catch {
+        return false;
+      }
+    }, jpegUrl),
+  ).toBe(false);
+});
+
+test("saves a newly compressed WebP when the original WebP is over 2 MB", async ({
+  page,
+}) => {
+  const source = await fixture(page, "largeWebp");
+  expect(inspectImage(source)).toMatchObject({ mime: "image/webp" });
+  expect(source.length).toBeGreaterThan(MAX_OUTPUT_BYTES);
+  await select(page, "large.webp", "image/webp", source);
+  await chooseFormat(page, "WebP");
+  await expect(page.getByRole("heading", { name: "Ready WebP" })).toBeVisible();
+  const { bytes } = await save(page, "image/webp");
+  expect(bytes.length).toBeLessThan(source.length);
+});
+
+test("decodes HEIC locally even when the page browser decoder rejects it", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const create = window.createImageBitmap.bind(window);
+    window.createImageBitmap = (async (
+      ...args: Parameters<typeof createImageBitmap>
+    ) => {
+      const source = args[0];
+      if (source instanceof Blob && /^image\/hei[cf]$/.test(source.type)) {
+        throw new DOMException("Native HEIC unavailable", "InvalidStateError");
+      }
+      return Reflect.apply(create, window, args);
+    }) as typeof createImageBitmap;
+  });
+  await page.goto("/");
+  await select(
+    page,
+    "photo.heic",
+    "image/heic",
+    await readFile("tests/fixtures/synthetic.heic"),
+  );
+  await expect(page.getByText(/^HEIC · /)).toBeVisible();
+  await page.getByRole("button", { name: "Open preview: Original" }).click();
+  const preview = page.getByRole("dialog").getByRole("img");
+  await expect
+    .poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(64);
+  await page.keyboard.press("Escape");
+  await save(page);
+});
+
+for (const [format, label] of [
+  ["bmp", "BMP"],
+  ["avif", "AVIF"],
+] as const) {
+  test(`converts a synthetic ${label} to JPEG`, async ({ page }) => {
+    await page.goto("/");
+    await select(
+      page,
+      `photo.${format}`,
+      `image/${format}`,
+      await readFile(`tests/fixtures/synthetic.${format}`),
+    );
+    await expect(page.getByText(new RegExp(`^${label} · `))).toBeVisible();
+    await save(page);
+  });
+}
+
+test("requires confirmation before keeping only the first GIF frame", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const single = Buffer.from(
+    "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+    "base64",
+  );
+  const frame = single.subarray(single.indexOf(0x2c), -1);
+  const animated = Buffer.concat([
+    single.subarray(0, -1),
+    frame,
+    Buffer.from([0x3b]),
+  ]);
+  await select(page, "photo.gif", "image/gif", animated);
+  await expect(page.getByText(/Only the first frame/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Use first frame" }).click();
+  await expect(page.getByText(/transparent areas/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  await save(page);
+});
+
+test("keeps an unchanged JPEG local without offering a copy", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url())) requests.push(request.url());
+  });
+  const input = await fixture(page, "jpeg");
+  await select(page, "private-name.jpg", "image/jpeg", input);
+  await expect(page.locator("#photo-file-status")).toHaveText(
+    "private-name.jpg",
+  );
+  await expect(page.getByText(originalMessage, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Ready JPEG", exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await expect(page.getByText(/larger than the original/)).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
+test("compresses a large EXIF-oriented portrait upright", async ({ page }) => {
+  const input = await fixture(page, "portrait");
+  expect(input.length).toBeGreaterThan(MAX_OUTPUT_BYTES);
+  await select(page, "portrait.jpg", "image/jpeg", input);
+  const { path } = await save(page);
+  const image = await checkAttachment(page, path);
+  expect(image.height).toBeGreaterThan(image.width);
+  expect(image.height / image.width).toBeCloseTo(1.5, 2);
+  expect(image.topMark[0]).toBeLessThan(30);
+});
+
+test("resizes a 48 MP JPEG and preserves its EXIF orientation and detail", async ({
+  page,
+}) => {
+  const input = await fixture(page, "large");
+  expect(input.length).toBeGreaterThan(MAX_OUTPUT_BYTES);
+  expect(input.length).toBeLessThan(32 * 1024 * 1024);
+  await select(page, "48mp.jpg", "image/jpeg", input);
+  const { path } = await save(page);
+  const image = await checkAttachment(page, path);
+  expect(image.height).toBe(4096);
+  expect(image.ink).toBeGreaterThan(100);
+  expect(image.paper).toBeGreaterThan(image.ink);
+  expect(image.height / image.width).toBeCloseTo(4 / 3, 2);
+  expect(image.topMark[0]).toBeLessThan(30);
+});
+
+test("rejects a JPEG wider than the decode limit", async ({ page }) => {
+  const input = await fixture(page, "overEdge");
+  await select(page, "wide.jpg", "image/jpeg", input);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "8,192 pixels per side",
+  );
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
+});
+
+test("waits for explicit consent before replacing transparency with white", async ({
+  page,
+}) => {
+  const input = await fixture(page, "png");
+  await select(page, "alpha.png", "image/png", input);
+  await expect(
+    page.getByText(/replace them with a white background/),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Processing photo...", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Open preview: Original" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(
+    page.getByText(/replace them with a white background/),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Choose a photo" }),
+  ).toBeFocused();
+  await expect(
+    page.getByText("No file selected", { exact: true }),
+  ).toBeVisible();
+
+  await select(page, "alpha.png", "image/png", input);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  const { path } = await save(page);
+  expect((await checkAttachment(page, path)).rightPixel).toEqual([
+    255, 255, 255, 255,
+  ]);
+});
+
+test("replaces a previous result and reports corrupted and unsupported input", async ({
+  page,
+}) => {
+  const image = await fixture(page, "jpeg");
+  await select(page, "valid.webp", "image/webp", await fixture(page, "webp"));
+  const saveLink = page.getByRole("link", { name: "Save JPEG" });
+  const url = (await saveLink.getAttribute("href"))!;
+  await select(page, "broken.jpg", "image/jpeg", image.subarray(0, -2));
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toHaveCount(1);
+  await expect(alert).toContainText("could not be read");
+  await expect(
+    page.getByRole("heading", { name: "Original", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Processing photo...", { exact: true }),
+  ).toHaveCount(0);
+  await expect(saveLink).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      async (url) =>
+        fetch(url).then(
+          () => false,
+          () => true,
+        ),
+      url,
+    ),
+  ).toBe(true);
+  await select(
+    page,
+    "broken.heic",
+    "image/heic",
+    Buffer.from("000000186674797068656963", "hex"),
+  );
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "could not be read",
+  );
+
+  await select(page, "photo.svg", "image/svg+xml", Buffer.from("<svg/>"));
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "unsupported",
+  );
+});
+
+test("reports a localized encoder failure and recovers on the next photo", async ({
+  page,
+}) => {
+  await page.goto("/uk/");
+  const source = await fixture(page, "webp");
+  await page.evaluate(() => {
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      if (type === "image/jpeg") {
+        HTMLCanvasElement.prototype.toBlob = toBlob;
+        callback(null);
+        return;
+      }
+      toBlob.call(this, callback, type, quality);
+    };
+  });
+
+  await select(page, "failed.webp", "image/webp", source);
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toHaveText(
+    "Браузер не зміг створити файл JPEG. Спробуй інший формат або фото.",
+  );
+  await expect(page.locator("a[download]")).toHaveCount(0);
+
+  await select(page, "replacement.webp", "image/webp", source);
+  await expect(alert).toHaveCount(0);
+  const saveLink = page.getByRole("link", { name: "Зберегти JPEG" });
+  await expect(saveLink).toBeVisible();
+  const downloading = page.waitForEvent("download");
+  await saveLink.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("fit-to-attach.jpg");
+  const bytes = await readFile((await download.path())!);
+  expect(bytes.length).toBeGreaterThan(0);
+  expect(bytes.length).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+  expect(inspectImage(bytes)).toMatchObject({ mime: "image/jpeg" });
+});
+
+test("reports an unreachable limit when the encoder stays over budget", async ({
+  page,
+}) => {
+  const image = await fixture(page, "png");
+  const jpeg = await fixture(page, "jpeg");
+  await page.evaluate(
+    ({ size, bytes }) => {
+      HTMLCanvasElement.prototype.toBlob = (callback) => {
+        callback(
+          new Blob(
+            [Uint8Array.from(bytes), new Uint8Array(size - bytes.length)],
+            { type: "image/jpeg" },
+          ),
+        );
+      };
+    },
+    { size: MAX_OUTPUT_BYTES + 1, bytes: Array.from(jpeg) },
+  );
+  await select(page, "alpha.png", "image/png", image);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "could not fit",
+  );
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
+});
+
+test("clears the previous download while an oversized PNG fails to fit", async ({
+  page,
+}) => {
+  const png = await fixture(page, "png");
+  const source = Buffer.concat([png, Buffer.alloc(MAX_OUTPUT_BYTES)]);
+  await select(page, "oversized.png", "image/png", source);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  const jpeg = page.getByRole("link", { name: "Save JPEG" });
+  await expect(jpeg).toBeVisible();
+  const jpegUrl = await jpeg.getAttribute("href");
+
+  await page.evaluate((size) => {
+    const overBudget = new Blob([new Uint8Array(size)], { type: "image/png" });
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      if (type !== "image/png")
+        return toBlob.call(this, callback, type, quality);
+      window.addEventListener(
+        "release-png",
+        () => {
+          HTMLCanvasElement.prototype.toBlob = function (
+            finish,
+            requestedType,
+            requestedQuality,
+          ) {
+            if (requestedType === "image/png") finish(overBudget);
+            else toBlob.call(this, finish, requestedType, requestedQuality);
+          };
+          callback(overBudget);
+        },
+        { once: true },
+      );
+      document.body.dataset.encoding = "held";
+    };
+  }, MAX_OUTPUT_BYTES + 1);
+
+  await chooseFormat(page, "PNG");
+  await expect(page.locator("body")).toHaveAttribute("data-encoding", "held");
+  await expect(
+    page.getByText("Processing photo...", { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("release-png")));
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "could not fit",
+  );
+  await expect(
+    page.getByRole("combobox", { name: "Output format" }),
+  ).toBeEnabled();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (url) =>
+        fetch(url!).then(
+          () => true,
+          () => false,
+        ),
+      jpegUrl,
+    ),
+  ).toBe(false);
+});
+
+async function holdJpegEncoding(page: Page) {
+  await page.evaluate(() => {
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...options) {
+      window.addEventListener(
+        "release-encode",
+        () => toBlob.call(this, callback, ...options),
+        { once: true },
+      );
+      document.body.dataset.encoding = "held";
+    };
+  });
+}
+
+test("shows processing, then previews each photo and restores keyboard focus", async ({
+  page,
+}) => {
+  const png = await fixture(page, "png");
+  await holdJpegEncoding(page);
+  await select(page, "alpha.png", "image/png", png);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-encoding", "held");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Processing photo..." }),
+  ).toBeAttached();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Open preview: Ready JPEG" }),
+  ).toHaveCount(0);
+
+  await page.evaluate(() => window.dispatchEvent(new Event("release-encode")));
+  await expect(
+    page.getByText("Processing photo...", { exact: true }),
+  ).toHaveCount(0);
+  const { bytes } = await save(page);
+
+  for (const [label, key, mime, size] of [
+    ["Original", "Enter", "image/png", png.length],
+    ["Ready JPEG", "Space", "image/jpeg", bytes.length],
+  ] as const) {
+    const trigger = page.getByRole("button", {
+      name: `Open preview: ${label}`,
+    });
+    await trigger.press(key);
+    const dialog = page.getByRole("dialog", { name: label });
+    const close = dialog.getByRole("button", { name: "Close preview" });
+    await expect(close).toBeFocused();
+    const photo = dialog.getByRole("img", { name: label });
+    expect(
+      await photo.evaluate(async (image: HTMLImageElement) => {
+        const blob = await (await fetch(image.src)).blob();
+        return { type: blob.type, size: blob.size };
+      }),
+    ).toEqual({ type: mime, size });
+    await close.press(label === "Original" ? "Escape" : "Enter");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test("shows readable sizes, and closes icon-only previews outside but not inside", async ({
+  page,
+}) => {
+  const png = await fixture(page, "png");
+  await select(page, "alpha.jpg", "image/jpeg", png);
+  await expect(page.getByText(/^PNG · /)).toBeVisible();
+  await page.getByRole("button", { name: "Use white background" }).click();
+  const trigger = page.getByRole("button", {
+    name: "Open preview: Ready JPEG",
+  });
+  await expect(
+    page.getByRole("heading", { name: "Original", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Ready JPEG", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/HEIC\/HEIF · Output up to 2 MB/)).toBeVisible();
+  await expect(page.getByText(/Input format:/)).toHaveCount(0);
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Ready JPEG" });
+  const close = dialog.getByRole("button", { name: "Close preview" });
+  await expect(close).toHaveText("");
+  await expect(close.locator('svg.lucide-x[aria-hidden="true"]')).toHaveCount(
+    1,
+  );
+  await dialog.getByRole("img").click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("discarded processing cannot replace a new selection", async ({
+  page,
+}) => {
+  const png = await fixture(page, "png");
+  const jpeg = await fixture(page, "jpeg");
+  await holdJpegEncoding(page);
+  await select(page, "first.png", "image/png", png);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-encoding", "held");
+
+  const before = page.getByRole("button", { name: "Open preview: Original" });
+  await before.click();
+  const staleUrl = (await page
+    .getByRole("dialog")
+    .getByRole("img")
+    .getAttribute("src"))!;
+  await page.keyboard.press("Escape");
+  await select(page, "second.jpg", "image/jpeg", jpeg);
+  await expect(page.getByText("second.jpg")).toBeVisible();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("release-encode")));
+  await expect(page.getByText(originalMessage, { exact: true })).toBeVisible();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (url) =>
+        fetch(url).then(
+          () => false,
+          () => true,
+        ),
+      staleUrl,
+    ),
+  ).toBe(true);
+});
+
+test("fits German preview cards and the save action in two columns at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/de/");
+  await select(
+    page,
+    "langes-foto.png",
+    "image/png",
+    await fixture(page, "png"),
+  );
+  await expect(page.getByText(/transparente Bereiche/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.getByRole("button", { name: /weißen hintergrund/i }).click();
+  const before = page.getByRole("button", {
+    name: "Fotovorschau öffnen: Original",
+  });
+  const after = page.getByRole("button", {
+    name: "Fotovorschau öffnen: Fertiges JPEG",
+  });
+  const save = page.getByRole("link", { name: "JPEG speichern" });
+  await expect(before).toBeVisible();
+  await expect(after).toBeVisible();
+  await expect(
+    before.locator('svg.lucide-fullscreen[aria-hidden="true"]'),
+  ).toBeVisible();
+  await expect(
+    after.locator('svg.lucide-fullscreen[aria-hidden="true"]'),
+  ).toBeVisible();
+  await expect(save).toBeVisible();
+
+  const left = (await before.boundingBox())!;
+  const right = (await after.boundingBox())!;
+  const action = (await save.boundingBox())!;
+  expect(left.y).toBe(right.y);
+  expect(left.x + left.width).toBeLessThan(right.x);
+  expect(action.y).toBeGreaterThan(right.y + right.height);
+  const tool = page.locator('div[data-slot="card"]').filter({ has: save });
+  const width = await tool.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return (
+      element.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight)
+    );
+  });
+  expect(action.width).toBeCloseTo(width, 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await after.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Fotovorschau schließen" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await select(
+    page,
+    "bereits-passend.jpg",
+    "image/jpeg",
+    await fixture(page, "jpeg"),
+  );
+  await expect(
+    page.getByText(
+      "Die Datei ist bereits höchstens 2 MB groß. Verwende das Original.",
+      {
+        exact: true,
+      },
+    ),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
+for (const width of [320, 1280]) {
+  test(`opens an opaque format menu and keeps an unchanged PNG at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const png = await fixture(page, "png");
+    await select(page, "original.png", "image/png", png);
+    const format = page.getByRole("combobox", { name: "Output format" });
+    await expect(
+      page.getByText("Вихідний формат", { exact: true }),
+    ).toHaveCount(0);
+    await expect(format).toHaveText("JPEG");
+    await expect(
+      page.getByRole("button", { name: "Use white background" }),
+    ).toBeVisible();
+    await expect(page.locator("a[download]")).toHaveCount(0);
+    await page.getByRole("button", { name: "Use white background" }).click();
+    await save(page);
+
+    const trigger = (await format.boundingBox())!;
+    const saveButton = (await page
+      .getByRole("link", { name: "Save JPEG" })
+      .boundingBox())!;
+    expect(trigger.height).toBe(saveButton.height);
+
+    await page.evaluate(({ x, y, height }) => {
+      const backdrop = document.createElement("span");
+      backdrop.id = "format-menu-backdrop";
+      backdrop.textContent = "Page text behind the format menu";
+      backdrop.style.position = "fixed";
+      backdrop.style.color = "var(--popover-foreground)";
+      backdrop.style.left = `${x + 4}px`;
+      backdrop.style.top = `${y + height + 8}px`;
+      document.querySelector("main")!.append(backdrop);
+    }, trigger);
+    const backdrop = page.locator("#format-menu-backdrop");
+    await expect(backdrop).toBeVisible();
+
+    await format.press("Enter");
+    const menu = page.getByRole("listbox");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute("data-side", "bottom");
+    const styles = await menu.evaluate(async (content) => {
+      await Promise.all(
+        content
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      );
+      const style = getComputedStyle(content);
+      const context = document.createElement("canvas").getContext("2d")!;
+      context.fillStyle = style.backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return {
+        backgroundAlpha: context.getImageData(0, 0, 1, 1).data[3],
+        opacity: style.opacity,
+        foreground: style.color,
+        popoverForeground: getComputedStyle(
+          document.getElementById("format-menu-backdrop")!,
+        ).color,
+      };
+    });
+    expect(styles).toMatchObject({ backgroundAlpha: 255, opacity: "1" });
+    expect(styles.foreground).toBe(styles.popoverForeground);
+    expect(styles.foreground).not.toBe("");
+
+    const popup = (await menu.boundingBox())!;
+    const backgroundText = (await backdrop.boundingBox())!;
+    expect(backgroundText.x).toBeGreaterThanOrEqual(popup.x);
+    expect(backgroundText.x).toBeLessThan(popup.x + popup.width);
+    expect(backgroundText.y).toBeGreaterThanOrEqual(popup.y);
+    expect(backgroundText.y + backgroundText.height).toBeLessThanOrEqual(
+      popup.y + popup.height,
+    );
+    for (const name of ["JPEG", "PNG", "WebP"]) {
+      await expect(
+        menu.getByRole("option", { name, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+    }
+    await expect(
+      menu
+        .getByRole("option", { name: "JPEG", selected: true })
+        .locator("svg.lucide-check"),
+    ).toBeVisible();
+    expect(popup.width).toBeGreaterThanOrEqual(trigger.width);
+    expect(popup.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await page.keyboard.press("Escape");
+    await backdrop.evaluate((node) => node.remove());
+    await expect(menu).toBeHidden();
+    await expect(format).toBeFocused();
+    await expect(format).toHaveCSS("outline-width", "2px");
+    await expect(format).toHaveCSS("outline-style", "solid");
+    await expect(format).toHaveCSS("box-shadow", "none");
+    await expect(format).toHaveText("JPEG");
+
+    await format.press("Space");
+    await expect(page.getByRole("option", { name: "JPEG" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    const pngOption = page.getByRole("option", { name: "PNG" });
+    await expect(pngOption).toBeFocused();
+    await expect(pngOption).not.toHaveCSS(
+      "background-color",
+      "rgba(0, 0, 0, 0)",
+    );
+    await page.keyboard.press("Enter");
+    await expect(format).toHaveText("PNG");
+    await expect(
+      page.getByText(originalMessage, { exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("a[download]")).toHaveCount(0);
+    await chooseFormat(page, "WebP");
+    const webp = await save(page, "image/webp");
+    const attached = await checkAttachment(page, webp.path);
+    expect(attached.rightPixel[3]).toBe(0);
+
+    await page.goto("/uk/");
+    await select(page, "original.png", "image/png", png);
+    await expect(
+      page.getByRole("combobox", { name: "Вихідний формат" }),
+    ).toBeVisible();
+    await expect(page.getByText("Output format", { exact: true })).toHaveCount(
+      0,
+    );
+  });
+}
+
+async function oversizedTransparentPng(page: Page) {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1100;
+    canvas.height = 900;
+    const context = canvas.getContext("2d")!;
+    const pixels = context.createImageData(canvas.width, canvas.height);
+    let seed = 123;
+    for (let index = 0; index < pixels.data.length; index += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      pixels.data[index] = seed >>> 24;
+      pixels.data[index + 1] = (seed >>> 16) & 255;
+      pixels.data[index + 2] = (seed >>> 8) & 255;
+      pixels.data[index + 3] = (index / 4) % canvas.width < 1036 ? 255 : 0;
+    }
+    context.putImageData(pixels, 0, 0);
+    return canvas.toDataURL().split(",")[1];
+  });
+  const source = Buffer.from(png, "base64");
+  expect(source.length).toBeGreaterThan(MAX_OUTPUT_BYTES);
+  return source;
+}
+
+test("automatically reduces an oversized transparent PNG and clears stale downloads", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const source = await oversizedTransparentPng(page);
+  await select(page, "noise.png", "image/png", source);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  const jpeg = page.getByRole("link", { name: "Save JPEG" });
+  await expect(jpeg).toBeVisible();
+  const jpegUrl = await jpeg.getAttribute("href");
+
+  await chooseFormat(page, "PNG");
+  const pngLink = page.getByRole("link", { name: "Save PNG" });
+  await expect(pngLink).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Reduce resolution" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cancel" })).toHaveCount(0);
+  await expect(jpeg).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (url) =>
+        fetch(url!).then(
+          () => true,
+          () => false,
+        ),
+      jpegUrl,
+    ),
+  ).toBe(false);
+  const { bytes, path } = await save(page, "image/png");
+  expect(inspectImage(bytes)).toMatchObject({
+    mime: "image/png",
+    width: 825,
+    height: 675,
+  });
+  expect((await checkAttachment(page, path)).rightPixel[3]).toBe(0);
+});
+
+test("discards an oversized PNG retry after switching to WebP", async ({
+  page,
+}) => {
+  const source = await oversizedTransparentPng(page);
+  await select(page, "noise.png", "image/png", source);
+  await expect(
+    page.getByRole("button", { name: "Use white background" }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    let pngEncodes = 0;
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      if (type !== "image/png" || ++pngEncodes !== 2) {
+        toBlob.call(this, callback, type, quality);
+        return;
+      }
+
+      toBlob.call(
+        this,
+        (blob) => {
+          window.addEventListener("release-png-retry", () => callback(blob), {
+            once: true,
+          });
+          document.body.dataset.pngRetry = String(blob?.size ?? 0);
+        },
+        type,
+      );
+    };
+
+    const createObjectURL = URL.createObjectURL;
+    URL.createObjectURL = (blob) => {
+      if (blob instanceof Blob && blob.type === "image/png") {
+        document.body.dataset.stalePngUrl = "created";
+      }
+      return createObjectURL(blob);
+    };
+  });
+
+  await chooseFormat(page, "PNG");
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-png-retry", /^[1-9]\d*$/);
+  expect(Number(await body.getAttribute("data-png-retry"))).toBeLessThanOrEqual(
+    MAX_OUTPUT_BYTES,
+  );
+  await chooseFormat(page, "WebP");
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("release-png-retry")),
+  );
+
+  await save(page, "image/webp");
+  await expect(page.getByRole("link", { name: "Save PNG" })).toHaveCount(0);
+  await expect(body).not.toHaveAttribute("data-stale-png-url", "created");
+});
+
+test("discards a held encode after rapid format changes", async ({ page }) => {
+  const png = await fixture(page, "png");
+  await holdJpegEncoding(page);
+  await select(page, "original.png", "image/png", png);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-encoding", "held");
+  await chooseFormat(page, "PNG");
+  await chooseFormat(page, "WebP");
+  await chooseFormat(page, "PNG");
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("release-encode")));
+  await expect(page.getByText(originalMessage, { exact: true })).toBeVisible();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+});
+
+test("saves a static first frame after confirmation even when the input is PNG", async ({
+  page,
+}) => {
+  const animated = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACGFjVEwAAAACAAAAAPONk3AAAAAaZmNUTAAAAAAAAAABAAAAAQAAAAAAAAAAAAEACgAAWn8w0AAAAA1JREFUeJxj+M/A8B8ABQAB/4mZPR0AAAAaZmNUTAAAAAEAAAABAAAAAQAAAAAAAAAAAAEACgAAwQzaBAAAABFmZEFUAAAAAnicY2D4z/AfAAQBAf9i5+mcAAAAAElFTkSuQmCC",
+    "base64",
+  );
+  expect(inspectImage(animated)).toMatchObject({
+    mime: "image/png",
+    animated: true,
+  });
+  await select(page, "animated.png", "image/png", animated);
+  await chooseFormat(page, "PNG");
+  await expect(
+    page.getByRole("button", { name: "Use first frame" }),
+  ).toBeVisible();
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Use first frame" }).click();
+  const { bytes, path } = await save(page, "image/png");
+  expect(inspectImage(bytes)).toMatchObject({ animated: false });
+  expect((await checkAttachment(page, path)).rightPixel).toEqual([
+    255, 0, 0, 255,
+  ]);
+});

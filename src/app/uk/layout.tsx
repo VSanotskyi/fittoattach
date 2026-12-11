@@ -1,0 +1,9 @@
+import type { ReactNode } from "react";
+import { Document } from "../_localized/document";
+import { localizedMetadata } from "../_localized/metadata";
+
+export const metadata = localizedMetadata("uk");
+
+export default function LocaleLayout({ children }: { children: ReactNode }) {
+  return <Document locale="uk">{children}</Document>;
+}

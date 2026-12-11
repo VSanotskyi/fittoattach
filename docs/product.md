@@ -1,6 +1,6 @@
 # Fit to Attach: product
 
-The site scaffold and localization are in place. The image-processing features below are planned, not available yet.
+Stage 1 supports one photo and JPEG, PNG, or WebP output up to 2,000,000 bytes. The real iPhone Safari check is required to close the stage.
 
 ## Who it helps
 
@@ -10,18 +10,18 @@ Someone is filling out an online form on a phone or computer. The form rejects a
 
 Organic search comes first: intent, localized content, indexing, and measurement. Performance comes next and is a release requirement. See the [SEO strategy](seo.md).
 
-## MVP flow
+## Stage 1 flow
 
-1. Choose a JPG or PNG.
-2. Set the maximum file size and target format. The first validation scenario is a JPEG no larger than 2,000,000 bytes.
+1. Choose one JPEG, PNG, WebP, AVIF, GIF, BMP, or HEIC/HEIF photo.
+2. Prepare a JPEG by default. Choose PNG or WebP in the output selector to process the same original. All outputs share the 2,000,000-byte limit.
 3. Get a new file or keep the original if it already meets the verified requirements. Show the actual format and size before saving.
-4. If the file cannot meet both requirements, explain why and do not mark it as ready. Warn about losing transparency before converting a transparent PNG to JPEG.
+4. If the file cannot meet both requirements, explain why and do not mark it as ready. Ask for confirmation before keeping only the first frame of an animated image or replacing transparency with white for JPEG. PNG and WebP retain transparency. Reduce resolution automatically as needed to fit the PNG within the byte limit.
 
 Photos are processed on the device. English is the default. German, French, Italian, Spanish, and Ukrainian each have a dedicated URL.
 
 ## Out of scope for now
 
-Batch processing and ZIP downloads, HEIC, PDF, portal-specific presets, accounts, a backend, and storage. Revisit HEIC after checking what Safari actually receives from Photos and Files.
+Batch processing and ZIP downloads, PDF, SVG, RAW, portal-specific presets, accounts, a backend, and storage. Verify the HEIC/HEIF flow on a real iPhone via both Photos and Files before closing this stage.
 
 ## Acceptance checks
 

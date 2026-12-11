@@ -4,24 +4,30 @@ Organic search is the first product priority. Use this order when deciding what 
 
 1. **Search intent.** Start with the person whose form rejects a photo because of its size or format. Prioritize searches that lead to a useful, working tool.
 2. **Localized content.** One distinct task per page. Use natural titles, headings, descriptions, and instructions in each language. State only formats and limits the tool actually supports.
-3. **Indexability.** Keep static HTML, stable URLs, matching canonical and reciprocal hreflang (including x-default), and crawlable language links. Add a sitemap and robots configuration before launch. Keep test deployments and the unfinished scaffold out of the index.
+3. **Indexability.** Keep static HTML, stable URLs, matching canonical and reciprocal hreflang (including x-default), and crawlable language links. Ship a sitemap and robots configuration for production. Keep test deployments and the unfinished scaffold out of the index.
 4. **Measurement.** After launch, verify the site in Google Search Console. Compare queries, impressions, and clicks by page and country. Refine the tool or content using those results.
 
 **Performance comes next and remains a release requirement.** Keep file processing local, limit JavaScript, and validate mobile responsiveness and layout stability. Monitor LCP, INP, and CLS when real-user data becomes available.
 
-## Keyword map
+## Search intent and keyword map
 
-| Locale | Broad query                 | First specific query        |
-| ------ | --------------------------- | --------------------------- |
-| EN     | reduce image file size      | compress photo to 2 MB      |
-| DE     | Bild verkleinern            | Foto auf 2 MB verkleinern   |
-| FR     | compresser une image        | compresser une photo à 2 Mo |
-| IT     | ridurre il peso di una foto | ridurre una foto a 2 MB     |
-| ES     | comprimir imagen            | comprimir una foto a 2 MB   |
-| UK     | зменшити розмір фото        | стиснути фото до 2 МБ       |
+Public search results checked on 2026-12-11 show that tools already target a 2 MB limit in all six languages. These are search formulations and examples of competing pages, not verified monthly search volumes, Google rank positions, or a ranking of countries. The precise upload limit is a closer match to this product than broad image-compression terms.
 
-These are candidate queries, not verified volumes or a ranking of countries. Start with the localized home pages. Add a dedicated 2 MB page only if it offers a distinct workflow, such as a preset limit and relevant guidance. Do not generate duplicate pages for minor query variations or add `meta keywords`; Google does not use that tag.
+| Locale | Primary intent                | Secondary conversion intent | Example of a competing page                                                   |
+| ------ | ----------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
+| EN     | compress image to 2 MB        | convert HEIC to JPG         | [ImageToast](https://imagetoast.com/compress-image-to-2mb)                    |
+| DE     | Bild auf 2 MB verkleinern     | HEIC in JPG umwandeln       | [FileFits](https://filefits.com/de/bild-verkleinern-2mb)                      |
+| FR     | compresser une image à 2 Mo   | convertir HEIC en JPG       | [oMyImage](https://omyimage.com/fr/compresser-image-2mo)                      |
+| IT     | comprimere un’immagine a 2 MB | convertire HEIC in JPG      | [MAXScanner](https://maxscanner.app/it/image-tools/compress-image-to-2mb/)    |
+| ES     | comprimir imagen a 2 MB       | convertir HEIC a JPG        | [AmiIMG](https://amiimg.com/es/compress-to-2mb/)                              |
+| UK     | стиснути фото до 2 МБ         | конвертувати HEIC у JPG     | [FreeAllOnlineTools](https://freeallonlinetools.com/uk/image-compressor/2mb/) |
 
-Before publishing, confirm the tool matches the copy, set the real HTTPS `SITE_URL`, and check the canonical and hreflang tags in the exported HTML. Validate the live sitemap, robots rules, and crawlable URLs before submitting it.
+Target the exact-limit task on the localized home pages and mention HEIC-to-JPG naturally where it helps. A dedicated conversion page is only justified if it has a distinct workflow or useful guidance. Do not add near-duplicate routes or meta keywords. For prelaunch volume comparisons, use [Google Keyword Planner](https://support.google.com/google-ads/answer/7337243) with the same date window and explicit market per locale; do not treat [Google Trends](https://support.google.com/trends/answer/4365533) as monthly search counts.
+
+## Release checklist
+
+1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
+2. Verify the six localized HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing those six URLs only. Check that the production pages do not emit `noindex`.
+3. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which dedicated conversion or limit preset to build.
 
 References: [Google meta tags](https://developers.google.com/search/docs/crawling-indexing/special-tags), [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions), [useful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content), [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals).

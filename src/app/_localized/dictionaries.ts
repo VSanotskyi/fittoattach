@@ -1,0 +1,381 @@
+import type { Locale } from "./locales";
+
+import type { ImageError } from "../../lib/image-processing";
+
+export type Dictionary = {
+  title: string;
+  description: string;
+  heading: string;
+  introduction: string;
+  photo: {
+    choose: string;
+    noFile: string;
+    limit: string;
+    processing: string;
+    outputFormat: string;
+    before: string;
+    readyOutput: string;
+    largerThanOriginal: string;
+    unchanged: string;
+    openPreview: string;
+    closePreview: string;
+    previewUnavailable: string;
+    transparency: string;
+    animation: string;
+    confirmAnimation: string;
+    confirm: string;
+    cancel: string;
+    save: string;
+    errors: Record<Exclude<ImageError, "cancelled">, string>;
+  };
+  languageNavigation: string;
+  suggestion: string;
+  dismiss: string;
+};
+
+export const dictionaries = {
+  en: {
+    title: "Compress image to 2 MB online | Fit to Attach",
+    description:
+      "Resize or convert a photo to fit a 2 MB upload limit. Convert HEIC to JPG or choose PNG or WebP. Your photo stays on your device.",
+    heading: "Get your photo to 2 MB or less",
+    introduction: "For online forms. Your photo stays on your device.",
+    photo: {
+      choose: "Choose a photo",
+      noFile: "No file selected",
+      limit: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Output up to 2 MB",
+      processing: "Processing photo...",
+      outputFormat: "Output format",
+      before: "Original",
+      readyOutput: "Ready {format}",
+      largerThanOriginal:
+        "The {format} is larger than the original, but still fits the 2 MB limit.",
+      unchanged: "This file is already within 2 MB. Use the original.",
+      openPreview: "Open preview: {photo}",
+      closePreview: "Close preview",
+      previewUnavailable: "Preview unavailable",
+      transparency:
+        "This image has transparent areas. JPEG will replace them with a white background.",
+      animation: "This image is animated. Only the first frame will be saved.",
+      confirmAnimation: "Use first frame",
+      confirm: "Use white background",
+      cancel: "Cancel",
+      save: "Save {format}",
+      errors: {
+        unsupportedFormat:
+          "This format is unsupported. Choose a listed photo format.",
+        invalidImage:
+          "This image could not be read. Try choosing another copy.",
+        inputTooLarge: "The source file exceeds the 32 MiB limit.",
+        sourceEdgeTooLarge:
+          "The image exceeds the decode limit of 8,192 pixels per side.",
+        jpegSourceTooManyPixels:
+          "The JPEG exceeds the decode limit of 50 megapixels.",
+        pngSourceTooManyPixels:
+          "The PNG exceeds the decode limit of 26 megapixels.",
+        imageSourceTooManyPixels:
+          "This image exceeds the decode limit of 26 megapixels.",
+        heicDecodeFailed:
+          "This HEIC or HEIF photo could not be opened. Try another copy.",
+        decodeResizeFailed:
+          "Your browser did not resize this JPEG to the decode limit of 4,096 pixels per side. Choose a smaller copy.",
+        encodingFailed:
+          "Your browser could not create {format}. Try another format or photo.",
+        transparencyLost:
+          "Your browser could not preserve transparency in {format}.",
+        limitUnreachable: "This photo could not fit within 2 MB.",
+      },
+    },
+    languageNavigation: "Choose a language",
+    suggestion: "Switch to English",
+    dismiss: "Dismiss",
+  },
+  de: {
+    title: "Bild auf 2 MB verkleinern | Fit to Attach",
+    description:
+      "Verkleinere ein Bild auf bis zu 2 MB für ein Onlineformular. Wandle HEIC in JPG um oder wähle PNG oder WebP. Ohne Upload.",
+    heading: "Verkleinere dein Foto auf höchstens 2 MB",
+    introduction: "Für Onlineformulare. Dein Foto bleibt auf deinem Gerät.",
+    photo: {
+      choose: "Foto auswählen",
+      noFile: "Keine Datei ausgewählt",
+      limit: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Ergebnis bis 2 MB",
+      processing: "Foto wird verarbeitet...",
+      outputFormat: "Ausgabeformat",
+      before: "Original",
+      readyOutput: "Fertiges {format}",
+      largerThanOriginal:
+        "Das {format} ist größer als das Original, bleibt aber unter dem Limit von 2 MB.",
+      unchanged:
+        "Die Datei ist bereits höchstens 2 MB groß. Verwende das Original.",
+      openPreview: "Fotovorschau öffnen: {photo}",
+      closePreview: "Fotovorschau schließen",
+      previewUnavailable: "Keine Vorschau verfügbar",
+      transparency:
+        "Dieses Bild enthält transparente Bereiche. Im JPEG werden sie durch einen weißen Hintergrund ersetzt.",
+      animation:
+        "Dieses Bild ist animiert. Nur das erste Bild wird gespeichert.",
+      confirmAnimation: "Erstes Bild verwenden",
+      confirm: "Weißen Hintergrund verwenden",
+      cancel: "Abbrechen",
+      save: "{format} speichern",
+      errors: {
+        unsupportedFormat:
+          "Dieses Format wird nicht unterstützt. Wähle ein aufgeführtes Fotoformat.",
+        invalidImage:
+          "Dieses Bild konnte nicht gelesen werden. Wähle eine andere Kopie.",
+        inputTooLarge: "Die Quelldatei überschreitet die Grenze von 32 MiB.",
+        sourceEdgeTooLarge:
+          "Das Bild überschreitet die Dekodiergrenze von 8.192 Pixeln pro Seite.",
+        jpegSourceTooManyPixels:
+          "Das JPEG überschreitet die Dekodiergrenze von 50 Megapixeln.",
+        pngSourceTooManyPixels:
+          "Das PNG überschreitet die Dekodiergrenze von 26 Megapixeln.",
+        imageSourceTooManyPixels:
+          "Das Bild überschreitet die Dekodiergrenze von 26 Megapixeln.",
+        heicDecodeFailed:
+          "Dieses HEIC- oder HEIF-Foto konnte nicht geöffnet werden. Versuche es mit einer anderen Kopie.",
+        decodeResizeFailed:
+          "Dein Browser konnte das JPEG nicht auf höchstens 4.096 Pixel pro Seite dekodieren. Wähle eine kleinere Kopie.",
+        encodingFailed:
+          "Dein Browser konnte {format} nicht erstellen. Versuche es mit einem anderen Format oder Foto.",
+        transparencyLost:
+          "Dein Browser konnte die Transparenz in {format} nicht erhalten.",
+        limitUnreachable: "Dieses Foto lässt sich nicht auf 2 MB verkleinern.",
+      },
+    },
+    languageNavigation: "Sprache auswählen",
+    suggestion: "Zu Deutsch wechseln",
+    dismiss: "Schließen",
+  },
+  fr: {
+    title: "Compresser une image à 2 Mo | Fit to Attach",
+    description:
+      "Réduisez votre photo à 2 Mo maximum pour un formulaire en ligne. Convertissez un HEIC en JPG ou choisissez PNG ou WebP. Sans envoi.",
+    heading: "Réduisez votre photo à 2 Mo maximum",
+    introduction:
+      "Pour les formulaires en ligne. Votre photo reste sur votre appareil.",
+    photo: {
+      choose: "Choisir une photo",
+      noFile: "Aucun fichier sélectionné",
+      limit:
+        "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Résultat jusqu'à 2 Mo",
+      processing: "Traitement de la photo...",
+      outputFormat: "Format de sortie",
+      before: "Originale",
+      readyOutput: "{format} prêt",
+      largerThanOriginal:
+        "Le {format} est plus volumineux que l’original, mais reste dans la limite de 2 Mo.",
+      unchanged: "Le fichier fait déjà 2 Mo ou moins. Utilisez l'original.",
+      openPreview: "Ouvrir l’aperçu : {photo}",
+      closePreview: "Fermer l’aperçu",
+      previewUnavailable: "Aperçu indisponible",
+      transparency:
+        "Cette image contient des zones transparentes. Le JPEG les remplacera par un fond blanc.",
+      animation:
+        "Cette image est animée. Seule la première image sera enregistrée.",
+      confirmAnimation: "Utiliser la première image",
+      confirm: "Utiliser un fond blanc",
+      cancel: "Annuler",
+      save: "Enregistrer le {format}",
+      errors: {
+        unsupportedFormat:
+          "Ce format n’est pas pris en charge. Choisissez un format photo indiqué.",
+        invalidImage: "Cette image est illisible. Essayez une autre copie.",
+        inputTooLarge: "Le fichier source dépasse la limite de 32 Mio.",
+        sourceEdgeTooLarge:
+          "L'image dépasse la limite de décodage de 8 192 pixels par côté.",
+        jpegSourceTooManyPixels:
+          "Le JPEG dépasse la limite de décodage de 50 mégapixels.",
+        pngSourceTooManyPixels:
+          "Le PNG dépasse la limite de décodage de 26 mégapixels.",
+        imageSourceTooManyPixels:
+          "L’image dépasse la limite de décodage de 26 mégapixels.",
+        heicDecodeFailed:
+          "Cette photo HEIC ou HEIF n’a pas pu être ouverte. Essayez une autre copie.",
+        decodeResizeFailed:
+          "Votre navigateur n'a pas pu décoder le JPEG en le réduisant à 4 096 pixels par côté au maximum. Choisissez une copie plus petite.",
+        encodingFailed:
+          "Votre navigateur n'a pas pu créer le fichier {format}. Essayez un autre format ou une autre photo.",
+        transparencyLost:
+          "Votre navigateur n'a pas pu conserver la transparence en {format}.",
+        limitUnreachable: "Impossible de réduire cette photo à 2 Mo.",
+      },
+    },
+    languageNavigation: "Choisir la langue",
+    suggestion: "Passer au français",
+    dismiss: "Fermer",
+  },
+  it: {
+    title: "Comprimere un’immagine a 2 MB | Fit to Attach",
+    description:
+      "Riduci il peso di una foto a 2 MB per un modulo online. Converti HEIC in JPG o scegli PNG o WebP. La foto resta sul tuo dispositivo.",
+    heading: "Riduci la foto a massimo 2 MB",
+    introduction: "Per i moduli online. La foto resta sul tuo dispositivo.",
+    photo: {
+      choose: "Scegli una foto",
+      noFile: "Nessun file selezionato",
+      limit:
+        "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Risultato fino a 2 MB",
+      processing: "Elaborazione della foto...",
+      outputFormat: "Formato di output",
+      before: "Originale",
+      readyOutput: "{format} pronto",
+      largerThanOriginal:
+        "Il {format} è più grande dell’originale, ma rientra nel limite di 2 MB.",
+      unchanged: "Il file rientra già nel limite di 2 MB. Usa l'originale.",
+      openPreview: "Apri anteprima: {photo}",
+      closePreview: "Chiudi anteprima",
+      previewUnavailable: "Anteprima non disponibile",
+      transparency:
+        "Questa immagine contiene aree trasparenti. Il JPEG le sostituirà con uno sfondo bianco.",
+      animation:
+        "Questa immagine è animata. Verrà salvato solo il primo fotogramma.",
+      confirmAnimation: "Usa il primo fotogramma",
+      confirm: "Usa uno sfondo bianco",
+      cancel: "Annulla",
+      save: "Salva {format}",
+      errors: {
+        unsupportedFormat:
+          "Questo formato non è supportato. Scegli uno dei formati indicati.",
+        invalidImage:
+          "Impossibile leggere questa immagine. Prova un'altra copia.",
+        inputTooLarge: "Il file di origine supera il limite di 32 MiB.",
+        sourceEdgeTooLarge:
+          "L'immagine supera il limite di decodifica di 8.192 pixel per lato.",
+        jpegSourceTooManyPixels:
+          "Il JPEG supera il limite di decodifica di 50 megapixel.",
+        pngSourceTooManyPixels:
+          "Il PNG supera il limite di decodifica di 26 megapixel.",
+        imageSourceTooManyPixels:
+          "L’immagine supera il limite di decodifica di 26 megapixel.",
+        heicDecodeFailed:
+          "Impossibile aprire questa foto HEIC o HEIF. Prova un’altra copia.",
+        decodeResizeFailed:
+          "Il browser non è riuscito a decodificare il JPEG riducendolo a un massimo di 4.096 pixel per lato. Scegli una copia più piccola.",
+        encodingFailed:
+          "Il browser non è riuscito a creare il file {format}. Prova un altro formato o un'altra foto.",
+        transparencyLost:
+          "Il browser non è riuscito a mantenere la trasparenza in {format}.",
+        limitUnreachable: "Impossibile ridurre questa foto a 2 MB.",
+      },
+    },
+    languageNavigation: "Scegli la lingua",
+    suggestion: "Passa all'italiano",
+    dismiss: "Chiudi",
+  },
+  es: {
+    title: "Comprimir imagen a 2 MB | Fit to Attach",
+    description:
+      "Reduce una foto a 2 MB para un formulario en línea. Convierte HEIC a JPG o elige PNG o WebP. La foto no se sube a un servidor.",
+    heading: "Reduce tu foto a 2 MB o menos",
+    introduction:
+      "Para formularios en línea. Tu foto se queda en tu dispositivo.",
+    photo: {
+      choose: "Elegir una foto",
+      noFile: "Ningún archivo seleccionado",
+      limit:
+        "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Resultado de hasta 2 MB",
+      processing: "Procesando foto...",
+      outputFormat: "Formato de salida",
+      before: "Original",
+      readyOutput: "{format} listo",
+      largerThanOriginal:
+        "El {format} pesa más que el original, pero cumple el límite de 2 MB.",
+      unchanged:
+        "El archivo ya está dentro del límite de 2 MB. Usa el original.",
+      openPreview: "Abrir vista previa: {photo}",
+      closePreview: "Cerrar vista previa",
+      previewUnavailable: "Vista previa no disponible",
+      transparency:
+        "Esta imagen tiene zonas transparentes. El JPEG las sustituirá por un fondo blanco.",
+      animation:
+        "Esta imagen es animada. Solo se guardará el primer fotograma.",
+      confirmAnimation: "Usar el primer fotograma",
+      confirm: "Usar fondo blanco",
+      cancel: "Cancelar",
+      save: "Guardar {format}",
+      errors: {
+        unsupportedFormat:
+          "Este formato no es compatible. Elige uno de los formatos indicados.",
+        invalidImage: "No se pudo leer esta imagen. Prueba con otra copia.",
+        inputTooLarge: "El archivo de origen supera el límite de 32 MiB.",
+        sourceEdgeTooLarge:
+          "La imagen supera el límite de decodificación de 8.192 píxeles por lado.",
+        jpegSourceTooManyPixels:
+          "El JPEG supera el límite de decodificación de 50 megapíxeles.",
+        pngSourceTooManyPixels:
+          "El PNG supera el límite de decodificación de 26 megapíxeles.",
+        imageSourceTooManyPixels:
+          "La imagen supera el límite de decodificación de 26 megapíxeles.",
+        heicDecodeFailed:
+          "No se pudo abrir esta foto HEIC o HEIF. Prueba con otra copia.",
+        decodeResizeFailed:
+          "El navegador no pudo decodificar el JPEG reduciéndolo a un máximo de 4.096 píxeles por lado. Elige una copia más pequeña.",
+        encodingFailed:
+          "El navegador no pudo crear el archivo {format}. Prueba otro formato u otra foto.",
+        transparencyLost:
+          "El navegador no pudo conservar la transparencia en {format}.",
+        limitUnreachable: "No se pudo reducir esta foto a 2 MB.",
+      },
+    },
+    languageNavigation: "Elige el idioma",
+    suggestion: "Cambiar a español",
+    dismiss: "Cerrar",
+  },
+  uk: {
+    title: "Стиснути фото до 2 МБ онлайн | Fit to Attach",
+    description:
+      "Підготуй фото до 2 МБ для онлайн-форми. Конвертуй HEIC у JPG або обери PNG чи WebP. Фото не надсилається на сервер.",
+    heading: "Підготуй фото до 2 МБ",
+    introduction: "Для онлайн-форм. Твоє фото залишається на твоєму пристрої.",
+    photo: {
+      choose: "Обрати фото",
+      noFile: "Файл не вибрано",
+      limit: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Результат до 2 МБ",
+      processing: "Обробка фото...",
+      outputFormat: "Вихідний формат",
+      before: "Оригінал",
+      readyOutput: "Готовий {format}",
+      largerThanOriginal:
+        "{format} більший за оригінал, але вкладається в ліміт 2 МБ.",
+      unchanged: "Файл уже вкладається в ліміт 2 МБ. Використай оригінал.",
+      openPreview: "Відкрити прев’ю: {photo}",
+      closePreview: "Закрити прев’ю",
+      previewUnavailable: "Прев’ю недоступне",
+      transparency:
+        "Це зображення має прозорі ділянки. У JPEG їх замінить білий фон.",
+      animation: "Зображення анімоване. Збережеться лише перший кадр.",
+      confirmAnimation: "Використати перший кадр",
+      confirm: "Використати білий фон",
+      cancel: "Скасувати",
+      save: "Зберегти {format}",
+      errors: {
+        unsupportedFormat:
+          "Цей формат не підтримується. Обери один із перелічених форматів фото.",
+        invalidImage:
+          "Не вдалося прочитати зображення. Спробуй обрати іншу копію.",
+        inputTooLarge: "Вхідний файл перевищує ліміт 32 МіБ.",
+        sourceEdgeTooLarge:
+          "Зображення перевищує ліміт декодування 8 192 пікселі на сторону.",
+        jpegSourceTooManyPixels:
+          "JPEG перевищує ліміт декодування 50 мегапікселів.",
+        pngSourceTooManyPixels:
+          "PNG перевищує ліміт декодування 26 мегапікселів.",
+        imageSourceTooManyPixels:
+          "Зображення перевищує ліміт декодування 26 мегапікселів.",
+        heicDecodeFailed:
+          "Не вдалося відкрити це фото HEIC або HEIF. Спробуй іншу копію.",
+        decodeResizeFailed:
+          "Браузер не зміг декодувати JPEG зі зменшенням до 4 096 пікселів на сторону. Обери меншу копію.",
+        encodingFailed:
+          "Браузер не зміг створити файл {format}. Спробуй інший формат або фото.",
+        transparencyLost: "Браузер не зміг зберегти прозорість у {format}.",
+        limitUnreachable: "Фото не вдалося вмістити в 2 МБ.",
+      },
+    },
+    languageNavigation: "Обрати мову",
+    suggestion: "Перейти на українську",
+    dismiss: "Закрити",
+  },
+} satisfies Record<Locale, Dictionary>;

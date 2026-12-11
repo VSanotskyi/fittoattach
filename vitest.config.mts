@@ -5,7 +5,10 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.ts"],
     coverage: {
       provider: "v8",
-      include: ["app/_localized/locales.ts", "lib/image-processing/**/*.ts"],
+      include: [
+        "src/app/_localized/locales.ts",
+        "src/lib/image-processing/**/*.ts",
+      ],
       reporter: ["text", "html", "lcov"],
     },
   },

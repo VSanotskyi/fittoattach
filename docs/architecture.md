@@ -4,28 +4,34 @@
 
 One Next.js App Router application using TypeScript and Tailwind. It exports a static site to `out/` for Cloudflare Pages. Node.js is used for development and builds, not to process photos. There is no API, database, storage, or account system.
 
-- [app/(default)/](../app/%28default%29/) serves English at `/`.
-- [app/[locale]/](../app/%5Blocale%5D/) generates `/de/`, `/fr/`, `/it/`, `/es/`, and `/uk/` from the supported locale list.
-- [app/_localized/](../app/_localized/) contains the shared view, dictionaries, language navigation, and metadata. The URL determines the locale. The browser language can suggest a language on `/` but never redirects a visitor. No IP geolocation is used.
+- [src/app/(default)/](../src/app/%28default%29/) serves English at `/`.
+- The static routes [de](../src/app/de/), [fr](../src/app/fr/), [it](../src/app/it/), [es](../src/app/es/), and [uk](../src/app/uk/) each pass a fixed locale to the shared page, document, and metadata.
+- [src/app/_localized/](../src/app/_localized/) contains the shared view, dictionaries, language navigation, and metadata. The URL determines the locale. The browser language can suggest a language on `/` but never redirects a visitor. No IP geolocation is used.
 
-## Boundaries for the next step
+## Shared UI
 
-| Layer                             | Responsibility                                                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `app/`                            | Routes, translations, SEO, input, status, and saving the result.                                                     |
-| `lib/image-processing/` (planned) | Browser-only image processing in TypeScript using Web APIs. No imports from React, Next.js, dictionaries, or routes. |
+Look in [src/components/ui/](../src/components/ui/) first for reusable UI. Add only the shadcn/ui primitives a feature needs. The photo tool uses Radix-based Button, Card, and Alert with Tailwind v4 CSS variables. Keep localized copy and product logic in the feature or its domain modules.
 
-The UI calls the module after the user selects a file. The module accepts a `File`, target MIME type, and maximum size in whole bytes. It returns a verified result (`Blob`, MIME type, and actual size) or a stable error code. The UI translates errors and does not implement compression. Add the module with the first working use case; do not create empty directories in advance.
+## Image-processing boundaries
+
+| Layer                       | Responsibility                                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                  | Routes, translations, SEO, input, status, and saving the result.                                                     |
+| `src/lib/image-processing/` | Browser-only image processing in TypeScript using Web APIs. No imports from React, Next.js, dictionaries, or routes. |
+
+The UI passes the original `File` and selected output type to the browser module. JPEG is the default. PNG and WebP use the same processing path and 2,000,000-byte limit. The module returns a verified `Blob`, a confirmation request, or a stable error code. The UI clears any previous download and cancels pending work when the input or format changes.
 
 ### File flow
 
-1. Verify that the format is supported and the image can be decoded. Neither the extension nor the `accept` attribute is sufficient validation. Keep a valid original unchanged if it already meets the requirements.
-2. Preserve the correct image orientation. For JPEG, adjust quality and, if needed, reduce dimensions within the chosen readability threshold. Canvas's quality parameter does not affect PNG: preserve alpha unless the user is warned before converting to JPEG.
-3. Before reporting success, verify that the encoder returned data in the requested type and that `Blob.size <= maxBytes`. The download extension must match the actual type. Return an error if the limit cannot be reached without an unacceptable loss of quality.
-4. Do not send contents, filenames, or metadata over the network or store files in localStorage. Release temporary resources and object URLs after use. Consider a Web Worker only after measuring performance on a phone.
+1. Check the file signature, container structure, and image dimensions before decoding. Input files are limited to 32 MiB. Decode admission is limited to 8,192 pixels per side, 26 megapixels for non-JPEG inputs, and 50 megapixels for JPEG. Keep the bytes of a decodable static image if it already matches the output type and byte limit and can be decoded at its original dimensions.
+2. Decode with EXIF orientation. Above 26 megapixels, request a JPEG bitmap with a long edge of 4,096 pixels and reject an unexpected bitmap size. The browser may still allocate a full-size buffer during decode. Start JPEG encoding at a maximum edge of 4,096 pixels. Try qualities from 0.92 down to 0.62, shrinking proportionally when needed and stopping at a 1,280-pixel long edge or the original edge if smaller. WebP uses the same quality and size search. PNG starts at the original resolution, uses no quality parameter, and reduces resolution proportionally as needed to fit the byte limit. Encode JPEG transparency against white only after confirmation. Verify that re-encoded PNG and WebP retain transparency where present. For animated images, keep only the default or first frame after confirmation.
+3. Before reporting success, verify both the encoded container and Blob MIME type against the requested format and that `Blob.size <= 2_000_000`. The download extension must match the actual type. Return an error if the limit cannot be reached at the supported encoding settings.
+4. Do not send contents, filenames, or metadata over the network or store files in localStorage. Release temporary resources and object URLs after use. For HEIC/HEIF, try the native decoder first. On failure, load a separate local Web Worker using heic-to/csp; terminate it on cancellation or timeout. The worker ships with the static site and does not send the file to any server.
 
 ## Release checks
 
+- Review the HEIC decoder’s [upstream license](https://github.com/hoppergee/heic-to) and distribution requirements before publishing the browser bundle.
+
 - Run `pnpm lint`, `pnpm typecheck`, and `pnpm build`. Check all six static locale pages, including `html lang`, canonical URLs, and reciprocal hreflang links. Set the real `SITE_URL` for release builds.
-- Use these fixtures for image processing: a compliant JPEG, a large portrait JPEG with EXIF orientation and small text, a transparent PNG, and an unreadable file. Verify byte counts, output types, and errors. Add focused automated checks with the implementation.
-- In Safari on a real iPhone, choose an untouched photo through Photos and Files, record the file type received through each picker, and complete the flow through reattachment. Emulation does not replace this check.
+- Use these fixtures for image processing: a compliant JPEG, a large portrait JPEG with EXIF orientation and small text, a transparent PNG, an unreadable file, WebP, AVIF, BMP, animated GIF, and synthetic HEIC. Force the native HEIC decoder to fail in a browser test and verify the fallback JPEG. Check byte counts, output types, and errors. Add focused automated checks with the implementation.
+- In Safari on a real iPhone, choose an untouched photo through Photos and Files, record the file type received through each picker, and complete the flow through reattachment. Run repeated selections of the synthetic 48-megapixel EXIF JPEG in Safari on the device and check for tab reloads, memory pressure, upright text, and a reattachable JPEG within the byte limit. Emulation does not replace this check.

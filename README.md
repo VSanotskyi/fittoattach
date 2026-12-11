@@ -1,6 +1,6 @@
 # Fit to Attach
 
-A static scaffold for a browser tool that prepares photos to meet an online form's file requirements. Image processing is not implemented yet.
+A browser tool that compresses and converts photos to meet online form requirements. Photos are processed on the device.
 
 ## Development
 
@@ -12,7 +12,7 @@ Use Node.js 24 (see `.node-version`) and pnpm 10.30.0.
 - Check code and types: `pnpm lint` and `pnpm typecheck`.
 - Build the static site: `pnpm build`. Cloudflare Pages serves the resulting `out/` directory.
 
-Set `SITE_URL` to the real HTTPS origin for release builds. It supplies the canonical and hreflang URLs. Without it, local builds use `https://fit-to-attach.invalid`. Do not publish a build that uses a placeholder origin.
+For production, set `SITE_URL` to the real HTTPS origin and `SITE_INDEXABLE=true` at build time. Preview builds should leave indexing disabled. An unset or placeholder origin emits no canonical or hreflang URLs and cannot enable indexing. See [the SEO release checklist](docs/seo.md).
 
 ## Documentation
 
@@ -22,6 +22,25 @@ Set `SITE_URL` to the real HTTPS origin for release builds. It supplies the cano
 - [Agent instructions](AGENTS.md)
 
 English is the source of truth. Optional local Ukrainian copies live in `docs/uk/` and are ignored by Git. This does not affect the site's Ukrainian locale.
+
+## Commit messages
+
+Use `type: short description` or `type(scope): short description` when a scope adds clarity. Write the subject in English, start with a lowercase imperative verb, aim for 72 characters or fewer, and omit the final period. Keep unrelated changes in separate commits; choose the type by the main purpose, not by every file touched.
+
+| Type       | Use when                                               |
+| ---------- | ------------------------------------------------------ |
+| `feat`     | Add or change a user-facing capability                 |
+| `fix`      | Correct unintended behavior                            |
+| `docs`     | Change documentation only                              |
+| `refactor` | Restructure code without changing behavior             |
+| `perf`     | Improve performance without changing intended behavior |
+| `test`     | Add or adjust tests only                               |
+| `style`    | Change code formatting only                            |
+| `build`    | Change build tooling or dependencies                   |
+| `ci`       | Change CI configuration or workflows                   |
+| `chore`    | Make other maintenance changes                         |
+
+Examples: `feat: add WebP output`, `fix: prevent stale download links`, `docs: document commit conventions`.
 
 ## Tests and CI
 

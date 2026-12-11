@@ -4,8 +4,8 @@ import {
   isLocale,
   localePath,
   supportedLocales,
-} from "../../app/_localized/locales";
-import { dictionaries } from "../../app/_localized/dictionaries";
+} from "../../src/app/_localized/locales";
+import { dictionaries } from "../../src/app/_localized/dictionaries";
 
 describe("locale routing", () => {
   it("uses English at the root and stable URLs for translations", () => {
@@ -30,14 +30,29 @@ describe("locale routing", () => {
   it.each(supportedLocales)(
     "provides matching, nonempty copy for %s",
     (locale) => {
-      expect(Object.keys(dictionaries[locale]).sort()).toEqual(
-        Object.keys(dictionaries.en).sort(),
+      const { photo, ...page } = dictionaries[locale];
+      const { errors, ...labels } = photo;
+      expect(Object.keys(page).sort()).toEqual(
+        Object.keys(dictionaries.en)
+          .filter((key) => key !== "photo")
+          .sort(),
       );
-      expect(
-        Object.values(dictionaries[locale]).every(
-          (value) => value.trim().length > 0,
-        ),
-      ).toBe(true);
+      expect(Object.keys(labels).sort()).toEqual(
+        Object.keys(dictionaries.en.photo)
+          .filter((key) => key !== "errors")
+          .sort(),
+      );
+      expect(Object.keys(errors).sort()).toEqual(
+        Object.keys(dictionaries.en.photo.errors).sort(),
+      );
+      for (const value of [
+        ...Object.values(page),
+        ...Object.values(labels),
+        ...Object.values(errors),
+      ]) {
+        expect(value.trim()).not.toBe("");
+      }
+      expect(labels.openPreview).toContain("{photo}");
     },
   );
 });
