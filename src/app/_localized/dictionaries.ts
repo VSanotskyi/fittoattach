@@ -9,9 +9,13 @@ export type Dictionary = {
   introduction: string;
   photo: {
     choose: string;
+    batchLimit: string;
+    batchQueued: string;
+    batchOriginal: string;
+    batchSave: string;
+    batchSaveFile: string;
     noFile: string;
     supportedFormats: string;
-    limit: string;
     sizeLimit: string;
     customLimit: string;
     customValue: string;
@@ -50,10 +54,14 @@ export const dictionaries = {
     introduction: "For online forms. Your photo stays on your device.",
     photo: {
       choose: "Choose a photo",
+      batchLimit: "Up to 20 photos at a time",
+      batchQueued: "Queued",
+      batchOriginal: "Use the original",
+      batchSave: "Save",
+      batchSaveFile: "Save {file}",
       noFile: "No file selected",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
-      limit: "Output up to {limit}",
-      sizeLimit: "Size limit",
+      sizeLimit: "Size limit per photo",
       customLimit: "Custom limit",
       customValue: "Limit value",
       limitUnit: "Limit unit",
@@ -115,10 +123,14 @@ export const dictionaries = {
     introduction: "Für Onlineformulare. Dein Foto bleibt auf deinem Gerät.",
     photo: {
       choose: "Foto auswählen",
+      batchLimit: "Bis zu 20 Fotos auf einmal",
+      batchQueued: "In der Warteschlange",
+      batchOriginal: "Original verwenden",
+      batchSave: "Speichern",
+      batchSaveFile: "{file} speichern",
       noFile: "Keine Datei ausgewählt",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
-      limit: "Ergebnis bis {limit}",
-      sizeLimit: "Größenlimit",
+      sizeLimit: "Größenlimit pro Foto",
       customLimit: "Eigenes Limit",
       customValue: "Grenzwert",
       limitUnit: "Einheit",
@@ -184,10 +196,14 @@ export const dictionaries = {
       "Pour les formulaires en ligne. Votre photo reste sur votre appareil.",
     photo: {
       choose: "Choisir une photo",
+      batchLimit: "Jusqu’à 20 photos à la fois",
+      batchQueued: "En attente",
+      batchOriginal: "Utilisez l’original",
+      batchSave: "Enregistrer",
+      batchSaveFile: "Enregistrer {file}",
       noFile: "Aucun fichier sélectionné",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
-      limit: "Résultat jusqu’à {limit}",
-      sizeLimit: "Taille maximale",
+      sizeLimit: "Taille maximale par photo",
       customLimit: "Limite personnalisée",
       customValue: "Valeur de la limite",
       limitUnit: "Unité",
@@ -249,10 +265,14 @@ export const dictionaries = {
     introduction: "Per i moduli online. La foto resta sul tuo dispositivo.",
     photo: {
       choose: "Scegli una foto",
+      batchLimit: "Fino a 20 foto alla volta",
+      batchQueued: "In coda",
+      batchOriginal: "Usa l’originale",
+      batchSave: "Salva",
+      batchSaveFile: "Salva {file}",
       noFile: "Nessun file selezionato",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
-      limit: "Risultato fino a {limit}",
-      sizeLimit: "Limite di dimensione",
+      sizeLimit: "Limite di dimensione per foto",
       customLimit: "Limite personalizzato",
       customValue: "Valore del limite",
       limitUnit: "Unità",
@@ -316,10 +336,14 @@ export const dictionaries = {
       "Para formularios en línea. Tu foto se queda en tu dispositivo.",
     photo: {
       choose: "Elegir una foto",
+      batchLimit: "Hasta 20 fotos a la vez",
+      batchQueued: "En cola",
+      batchOriginal: "Usa el original",
+      batchSave: "Guardar",
+      batchSaveFile: "Guardar {file}",
       noFile: "Ningún archivo seleccionado",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
-      limit: "Resultado de hasta {limit}",
-      sizeLimit: "Límite de tamaño",
+      sizeLimit: "Límite de tamaño por foto",
       customLimit: "Límite personalizado",
       customValue: "Valor del límite",
       limitUnit: "Unidad",
@@ -382,10 +406,14 @@ export const dictionaries = {
     introduction: "Для онлайн-форм. Твоє фото залишається на твоєму пристрої.",
     photo: {
       choose: "Обрати фото",
+      batchLimit: "До 20 фото за раз",
+      batchQueued: "У черзі",
+      batchOriginal: "Використай оригінал",
+      batchSave: "Зберегти",
+      batchSaveFile: "Зберегти {file}",
       noFile: "Файл не вибрано",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
-      limit: "Результат до {limit}",
-      sizeLimit: "Ліміт розміру",
+      sizeLimit: "Ліміт розміру на фото",
       customLimit: "Свій ліміт",
       customValue: "Значення ліміту",
       limitUnit: "Одиниця ліміту",

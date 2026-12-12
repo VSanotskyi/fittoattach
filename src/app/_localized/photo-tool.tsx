@@ -11,27 +11,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useEffect, useId, useRef, useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import {
   MAX_OUTPUT_BYTES,
   outputExtensions,
   type OutputMime,
   imageFormats,
-  prepareImage,
-  type ImageError,
 } from "../../lib/image-processing";
 import type { Dictionary } from "./dictionaries";
 import type { Locale } from "./locales";
-import { PhotoPreview, type PreviewPhoto } from "./photo-preview";
+import { formatSize, PhotoPreview } from "./photo-preview";
 
-type State =
-  | { status: "idle" }
-  | { status: "processing" }
-  | { status: "confirmTransparency" | "confirmAnimation" }
-  | { status: "unchanged" }
-  | { status: "ready"; result: PreviewPhoto }
-  | { status: "error"; code: Exclude<ImageError, "cancelled"> };
+import { usePhotoBatch } from "./use-photo-batch";
 
+const maxPhotos = 20;
 const limitPresets = [MAX_OUTPUT_BYTES, 500_000, 1_000_000, 5_000_000];
 const bytesPerUnit = { kb: 1_000, mb: 1_000_000 };
 type LimitUnit = keyof typeof bytesPerUnit;
@@ -60,20 +54,20 @@ function getLimitBytes({ preset, value, unit }: SizeLimit) {
   return bytes;
 }
 
-function makeThumbnail(bitmap: ImageBitmap, maxEdge = 320) {
-  const canvas = document.createElement("canvas");
-  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const context = canvas.getContext("2d");
-  if (!context) return undefined;
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  try {
-    return canvas.toDataURL();
-  } finally {
-    canvas.width = 0;
-    canvas.height = 0;
-  }
+function BatchFilename({ name }: { name: string }) {
+  const characters = Array.from(name);
+  const start = characters.slice(0, -10).join("");
+  const end = characters.slice(-10).join("");
+
+  return (
+    <bdi
+      title={name}
+      className="inline-flex max-w-[min(100%,32ch)] align-top font-medium"
+    >
+      <span className="min-w-0 truncate">{start}</span>
+      <span className="shrink-0 whitespace-nowrap">{end}</span>
+    </bdi>
+  );
 }
 
 export function PhotoTool({
@@ -83,13 +77,12 @@ export function PhotoTool({
   text: Dictionary["photo"];
   locale: Locale;
 }) {
-  const [state, setState] = useState<State>({ status: "idle" });
-  const [file, setFile] = useState<File>();
+  const batch = usePhotoBatch();
+  const { entries } = batch;
+  const single = entries.length === 1 ? entries[0] : undefined;
+  const state = single?.state;
+  const original = single?.original;
   const [output, setOutput] = useState<OutputMime>("image/jpeg");
-  const consents = useRef({
-    firstFrame: false,
-    flattenTransparency: false,
-  });
   const format = imageFormats[output];
   const formatId = useId();
   const limitId = useId();
@@ -120,129 +113,19 @@ export function PhotoTool({
             ? "kb"
             : "mb",
       );
-  const [original, setOriginal] = useState<PreviewPhoto>();
   const input = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLButtonElement>(null);
-  const active = useRef<{
-    controller?: AbortController;
-    originalUrl?: string;
-    resultUrl?: string;
-  }>({});
-  const pending = useRef(Promise.resolve());
-
-  useEffect(() => {
-    const resources = active.current;
-    return () => {
-      resources.controller?.abort();
-      if (resources.originalUrl) URL.revokeObjectURL(resources.originalUrl);
-      if (resources.resultUrl) URL.revokeObjectURL(resources.resultUrl);
-    };
-  }, []);
 
   function changeLimit(next: SizeLimit) {
     setSizeLimit(next);
     const nextBytes = getLimitBytes(next);
-    if (nextBytes !== limitBytes) {
-      processPhoto(file, output, !original?.thumbnail, nextBytes);
-    }
+    if (nextBytes !== limitBytes) batch.reprocess(output, nextBytes);
   }
 
-  function select(nextFile?: File) {
-    if (active.current.originalUrl)
-      URL.revokeObjectURL(active.current.originalUrl);
-    const url = nextFile ? URL.createObjectURL(nextFile) : undefined;
-    active.current.originalUrl = url;
-    setOriginal(nextFile && url ? { url, size: nextFile.size } : undefined);
-    setFile(nextFile);
-    setOutput("image/jpeg");
-    consents.current = {
-      firstFrame: false,
-      flattenTransparency: false,
-    };
-    processPhoto(nextFile, "image/jpeg", true, limitBytes);
-  }
-
-  function processPhoto(
-    source: File | undefined,
-    target: OutputMime,
-    needsPreview: boolean,
-    maxOutputBytes: number | undefined,
-  ) {
-    active.current.controller?.abort();
-    if (active.current.resultUrl) {
-      URL.revokeObjectURL(active.current.resultUrl);
-      active.current.resultUrl = undefined;
-    }
-    if (!source || maxOutputBytes === undefined) {
-      setState({ status: "idle" });
-      return;
-    }
-
-    const permissions = { ...consents.current };
-    const controller = new AbortController();
-    active.current.controller = controller;
-    setState({ status: "processing" });
-
-    pending.current = pending.current.then(async () => {
-      if (controller.signal.aborted) return;
-      const result = await prepareImage(source, {
-        ...permissions,
-        output: target,
-        maxOutputBytes,
-        onInspected: (info) => {
-          setOriginal(
-            (photo) => photo && { ...photo, format: imageFormats[info.mime] },
-          );
-        },
-        signal: controller.signal,
-        onDecoded: needsPreview
-          ? (bitmap, info) => {
-              let thumbnail: string | undefined;
-              let previewUrl: string | undefined;
-              try {
-                thumbnail = makeThumbnail(bitmap);
-                if (
-                  info.animated ||
-                  info.mime === "image/heic" ||
-                  info.mime === "image/heif"
-                ) {
-                  previewUrl = makeThumbnail(bitmap, 1024) ?? thumbnail;
-                }
-              } catch {
-                // The format is still known even if thumbnail generation fails.
-              }
-              setOriginal(
-                (photo) => photo && { ...photo, thumbnail, previewUrl },
-              );
-            }
-          : undefined,
-      });
-      if (controller.signal.aborted) return;
-
-      if (result.status === "ready") {
-        if (result.unchanged) {
-          setState({ status: "unchanged" });
-          return;
-        }
-
-        const { blob } = result;
-        const url = URL.createObjectURL(blob);
-        active.current.resultUrl = url;
-        setState({
-          status: "ready",
-          result: {
-            url,
-            size: blob.size,
-            thumbnail: url,
-            format: imageFormats[target],
-          },
-        });
-      } else if (result.status !== "error") {
-        setState({ status: result.status });
-      } else if (result.code !== "cancelled") {
-        setState({ status: "error", code: result.code });
-      }
-    });
+  function select(files: File[]) {
+    const target = files.length <= 1 ? "image/jpeg" : output;
+    setOutput(target);
+    batch.replace(files, target, limitBytes);
   }
 
   const confirmation = {
@@ -250,8 +133,8 @@ export function PhotoTool({
     confirmAnimation: [text.animation, text.confirmAnimation],
   };
   const prompt =
-    state.status === "confirmTransparency" ||
-    state.status === "confirmAnimation"
+    state?.status === "confirmTransparency" ||
+    state?.status === "confirmAnimation"
       ? confirmation[state.status]
       : undefined;
 
@@ -263,12 +146,16 @@ export function PhotoTool({
       <input
         ref={input}
         type="file"
+        multiple
         accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.heic,.heif,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif"
         hidden
         onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
+          const files = Array.from(event.currentTarget.files ?? []).slice(
+            0,
+            maxPhotos,
+          );
           event.currentTarget.value = "";
-          if (file) select(file);
+          if (files.length) select(files);
         }}
       />
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
@@ -277,7 +164,7 @@ export function PhotoTool({
           type="button"
           variant="secondary"
           className="h-auto min-h-10 max-w-full rounded-md px-3 py-2.5 whitespace-normal"
-          aria-describedby="photo-file-status photo-limit"
+          aria-describedby="photo-file-status photo-batch-limit photo-formats"
           onClick={() => input.current?.click()}
         >
           {text.choose}
@@ -287,12 +174,18 @@ export function PhotoTool({
           aria-live="polite"
           className="min-w-0 text-sm wrap-anywhere text-stone-600"
         >
-          {file ? <bdi>{file.name}</bdi> : text.noFile}
+          {single ? (
+            <bdi>{single.file.name}</bdi>
+          ) : entries.length === 0 ? (
+            text.noFile
+          ) : null}
         </span>
       </div>
-      <p id="photo-limit" className="mt-2 text-sm text-muted-foreground">
+      <p id="photo-batch-limit" className="mt-2 text-sm text-muted-foreground">
+        {text.batchLimit}
+      </p>
+      <p id="photo-formats" className="mt-2 text-sm text-muted-foreground">
         {text.supportedFormats}
-        {!invalidLimit && ` · ${text.limit.replace("{limit}", limitLabel)}`}
       </p>
       <div className="mt-3 flex flex-wrap items-end gap-3 text-sm">
         <div className="grid gap-1">
@@ -359,7 +252,7 @@ export function PhotoTool({
           {text.invalidLimit}
         </p>
       )}
-      {original && (
+      {original && state && (
         <PhotoPreview
           key={original.url}
           original={original}
@@ -369,7 +262,7 @@ export function PhotoTool({
             state.status === "processing" ||
             state.status === "error"
               ? state
-              : { status: "waiting" }
+              : { status: state.status === "queued" ? "processing" : "waiting" }
           }
           outputFormat={format}
           limitLabel={limitLabel}
@@ -377,7 +270,7 @@ export function PhotoTool({
           locale={locale}
         />
       )}
-      {file && (
+      {entries.length > 0 && (
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <div className="grid gap-1 text-sm">
             <label id={`${formatId}-label`} htmlFor={formatId}>
@@ -388,13 +281,13 @@ export function PhotoTool({
               onValueChange={(value) => {
                 const target = value as OutputMime;
                 setOutput(target);
-                processPhoto(file, target, !original?.thumbnail, limitBytes);
+                batch.reprocess(target, limitBytes);
               }}
             >
               <SelectTrigger
                 id={formatId}
                 aria-labelledby={`${formatId}-label`}
-                className={`w-full bg-background ${action} data-[size=default]:h-auto`}
+                className="w-full bg-background"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -413,7 +306,7 @@ export function PhotoTool({
               </SelectContent>
             </Select>
           </div>
-          {state.status === "ready" && (
+          {state?.status === "ready" && (
             <Button asChild className={`w-full sm:w-auto ${action}`}>
               <a
                 href={state.result.url}
@@ -428,25 +321,19 @@ export function PhotoTool({
       <div role="status" aria-live="polite">
         {prompt && <p className="mt-4">{prompt[0]}</p>}
       </div>
-      {state.status === "error" && (
+      {state?.status === "error" && (
         <Alert variant="destructive" className="mt-4">
           {text.errors[state.code]
             .replace("{format}", format)
             .replace("{limit}", limitLabel)}
         </Alert>
       )}
-      {prompt && (
+      {prompt && single && (
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             type="button"
             className={action}
-            onClick={() => {
-              if (state.status === "confirmAnimation")
-                consents.current.firstFrame = true;
-              if (state.status === "confirmTransparency")
-                consents.current.flattenTransparency = true;
-              processPhoto(file, output, !original?.thumbnail, limitBytes);
-            }}
+            onClick={() => batch.confirm(single.id, output, limitBytes)}
           >
             {prompt[1]}
           </Button>
@@ -455,13 +342,113 @@ export function PhotoTool({
             variant="outline"
             className={`${action} border-stone-400`}
             onClick={() => {
-              select();
+              select([]);
               picker.current?.focus();
             }}
           >
             {text.cancel}
           </Button>
         </div>
+      )}
+      {entries.length > 1 && (
+        <ul className="mt-4 divide-y divide-border border-y border-border">
+          {entries.map((entry) => {
+            const status = entry.state;
+            const result =
+              status.status === "ready" ? status.result : undefined;
+            const originalSize =
+              status.status === "unchanged" ? entry.file.size : undefined;
+            const size = result?.size ?? originalSize;
+            const consent =
+              status.status === "confirmAnimation" ||
+              status.status === "confirmTransparency"
+                ? confirmation[status.status]
+                : undefined;
+
+            return (
+              <li
+                key={entry.id}
+                className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center"
+              >
+                <div className="grid size-12 grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-md bg-muted">
+                  {entry.thumbnail ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- Bounded local thumbnail
+                    <img
+                      src={entry.thumbnail}
+                      alt=""
+                      decoding="async"
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <ImageIcon
+                      aria-hidden="true"
+                      className="size-5 text-muted-foreground"
+                    />
+                  )}
+                </div>
+                <div className="min-w-0 text-sm wrap-anywhere">
+                  <BatchFilename name={entry.file.name} />
+                  <p
+                    role="status"
+                    tabIndex={-1}
+                    className={
+                      status.status === "error"
+                        ? "text-destructive"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    {status.status === "queued" && text.batchQueued}
+                    {status.status === "processing" && text.processing}
+                    {status.status === "unchanged" && text.batchOriginal}
+                    {result && text.readyOutput.replace("{format}", format)}
+                    {size !== undefined && ` · ${formatSize(size, locale)}`}
+                    {consent?.[0]}
+                    {status.status === "error" &&
+                      text.errors[status.code]
+                        .replace("{format}", format)
+                        .replace("{limit}", limitLabel)}
+                  </p>
+                </div>
+                {result && (
+                  <Button
+                    asChild
+                    size="lg"
+                    className="col-start-2 justify-self-start sm:col-start-3"
+                  >
+                    <a
+                      href={result.url}
+                      aria-label={text.batchSaveFile.replace(
+                        "{file}",
+                        entry.file.name,
+                      )}
+                      download={`${entry.file.name.replace(/\.[^.]+$/, "") || "fit-to-attach"}.${outputExtensions[output]}`}
+                    >
+                      {text.batchSave}
+                    </a>
+                  </Button>
+                )}
+                {consent && (
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    className="col-start-2 justify-self-start sm:col-start-3"
+                    onClick={(event) => {
+                      // Keep keyboard navigation in this row as its action changes.
+                      event.currentTarget
+                        .closest("li")
+                        ?.querySelector<HTMLElement>('[role="status"]')
+                        ?.focus();
+                      batch.confirm(entry.id, output, limitBytes);
+                    }}
+                  >
+                    {consent[1]}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
     </Card>
   );

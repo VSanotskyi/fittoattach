@@ -95,6 +95,24 @@ describe("prepareImage", () => {
     },
   );
 
+  it("validates each output independently at the same byte limit", async () => {
+    const limit = 500_000;
+    const { bitmap, canvas } = mockBrowser([limit, limit - 1]);
+    const sources = [jpeg(limit + 1, 64, 48), jpeg(limit + 2, 48, 64)];
+    const sizes: number[] = [];
+    for (const source of sources) {
+      const result = await prepareImage(source, { maxOutputBytes: limit });
+      expect(result).toMatchObject({ status: "ready", unchanged: false });
+      if (result.status !== "ready")
+        throw new Error("Expected a converted photo");
+      sizes.push(result.blob.size);
+      expect(result.blob.type).toBe("image/jpeg");
+    }
+    expect(sizes).toEqual([limit, limit - 1]);
+    expect(bitmap.close).toHaveBeenCalledTimes(2);
+    expect(canvas).toMatchObject({ width: 0, height: 0 });
+  });
+
   it("converts an in-budget file when the selected format differs", async () => {
     const encoded = new Blob([png], { type: "image/png" });
     const { canvas } = mockBrowser([], "image/png", encoded);

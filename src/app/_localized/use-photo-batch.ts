@@ -1,0 +1,207 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  imageFormats,
+  prepareImage,
+  type ImageError,
+  type OutputMime,
+} from "../../lib/image-processing";
+import type { PreviewPhoto } from "./photo-preview";
+
+type State =
+  | { status: "idle" | "queued" }
+  | { status: "processing" }
+  | { status: "confirmTransparency" | "confirmAnimation" }
+  | { status: "unchanged" }
+  | { status: "ready"; result: PreviewPhoto }
+  | { status: "error"; code: Exclude<ImageError, "cancelled"> };
+
+function makeThumbnail(bitmap: ImageBitmap, maxEdge = 320) {
+  const canvas = document.createElement("canvas");
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext("2d");
+  try {
+    if (!context) return undefined;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL();
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+type Consent = "firstFrame" | "flattenTransparency";
+type Entry = {
+  id: number;
+  file: File;
+  state: State;
+  original?: PreviewPhoto;
+  thumbnail?: string;
+  consents: Partial<Record<Consent, boolean>>;
+};
+
+export function usePhotoBatch() {
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const current = useRef<Entry[]>([]);
+  const active = useRef<AbortController | undefined>(undefined);
+  const nextId = useRef(0);
+  const pending = useRef(Promise.resolve());
+
+  function publish() {
+    setEntries(current.current.map((entry) => ({ ...entry })));
+  }
+
+  function releaseResult(entry: Entry) {
+    if (entry.state.status === "ready")
+      URL.revokeObjectURL(entry.state.result.url);
+  }
+
+  useEffect(
+    () => () => {
+      active.current?.abort();
+      for (const entry of current.current) {
+        releaseResult(entry);
+        if (entry.original) URL.revokeObjectURL(entry.original.url);
+      }
+    },
+    [],
+  );
+
+  function enqueue(
+    jobs: Entry[],
+    target: OutputMime,
+    maxOutputBytes: number,
+    controller: AbortController,
+  ) {
+    pending.current = pending.current.then(async () => {
+      for (const entry of jobs) {
+        if (controller.signal.aborted) return;
+        entry.state = { status: "processing" };
+        publish();
+
+        const result = await prepareImage(entry.file, {
+          ...entry.consents,
+          output: target,
+          maxOutputBytes,
+          signal: controller.signal,
+          onInspected: (info) => {
+            if (entry.original)
+              entry.original = {
+                ...entry.original,
+                format: imageFormats[info.mime],
+              };
+          },
+          onDecoded: entry.thumbnail
+            ? undefined
+            : (bitmap, info) => {
+                try {
+                  const original = entry.original;
+                  const thumbnail = makeThumbnail(bitmap, original ? 320 : 96);
+                  entry.thumbnail = thumbnail;
+                  if (original) {
+                    const needsFallback =
+                      info.animated ||
+                      info.mime === "image/heic" ||
+                      info.mime === "image/heif";
+                    entry.original = {
+                      ...original,
+                      thumbnail,
+                      previewUrl: needsFallback
+                        ? (makeThumbnail(bitmap, 1024) ?? thumbnail)
+                        : undefined,
+                    };
+                  }
+                } catch {
+                  // Thumbnail generation is optional.
+                }
+              },
+        });
+        if (controller.signal.aborted) return;
+
+        if (result.status === "ready" && result.unchanged) {
+          entry.state = { status: "unchanged" };
+        } else if (result.status === "ready") {
+          const url = URL.createObjectURL(result.blob);
+          entry.state = {
+            status: "ready",
+            result: {
+              url,
+              size: result.blob.size,
+              thumbnail: entry.original ? url : undefined,
+              format: imageFormats[target],
+            },
+          };
+        } else if (result.status !== "error") {
+          entry.state = { status: result.status };
+        } else if (result.code !== "cancelled") {
+          entry.state = { status: "error", code: result.code };
+        }
+        publish();
+      }
+    });
+  }
+
+  function reprocess(target: OutputMime, limit: number | undefined) {
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    const jobs = current.current.map((entry): Entry => {
+      releaseResult(entry);
+      return {
+        ...entry,
+        state: { status: limit === undefined ? "idle" : "queued" },
+      };
+    });
+    current.current = jobs;
+    publish();
+    if (limit !== undefined && jobs.length)
+      enqueue(jobs, target, limit, controller);
+  }
+
+  function replace(
+    files: File[],
+    target: OutputMime,
+    limit: number | undefined,
+  ) {
+    active.current?.abort();
+    for (const entry of current.current) {
+      releaseResult(entry);
+      if (entry.original) URL.revokeObjectURL(entry.original.url);
+    }
+    current.current = files.map((file) => ({
+      id: nextId.current++,
+      file,
+      state: { status: "idle" },
+      consents: {},
+      original:
+        files.length === 1
+          ? { url: URL.createObjectURL(file), size: file.size }
+          : undefined,
+    }));
+    reprocess(target, limit);
+  }
+
+  function confirm(id: number, target: OutputMime, limit: number | undefined) {
+    const controller = active.current;
+    const entry = current.current.find((item) => item.id === id);
+    if (
+      !controller ||
+      controller.signal.aborted ||
+      limit === undefined ||
+      !entry
+    )
+      return;
+    if (entry.state.status === "confirmAnimation")
+      entry.consents.firstFrame = true;
+    else if (entry.state.status === "confirmTransparency")
+      entry.consents.flattenTransparency = true;
+    else return;
+
+    entry.state = { status: "queued" };
+    publish();
+    enqueue([entry], target, limit, controller);
+  }
+
+  return { entries, reprocess, replace, confirm };
+}
