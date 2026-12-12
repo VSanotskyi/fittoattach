@@ -19,6 +19,10 @@ Organic search comes first: intent, localized content, indexing, and measurement
 
 Photos are processed on the device. English is the default. German, French, Italian, Spanish, and Ukrainian each have a dedicated URL.
 
+## Configurable size limit
+
+The default is 2 MB. Choose 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the original automatically. An invalid value clears the previous result.
+
 ## Out of scope for now
 
 Batch processing and ZIP downloads, PDF, SVG, RAW, portal-specific presets, accounts, a backend, and storage. Verify the HEIC/HEIF flow on a real iPhone via both Photos and Files before closing this stage.

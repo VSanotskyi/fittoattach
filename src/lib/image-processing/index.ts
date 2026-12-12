@@ -75,6 +75,7 @@ async function encodeImage(
   bitmap: ImageBitmap,
   output: OutputMime,
   preserveTransparency: boolean,
+  maxOutputBytes: number,
   signal?: AbortSignal,
 ): Promise<ImageResult> {
   const { canvas } = context;
@@ -104,7 +105,7 @@ async function encodeImage(
       if (!blob || blob.type !== output || blob.size === 0) {
         return error("encodingFailed");
       }
-      if (blob.size > MAX_OUTPUT_BYTES) continue;
+      if (blob.size > maxOutputBytes) continue;
       const info = inspectImage(new Uint8Array(await blob.arrayBuffer()));
       signal?.throwIfAborted();
       if (typeof info === "string" || info.mime !== output || info.animated)
@@ -131,6 +132,7 @@ export async function prepareImage(
   file: File,
   {
     output = "image/jpeg",
+    maxOutputBytes = MAX_OUTPUT_BYTES,
     flattenTransparency = false,
     firstFrame = false,
     signal,
@@ -138,6 +140,7 @@ export async function prepareImage(
     onDecoded,
   }: {
     output?: OutputMime;
+    maxOutputBytes?: number;
     flattenTransparency?: boolean;
     firstFrame?: boolean;
     signal?: AbortSignal;
@@ -150,6 +153,8 @@ export async function prepareImage(
 
   try {
     signal?.throwIfAborted();
+    if (!Number.isSafeInteger(maxOutputBytes) || maxOutputBytes < 1)
+      return error("limitUnreachable");
     if (file.size === 0) return error("invalidImage");
     if (file.size > MAX_INPUT_BYTES) return error("inputTooLarge");
 
@@ -225,7 +230,7 @@ export async function prepareImage(
       mime === output &&
       !info.animated &&
       !resizeDecode &&
-      source.size <= MAX_OUTPUT_BYTES
+      source.size <= maxOutputBytes
     ) {
       return { status: "ready", blob: source, unchanged: true };
     }
@@ -244,6 +249,7 @@ export async function prepareImage(
         bitmap,
         output,
         transparent && output !== "image/jpeg",
+        maxOutputBytes,
         signal,
       );
     } catch {

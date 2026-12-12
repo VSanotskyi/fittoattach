@@ -3,6 +3,7 @@
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -12,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  MAX_OUTPUT_BYTES,
   outputExtensions,
   type OutputMime,
   imageFormats,
@@ -29,6 +31,34 @@ type State =
   | { status: "unchanged" }
   | { status: "ready"; result: PreviewPhoto }
   | { status: "error"; code: Exclude<ImageError, "cancelled"> };
+
+const limitPresets = [MAX_OUTPUT_BYTES, 500_000, 1_000_000, 5_000_000];
+const bytesPerUnit = { kb: 1_000, mb: 1_000_000 };
+type LimitUnit = keyof typeof bytesPerUnit;
+type SizeLimit = { preset: string; value: string; unit: LimitUnit };
+
+function getLimitBytes({ preset, value, unit }: SizeLimit) {
+  if (preset !== "custom") return Number(preset);
+
+  const amount = value.trim();
+  const pattern = unit === "kb" ? /^(\d+)$/ : /^(\d*)(?:[.,](\d+))?$/;
+  const match = pattern.exec(amount);
+  if (!amount || !match) return undefined;
+
+  const [, whole, fraction = ""] = match;
+  // Truncate fractional bytes without multiplying a floating-point decimal.
+  const bytes =
+    Number(whole) * bytesPerUnit[unit] +
+    Number(fraction.slice(0, 6).padEnd(6, "0"));
+  if (
+    bytes < 100_000 ||
+    bytes > 10_000_000 ||
+    (bytes === 10_000_000 && /[1-9]/.test(fraction.slice(6)))
+  ) {
+    return undefined;
+  }
+  return bytes;
+}
 
 function makeThumbnail(bitmap: ImageBitmap, maxEdge = 320) {
   const canvas = document.createElement("canvas");
@@ -62,6 +92,34 @@ export function PhotoTool({
   });
   const format = imageFormats[output];
   const formatId = useId();
+  const limitId = useId();
+  const [sizeLimit, setSizeLimit] = useState<SizeLimit>({
+    preset: String(MAX_OUTPUT_BYTES),
+    value: "",
+    unit: "mb",
+  });
+  const limitBytes = getLimitBytes(sizeLimit);
+  const invalidLimit = limitBytes === undefined;
+
+  const unitLabels = { kb: text.kilobytes, mb: text.megabytes };
+
+  function formatLimit(bytes: number, unit: LimitUnit) {
+    const amount = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: 6,
+    }).format(bytes / bytesPerUnit[unit]);
+    return `${amount} ${unitLabels[unit]}`;
+  }
+
+  const limitLabel = invalidLimit
+    ? ""
+    : formatLimit(
+        limitBytes,
+        sizeLimit.preset === "custom"
+          ? sizeLimit.unit
+          : limitBytes < bytesPerUnit.mb
+            ? "kb"
+            : "mb",
+      );
   const [original, setOriginal] = useState<PreviewPhoto>();
   const input = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLButtonElement>(null);
@@ -81,6 +139,14 @@ export function PhotoTool({
     };
   }, []);
 
+  function changeLimit(next: SizeLimit) {
+    setSizeLimit(next);
+    const nextBytes = getLimitBytes(next);
+    if (nextBytes !== limitBytes) {
+      processPhoto(file, output, !original?.thumbnail, nextBytes);
+    }
+  }
+
   function select(nextFile?: File) {
     if (active.current.originalUrl)
       URL.revokeObjectURL(active.current.originalUrl);
@@ -93,20 +159,21 @@ export function PhotoTool({
       firstFrame: false,
       flattenTransparency: false,
     };
-    processPhoto(nextFile, "image/jpeg", true);
+    processPhoto(nextFile, "image/jpeg", true, limitBytes);
   }
 
   function processPhoto(
     source: File | undefined,
     target: OutputMime,
     needsPreview: boolean,
+    maxOutputBytes: number | undefined,
   ) {
     active.current.controller?.abort();
     if (active.current.resultUrl) {
       URL.revokeObjectURL(active.current.resultUrl);
       active.current.resultUrl = undefined;
     }
-    if (!source) {
+    if (!source || maxOutputBytes === undefined) {
       setState({ status: "idle" });
       return;
     }
@@ -121,6 +188,7 @@ export function PhotoTool({
       const result = await prepareImage(source, {
         ...permissions,
         output: target,
+        maxOutputBytes,
         onInspected: (info) => {
           setOriginal(
             (photo) => photo && { ...photo, format: imageFormats[info.mime] },
@@ -222,9 +290,75 @@ export function PhotoTool({
           {file ? <bdi>{file.name}</bdi> : text.noFile}
         </span>
       </div>
-      <p id="photo-limit" className="mt-2 text-sm text-stone-600">
-        {text.limit}
+      <p id="photo-limit" className="mt-2 text-sm text-muted-foreground">
+        {text.supportedFormats}
+        {!invalidLimit && ` · ${text.limit.replace("{limit}", limitLabel)}`}
       </p>
+      <div className="mt-3 flex flex-wrap items-end gap-3 text-sm">
+        <div className="grid gap-1">
+          <label htmlFor={limitId}>{text.sizeLimit}</label>
+          <Select
+            value={sizeLimit.preset}
+            onValueChange={(preset) => changeLimit({ ...sizeLimit, preset })}
+          >
+            <SelectTrigger id={limitId}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="start">
+              {limitPresets.map((bytes) => (
+                <SelectItem key={bytes} value={String(bytes)}>
+                  {formatLimit(bytes, bytes < bytesPerUnit.mb ? "kb" : "mb")}
+                </SelectItem>
+              ))}
+              <SelectItem value="custom">{text.customLimit}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        {sizeLimit.preset === "custom" && (
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-1">
+            <div className="grid min-w-0 gap-1">
+              <label htmlFor={`${limitId}-value`}>{text.customValue}</label>
+              <Input
+                id={`${limitId}-value`}
+                type="text"
+                inputMode={sizeLimit.unit === "mb" ? "decimal" : "numeric"}
+                aria-invalid={invalidLimit}
+                aria-describedby={invalidLimit ? `${limitId}-error` : undefined}
+                value={sizeLimit.value}
+                onChange={(event) =>
+                  changeLimit({
+                    ...sizeLimit,
+                    value: event.currentTarget.value,
+                  })
+                }
+              />
+            </div>
+            <Select
+              value={sizeLimit.unit}
+              onValueChange={(unit) =>
+                changeLimit({ ...sizeLimit, unit: unit as LimitUnit })
+              }
+            >
+              <SelectTrigger aria-label={text.limitUnit}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent position="popper" align="end">
+                <SelectItem value="kb">{unitLabels.kb}</SelectItem>
+                <SelectItem value="mb">{unitLabels.mb}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+      {invalidLimit && (
+        <p
+          id={`${limitId}-error`}
+          role="status"
+          className="mt-2 text-sm text-destructive"
+        >
+          {text.invalidLimit}
+        </p>
+      )}
       {original && (
         <PhotoPreview
           key={original.url}
@@ -238,6 +372,7 @@ export function PhotoTool({
               : { status: "waiting" }
           }
           outputFormat={format}
+          limitLabel={limitLabel}
           text={text}
           locale={locale}
         />
@@ -253,7 +388,7 @@ export function PhotoTool({
               onValueChange={(value) => {
                 const target = value as OutputMime;
                 setOutput(target);
-                processPhoto(file, target, !original?.thumbnail);
+                processPhoto(file, target, !original?.thumbnail, limitBytes);
               }}
             >
               <SelectTrigger
@@ -295,7 +430,9 @@ export function PhotoTool({
       </div>
       {state.status === "error" && (
         <Alert variant="destructive" className="mt-4">
-          {text.errors[state.code].replace("{format}", format)}
+          {text.errors[state.code]
+            .replace("{format}", format)
+            .replace("{limit}", limitLabel)}
         </Alert>
       )}
       {prompt && (
@@ -308,7 +445,7 @@ export function PhotoTool({
                 consents.current.firstFrame = true;
               if (state.status === "confirmTransparency")
                 consents.current.flattenTransparency = true;
-              processPhoto(file, output, !original?.thumbnail);
+              processPhoto(file, output, !original?.thumbnail, limitBytes);
             }}
           >
             {prompt[1]}
