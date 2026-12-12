@@ -1,6 +1,6 @@
 # Fit to Attach: product
 
-Stage 1 supports one photo and JPEG, PNG, or WebP output up to 2,000,000 bytes. The real iPhone Safari check is required to close the stage.
+Stage 1 supports 1 to 20 photos and JPEG, PNG, or WebP output with a default limit of 2,000,000 bytes per file. The real iPhone Safari check is required to close the stage.
 
 ## Who it helps
 
@@ -12,20 +12,20 @@ Organic search comes first: intent, localized content, indexing, and measurement
 
 ## Stage 1 flow
 
-1. Choose one JPEG, PNG, WebP, AVIF, GIF, BMP, or HEIC/HEIF photo.
-2. Prepare a JPEG by default. Choose PNG or WebP in the output selector to process the same original. All outputs share the 2,000,000-byte limit.
-3. Get a new file or keep the original if it already meets the verified requirements. Show the actual format and size before saving.
-4. If the file cannot meet both requirements, explain why and do not mark it as ready. Ask for confirmation before keeping only the first frame of an animated image or replacing transparency with white for JPEG. PNG and WebP retain transparency. Reduce resolution automatically as needed to fit the PNG within the byte limit.
+1. Choose 1 to 20 JPEG, PNG, WebP, AVIF, GIF, BMP, or HEIC/HEIF photos in one dialog. A larger selection replaces the current batch with the first 20 files in the order returned by the browser.
+2. Processing starts automatically with JPEG as the default. One output format and byte limit apply to each photo. Changing either setting reprocesses the batch and removes previous downloads.
+3. One photo gets the before-and-after preview. A batch appears in selection order with thumbnails, filenames, and per-file status. Each converted output shows its size and has a save action. If an original already meets the requirements, use it directly.
+4. Processing continues with the next photo when a file fails or needs confirmation. Approve the first frame of an animated image or a white background for transparent JPEG output per photo. PNG and WebP retain transparency. PNG resolution may be reduced to fit the byte limit.
 
 Photos are processed on the device. English is the default. German, French, Italian, Spanish, and Ukrainian each have a dedicated URL.
 
 ## Configurable size limit
 
-The default is 2 MB. Choose 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the original automatically. An invalid value clears the previous result.
+The default is 2 MB. Choose 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
 
 ## Out of scope for now
 
-Batch processing and ZIP downloads, PDF, SVG, RAW, portal-specific presets, accounts, a backend, and storage. Verify the HEIC/HEIF flow on a real iPhone via both Photos and Files before closing this stage.
+ZIP and bulk downloads, per-file output settings, PDF, SVG, RAW, portal-specific presets, accounts, a backend, and storage. Verify the HEIC/HEIF flow on a real iPhone via both Photos and Files before closing this stage.
 
 ## Acceptance checks
 

@@ -21,7 +21,7 @@ type PreviewState =
 const frame =
   "flex h-24 w-full min-w-0 items-center justify-center rounded-md bg-muted sm:h-32";
 
-function formatSize(bytes: number, locale: Locale) {
+export function formatSize(bytes: number, locale: Locale) {
   const divisor = bytes >= 1_000_000 ? 1_000_000 : bytes >= 1_000 ? 1_000 : 1;
   const unit =
     divisor === 1_000_000

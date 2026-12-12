@@ -53,6 +53,8 @@ describe("locale routing", () => {
         expect(value.trim()).not.toBe("");
       }
       expect(labels.openPreview).toContain("{photo}");
+      expect(labels.batchLimit).toContain("20");
+      expect(labels.batchSaveFile).toContain("{file}");
     },
   );
 });

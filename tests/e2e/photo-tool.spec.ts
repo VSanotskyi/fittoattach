@@ -589,7 +589,7 @@ test("reports an unreachable limit when the encoder stays over budget", async ({
 });
 
 async function chooseSizeLimit(page: Page, label: string) {
-  await page.getByRole("combobox", { name: "Size limit" }).click();
+  await page.getByRole("combobox", { name: "Size limit per photo" }).click();
   await page.getByRole("option", { name: label, exact: true }).click();
 }
 
@@ -616,7 +616,7 @@ test("reprocesses the original under the default, preset, and custom limits", as
   });
 
   const body = page.locator("body");
-  const limit = page.getByRole("combobox", { name: "Size limit" });
+  const limit = page.getByRole("combobox", { name: "Size limit per photo" });
   const download = page.locator("a[download]");
   await expect(limit).toHaveText("2 MB");
   await select(page, "portrait.jpg", "image/jpeg", original);
@@ -736,7 +736,7 @@ test("selects a custom limit by keyboard and accepts a decimal comma at 320 px",
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/uk/");
-  const limit = page.getByRole("combobox", { name: "Ліміт розміру" });
+  const limit = page.getByRole("combobox", { name: "Ліміт розміру на фото" });
   await limit.press("Space");
   await expect(
     page.getByRole("option", { name: "2 МБ", exact: true }),
@@ -751,11 +751,12 @@ test("selects a custom limit by keyboard and accepts a decimal comma at 320 px",
   await expect(value).toBeFocused();
   await page.keyboard.type("1,5");
   await expect(value).toHaveAttribute("aria-invalid", "false");
-  await expect(page.getByText(/Результат до 1,5 МБ/)).toBeVisible();
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("combobox", { name: "Одиниця ліміту" }),
-  ).toBeFocused();
+  const unit = page.getByRole("combobox", { name: "Одиниця ліміту" });
+  await expect(unit).toBeFocused();
+  const limitHeight = (await limit.boundingBox())!.height;
+  expect((await value.boundingBox())!.height).toBe(limitHeight);
+  expect((await unit.boundingBox())!.height).toBe(limitHeight);
 
   const jpeg = await fixture(page, "jpeg");
   await select(page, "photo.jpg", "image/jpeg", jpeg);
@@ -905,7 +906,11 @@ test("shows readable sizes, and closes icon-only previews outside but not inside
   await expect(
     page.getByRole("heading", { name: "Ready JPEG", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText(/HEIC\/HEIF · Output up to 2 MB/)).toBeVisible();
+  await expect(
+    page.getByText("JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(page.getByText(/Input format:/)).toHaveCount(0);
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Ready JPEG" });
@@ -1056,10 +1061,10 @@ for (const width of [320, 1280]) {
     await save(page);
 
     const trigger = (await format.boundingBox())!;
-    const saveButton = (await page
-      .getByRole("link", { name: "Save JPEG" })
+    const sizeLimit = (await page
+      .getByRole("combobox", { name: "Size limit per photo" })
       .boundingBox())!;
-    expect(trigger.height).toBe(saveButton.height);
+    expect(trigger.height).toBe(sizeLimit.height);
 
     await format.press("Enter");
     const menu = page.getByRole("listbox");
@@ -1324,4 +1329,451 @@ test("saves a static first frame after confirmation even when the input is PNG",
   expect((await checkAttachment(page, path)).rightPixel).toEqual([
     255, 0, 0, 255,
   ]);
+});
+
+test("processes a mixed batch in order without waiting for consent or errors", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  const png = await fixture(page, "png");
+  const jpeg = await fixture(page, "jpeg");
+  const webp = await fixture(page, "webp");
+  const picker = page.locator('input[type="file"]');
+  await picker.setInputFiles([
+    { name: "transparent.png", mimeType: "image/png", buffer: png },
+    { name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("bad") },
+    { name: "original.jpg", mimeType: "image/jpeg", buffer: jpeg },
+    { name: "convert.webp", mimeType: "image/webp", buffer: webp },
+  ]);
+
+  const rows = page.locator("li").filter({ has: page.locator("bdi") });
+  await expect(rows.locator("bdi")).toHaveText([
+    "transparent.png",
+    "broken.jpg",
+    "original.jpg",
+    "convert.webp",
+  ]);
+  await expect(rows.nth(0)).toContainText("transparent areas");
+  await expect(rows.nth(1)).toContainText(/unsupported|could not be read/i);
+  await expect(rows.nth(2)).toContainText("Use the original");
+  await expect(rows.nth(2).locator("a[download]")).toHaveCount(0);
+  const saveConverted = page.getByRole("link", { name: "Save convert.webp" });
+  await expect(saveConverted).toHaveAttribute("download", "convert.jpg");
+  await expect(rows.nth(3).locator("img")).toBeVisible();
+  await expect(rows.nth(3)).toContainText(/Ready JPEG · \d/);
+  await expect(page.getByRole("heading", { name: "Original" })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+
+  const originalUrl = await saveConverted.getAttribute("href");
+  await rows
+    .nth(0)
+    .getByRole("button", { name: "Use white background" })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("link", { name: "Save transparent.png" }),
+  ).toBeVisible();
+  await expect(saveConverted).toHaveAttribute("href", originalUrl!);
+
+  await chooseFormat(page, "PNG");
+  await expect(rows.nth(0)).toContainText("Use the original");
+  await expect(saveConverted).toHaveAttribute("download", "convert.png");
+  expect(
+    await page.evaluate(async (url) => {
+      try {
+        await fetch(url!);
+        return false;
+      } catch {
+        return true;
+      }
+    }, originalUrl),
+  ).toBe(true);
+});
+
+test("replaces a batch with the first 20 files from a larger selection", async ({
+  page,
+}) => {
+  await page.goto("/uk/");
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap;
+    let calls = 0;
+    window.createImageBitmap = ((...args: Parameters<typeof decode>) => {
+      document.body.dataset.decodeCalls = String(++calls);
+      return Reflect.apply(decode, window, args);
+    }) as typeof decode;
+  });
+  const jpeg = Buffer.concat([
+    await fixture(page, "jpeg"),
+    Buffer.alloc(110_000),
+  ]);
+  const files = Array.from({ length: 21 }, (_, index) => ({
+    name: `photo-${index + 1}.jpg`,
+    mimeType: "image/jpeg",
+    buffer: jpeg,
+  }));
+  const picker = page.locator('input[type="file"]');
+  await expect(page.getByText("До 20 фото за раз")).toBeVisible();
+  await picker.setInputFiles(files.slice(0, 20));
+  await expect(
+    page.getByText("Використай оригінал", { exact: false }),
+  ).toHaveCount(20);
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-decode-calls", "20");
+  const rows = page.locator("li").filter({ has: page.locator("bdi") });
+  await expect(rows.locator("bdi")).toHaveText(
+    files.slice(0, 20).map(({ name }) => name),
+  );
+  const replacement = files.map((file, index) => ({
+    ...file,
+    name: `replacement-${index + 1}.jpg`,
+    buffer: index === 2 ? jpeg.subarray(0, 2) : jpeg,
+  }));
+  await picker.setInputFiles(replacement);
+  await expect(rows.locator("bdi")).toHaveText(
+    replacement.slice(0, 20).map(({ name }) => name),
+  );
+  await expect(rows.nth(2)).toContainText("Не вдалося прочитати зображення");
+  await expect(
+    rows.getByText("Використай оригінал", { exact: false }),
+  ).toHaveCount(19);
+  await expect(body).toHaveAttribute("data-decode-calls", "39");
+  await expect(page.locator('[data-slot="alert"]')).toHaveCount(0);
+  await expect(page.getByText("До 20 фото за раз")).toBeVisible();
+
+  await picker.setInputFiles(files[20]);
+  await expect(page.locator("#photo-file-status")).toHaveText("photo-21.jpg");
+  await expect(
+    page.getByRole("heading", { name: "Оригінал", exact: true }),
+  ).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  await expect(body).toHaveAttribute("data-decode-calls", "40");
+});
+
+test("waits for an abandoned decode before starting the replacement batch", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const jpeg = await fixture(page, "jpeg");
+  const webp = await fixture(page, "webp");
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap;
+    let calls = 0;
+    window.createImageBitmap = (async (...args: Parameters<typeof decode>) => {
+      document.body.dataset.decodeCalls = String(++calls);
+      if (calls === 1) {
+        await new Promise<void>((resolve) =>
+          window.addEventListener("release-batch-decode", () => resolve(), {
+            once: true,
+          }),
+        );
+      }
+      return Reflect.apply(decode, window, args);
+    }) as typeof decode;
+  });
+  const picker = page.locator('input[type="file"]');
+  const oldFiles = ["old-1.webp", "old-2.webp"].map((name) => ({
+    name,
+    mimeType: "image/webp",
+    buffer: webp,
+  }));
+  const newFiles = ["new-1.jpg", "new-2.jpg"].map((name) => ({
+    name,
+    mimeType: "image/jpeg",
+    buffer: jpeg,
+  }));
+  const body = page.locator("body");
+  await picker.setInputFiles(oldFiles);
+  await expect(body).toHaveAttribute("data-decode-calls", "1");
+  await picker.setInputFiles(newFiles);
+  await expect(page.getByText("old-1.webp")).toHaveCount(0);
+  await expect(page.getByText("Queued", { exact: true })).toHaveCount(2);
+  await expect(body).toHaveAttribute("data-decode-calls", "1");
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("release-batch-decode")),
+  );
+  await expect(
+    page.getByText("Use the original", { exact: false }),
+  ).toHaveCount(2);
+  await expect(body).toHaveAttribute("data-decode-calls", "3");
+  await expect(page.locator("a[download]")).toHaveCount(0);
+});
+
+test("downloads each same-name result within its own limit without sending photos over HTTP", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await chooseSizeLimit(page, "500 KB");
+
+  const inputs = await page.evaluate(() => {
+    return [390, 410].map((width, index) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = 400;
+      const context = canvas.getContext("2d")!;
+      const image = context.createImageData(width, canvas.height);
+      let seed = 123 + index;
+      for (let offset = 0; offset < image.data.length; offset += 4) {
+        for (let channel = 0; channel < 3; channel++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          image.data[offset + channel] = seed >>> 24;
+        }
+        image.data[offset + 3] = 255;
+      }
+      context.putImageData(image, 0, 0);
+      const mimeType = index === 0 ? "image/jpeg" : "image/webp";
+      return {
+        width,
+        mimeType,
+        data: canvas.toDataURL(mimeType, 0.99).split(",")[1],
+      };
+    });
+  });
+
+  // JPEG COM metadata gives the privacy check synthetic metadata to exercise.
+  const comment = Buffer.from("synthetic-private-camera-metadata");
+  const marker = Buffer.from([0xff, 0xfe, 0, comment.length + 2]);
+  const jpeg = Buffer.from(inputs[0].data, "base64");
+  const filename = "synthetic-private-photo.jpg";
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url()))
+      requests.push(`${request.method()} ${request.url()}`);
+  });
+  await page.locator('input[type="file"]').setInputFiles([
+    {
+      name: filename,
+      mimeType: inputs[0].mimeType,
+      buffer: Buffer.concat([
+        jpeg.subarray(0, 2),
+        marker,
+        comment,
+        jpeg.subarray(2),
+      ]),
+    },
+    {
+      name: filename,
+      mimeType: inputs[1].mimeType,
+      buffer: Buffer.from(inputs[1].data, "base64"),
+    },
+  ]);
+  await chooseFormat(page, "PNG");
+
+  const rows = page.locator("li").filter({ has: page.locator("bdi") });
+  await expect(rows.locator("bdi")).toHaveText([filename, filename]);
+  const links = page.getByRole("link", {
+    name: `Save ${filename}`,
+    exact: true,
+  });
+  await expect(links).toHaveCount(2);
+  await expect(rows.getByText(/^Ready PNG · /)).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+
+  const sizes: number[] = [];
+  for (const [index, input] of inputs.entries()) {
+    const link = links.nth(index);
+    await expect(link).toHaveAttribute(
+      "download",
+      "synthetic-private-photo.png",
+    );
+    const expected = await link.evaluate(async (element) => {
+      const response = await fetch((element as HTMLAnchorElement).href);
+      const blob = await response.blob();
+      return {
+        mime: blob.type,
+        bytes: Array.from(new Uint8Array(await blob.arrayBuffer())),
+      };
+    });
+    expect(expected.mime).toBe("image/png");
+    const downloading = page.waitForEvent("download");
+    if (index === 0) {
+      await page.getByRole("combobox", { name: "Output format" }).focus();
+      await page.keyboard.press("Tab");
+      await expect(link).toBeFocused();
+    }
+    await link.press("Enter");
+    const download = await downloading;
+    expect(download.suggestedFilename()).toBe("synthetic-private-photo.png");
+    const bytes = await readFile(await download.path());
+    expect(bytes.equals(Buffer.from(expected.bytes))).toBe(true);
+    const info = inspectImage(bytes);
+    expect(info).toMatchObject({ mime: "image/png" });
+    if (typeof info === "string") throw new Error(info);
+    // The encoder may downscale to fit. The aspect ratio identifies the row.
+    expect(info.width / info.height).toBeCloseTo(input.width / 400, 2);
+    expect(bytes.length).toBeLessThanOrEqual(500_000);
+    sizes.push(bytes.length);
+  }
+  expect(sizes[0] + sizes[1]).toBeGreaterThan(500_000);
+  expect(requests).toEqual([]);
+});
+
+test("invalidates all batch downloads during rapid limit and format changes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const webp = await fixture(page, "webp");
+  await page.locator('input[type="file"]').setInputFiles(
+    ["first.webp", "second.webp"].map((name) => ({
+      name,
+      mimeType: "image/webp",
+      buffer: webp,
+    })),
+  );
+  const links = page.locator("a[download]");
+  await expect(links).toHaveCount(2);
+  const oldUrls = await links.evaluateAll((elements) =>
+    elements.map((element) => (element as HTMLAnchorElement).href),
+  );
+  await page.evaluate(() => {
+    const encode = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...options) {
+      HTMLCanvasElement.prototype.toBlob = encode;
+      encode.call(
+        this,
+        (blob) => {
+          const createUrl = URL.createObjectURL;
+          URL.createObjectURL = (value) => {
+            if (value instanceof Blob && value.type === "image/jpeg")
+              document.body.dataset.staleBatchUrl = "created";
+            return createUrl(value);
+          };
+          window.addEventListener(
+            "release-batch-encode",
+            () => callback(blob),
+            { once: true },
+          );
+          document.body.dataset.heldBatchEncode = "true";
+        },
+        ...options,
+      );
+    };
+  });
+  await chooseSizeLimit(page, "1 MB");
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-held-batch-encode",
+    "true",
+  );
+  await expect(links).toHaveCount(0);
+  await chooseFormat(page, "PNG");
+  await chooseSizeLimit(page, "500 KB");
+  await expect(links).toHaveCount(0);
+  const revoked = await page.evaluate(async (urls) => {
+    const outcomes = await Promise.allSettled(urls.map((url) => fetch(url)));
+    return outcomes.every(({ status }) => status === "rejected");
+  }, oldUrls);
+  expect(revoked).toBe(true);
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("release-batch-encode")),
+  );
+  await expect(links).toHaveCount(2);
+  await expect(links.nth(0)).toHaveAttribute("download", "first.png");
+  await expect(links.nth(1)).toHaveAttribute("download", "second.png");
+  await expect(page.locator("body")).not.toHaveAttribute(
+    "data-stale-batch-url",
+    "created",
+  );
+});
+
+test("contains portrait and landscape thumbnails inside their batch rows", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const images = await page.evaluate(() =>
+    [
+      [80, 240],
+      [240, 80],
+    ].map(([width, height]) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#157a70";
+      context.fillRect(0, 0, width, height);
+      return canvas.toDataURL("image/jpeg").split(",")[1];
+    }),
+  );
+  await page.locator('input[type="file"]').setInputFiles(
+    images.map((data, index) => ({
+      name: index === 0 ? "portrait.jpg" : "landscape.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(data, "base64"),
+    })),
+  );
+
+  const thumbnails = page.locator("li img");
+  await expect(thumbnails).toHaveCount(2);
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const thumbnail of await thumbnails.all()) {
+      await expect
+        .poll(() =>
+          thumbnail.evaluate((image: HTMLImageElement) => {
+            const bounds = image.getBoundingClientRect();
+            const frame = image.parentElement!.getBoundingClientRect();
+            const row = image.closest("li")!.getBoundingClientRect();
+            return (
+              image.naturalWidth > 0 &&
+              bounds.top >= frame.top &&
+              bounds.bottom <= frame.bottom &&
+              bounds.left >= frame.left &&
+              bounds.right <= frame.right &&
+              frame.top >= row.top &&
+              frame.bottom <= row.bottom &&
+              getComputedStyle(image).objectFit === "contain"
+            );
+          }),
+        )
+        .toBe(true);
+    }
+  }
+});
+
+test("shortens batch filenames in the middle and keeps the full name available", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const jpeg = await fixture(page, "jpeg");
+  const names = ["7E7AA7C4-3EED-4644-9562-0F06E0B680D0.jpeg", "IMG_1970.jpeg"];
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles(
+      names.map((name) => ({ name, mimeType: "image/jpeg", buffer: jpeg })),
+    );
+  const longName = page.getByTitle(names[0], { exact: true });
+  const shortName = page.getByTitle(names[1], { exact: true });
+  await expect(longName).toHaveText(names[0]);
+  await expect(shortName).toHaveText(names[1]);
+
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const prefix = longName.locator("span").first();
+    const suffix = longName.locator("span").last();
+    await expect(prefix).toHaveCSS("text-overflow", "ellipsis");
+    expect(
+      await prefix.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      ),
+    ).toBe(true);
+    await expect(suffix).toHaveText("B680D0.jpeg".slice(-10));
+    expect(
+      await suffix.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    ).toBe(true);
+    expect(
+      await shortName
+        .locator("span")
+        .first()
+        .evaluate((element) => element.scrollWidth <= element.clientWidth),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
 });
