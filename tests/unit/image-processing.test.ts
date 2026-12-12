@@ -72,6 +72,58 @@ describe("prepareImage", () => {
     expect(bitmap.close).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    100_000, 500_000, 1_000_000, 1_500_000, 2_000_000, 5_000_000, 10_000_000,
+  ])(
+    "keeps an original of exactly %i bytes and re-encodes one byte above it",
+    async (limit) => {
+      const original = jpeg(limit);
+      const { canvas } = mockBrowser([limit + 1, limit]);
+      const options = { maxOutputBytes: limit };
+
+      const unchanged = await prepareImage(original, options);
+      expect(unchanged).toMatchObject({ status: "ready", unchanged: true });
+      expect(unchanged.status === "ready" && unchanged.blob).toBe(original);
+      expect(canvas.toBlob).not.toHaveBeenCalled();
+
+      expect(await prepareImage(jpeg(limit + 1), options)).toMatchObject({
+        status: "ready",
+        unchanged: false,
+        blob: { size: limit, type: "image/jpeg" },
+      });
+      expect(canvas.toBlob).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("converts an in-budget file when the selected format differs", async () => {
+    const encoded = new Blob([png], { type: "image/png" });
+    const { canvas } = mockBrowser([], "image/png", encoded);
+    const original = jpeg(100);
+    expect(
+      await prepareImage(original, {
+        maxOutputBytes: 500_000,
+        output: "image/png",
+      }),
+    ).toMatchObject({
+      status: "ready",
+      unchanged: false,
+      blob: { type: "image/png", size: encoded.size },
+    });
+    expect(canvas.toBlob).toHaveBeenCalledOnce();
+  });
+
+  it("rejects every encoded Blob a byte above the selected limit", async () => {
+    const limit = 500_000;
+    const encoded = jpeg(limit + 1);
+    const { canvas } = mockBrowser([], "image/jpeg", encoded);
+    expect(
+      await prepareImage(jpeg(limit + 1), {
+        maxOutputBytes: limit,
+      }),
+    ).toEqual({ status: "error", code: "limitUnreachable" });
+    expect(canvas.toBlob.mock.calls.length).toBeGreaterThan(1);
+  });
+
   it("lowers quality then scales the oriented dimensions", async () => {
     const oversized = MAX_OUTPUT_BYTES + 1;
     const { bitmap, drawImage, canvas } = mockBrowser([

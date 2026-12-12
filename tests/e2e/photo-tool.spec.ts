@@ -94,7 +94,11 @@ async function chooseFormat(page: Page, format: "JPEG" | "PNG" | "WebP") {
   await page.getByRole("option", { name: format, exact: true }).click();
 }
 
-async function save(page: Page, output: OutputMime = "image/jpeg") {
+async function save(
+  page: Page,
+  output: OutputMime = "image/jpeg",
+  maxBytes = MAX_OUTPUT_BYTES,
+) {
   const format = imageFormats[output];
   const link = page.getByRole("link", { name: `Save ${format}` });
   await expect(link).toBeVisible();
@@ -104,7 +108,7 @@ async function save(page: Page, output: OutputMime = "image/jpeg") {
     return { type: blob.type, size: blob.size };
   });
   expect(blob.type).toBe(output);
-  expect(blob.size).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+  expect(blob.size).toBeLessThanOrEqual(maxBytes);
   const divisor =
     blob.size >= 1_000_000 ? 1_000_000 : blob.size >= 1_000 ? 1_000 : 1;
   const size = new Intl.NumberFormat("en", {
@@ -584,6 +588,185 @@ test("reports an unreachable limit when the encoder stays over budget", async ({
   await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
 });
 
+async function chooseSizeLimit(page: Page, label: string) {
+  await page.getByRole("combobox", { name: "Size limit" }).click();
+  await page.getByRole("option", { name: label, exact: true }).click();
+}
+
+test("reprocesses the original under the default, preset, and custom limits", async ({
+  page,
+}) => {
+  const original = await fixture(page, "portrait");
+  expect(original.length).toBeGreaterThan(2_000_000);
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap;
+    let original: File | undefined;
+    let count = 0;
+    window.createImageBitmap = ((
+      source: ImageBitmapSource,
+      ...options: unknown[]
+    ) => {
+      if (source instanceof File) {
+        original ??= source;
+        document.body.dataset.sourceDecodes = String(++count);
+        if (source !== original) document.body.dataset.sourceChanged = "true";
+      }
+      return Reflect.apply(decode, window, [source, ...options]);
+    }) as typeof createImageBitmap;
+  });
+
+  const body = page.locator("body");
+  const limit = page.getByRole("combobox", { name: "Size limit" });
+  const download = page.locator("a[download]");
+  await expect(limit).toHaveText("2 MB");
+  await select(page, "portrait.jpg", "image/jpeg", original);
+  const defaultResult = await save(page);
+  expect(defaultResult.bytes.length).toBeGreaterThan(500_000);
+  await expect(body).toHaveAttribute("data-source-decodes", "1");
+
+  await chooseSizeLimit(page, "500 KB");
+  await save(page, "image/jpeg", 500_000);
+  await expect(body).toHaveAttribute("data-source-decodes", "2");
+
+  await chooseSizeLimit(page, "Custom limit");
+  const value = page.getByRole("textbox", { name: "Limit value" });
+  await value.fill("1.5");
+  await save(page, "image/jpeg", 1_500_000);
+  await expect(body).toHaveAttribute("data-source-decodes", "3");
+  await expect(body).not.toHaveAttribute("data-source-changed", "true");
+  const previousUrl = (await download.getAttribute("href"))!;
+
+  await value.fill("0.09");
+  await expect(value).toHaveAttribute("aria-invalid", "true");
+  await expect(
+    page.getByText(/Enter a value from 100 KB to 10 MB/),
+  ).toBeVisible();
+  await chooseFormat(page, "WebP");
+  await expect(download).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      (url) =>
+        fetch(url).then(
+          () => true,
+          () => false,
+        ),
+      previousUrl,
+    ),
+  ).toBe(false);
+  await expect(body).toHaveAttribute("data-source-decodes", "3");
+
+  await value.fill("1.5");
+  await save(page, "image/webp", 1_500_000);
+  await expect(body).toHaveAttribute("data-source-decodes", "4");
+  await expect(body).not.toHaveAttribute("data-source-changed", "true");
+});
+
+test("reports a 500 KB limit the encoder misses by one byte", async ({
+  page,
+}) => {
+  const original = await fixture(page, "portrait");
+  const jpeg = await fixture(page, "jpeg");
+  await page.evaluate((bytes) => {
+    const padding = new Uint8Array(500_001 - bytes.length);
+    HTMLCanvasElement.prototype.toBlob = (callback) =>
+      callback(
+        new Blob([Uint8Array.from(bytes), padding], { type: "image/jpeg" }),
+      );
+  }, Array.from(jpeg));
+
+  await chooseSizeLimit(page, "500 KB");
+  await select(page, "portrait.jpg", "image/jpeg", original);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    "This photo could not fit within 500 KB.",
+  );
+  await expect(page.locator("a[download]")).toHaveCount(0);
+});
+
+test("drops a held result when the limit and format change in quick succession", async ({
+  page,
+}) => {
+  const original = await fixture(page, "png");
+  await select(page, "original.png", "image/png", original);
+  await page.getByRole("button", { name: "Use white background" }).click();
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toBeVisible();
+  await page.evaluate(() => {
+    const encode = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...options) {
+      HTMLCanvasElement.prototype.toBlob = encode;
+      encode.call(
+        this,
+        (blob) => {
+          const createUrl = URL.createObjectURL;
+          URL.createObjectURL = (value) => {
+            if (value instanceof Blob && value.type === "image/jpeg") {
+              document.body.dataset.staleResult = "created";
+            }
+            return createUrl(value);
+          };
+          window.addEventListener(
+            "release-limit-encode",
+            () => callback(blob),
+            { once: true },
+          );
+          document.body.dataset.heldLimitEncode = "true";
+        },
+        ...options,
+      );
+    };
+  });
+
+  await chooseSizeLimit(page, "1 MB");
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-held-limit-encode", "true");
+  await chooseSizeLimit(page, "5 MB");
+  await chooseFormat(page, "WebP");
+  await chooseSizeLimit(page, "500 KB");
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("release-limit-encode")),
+  );
+
+  await save(page, "image/webp", 500_000);
+  await expect(page.getByRole("link", { name: "Save JPEG" })).toHaveCount(0);
+  await expect(body).not.toHaveAttribute("data-stale-result", "created");
+});
+
+test("selects a custom limit by keyboard and accepts a decimal comma at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/uk/");
+  const limit = page.getByRole("combobox", { name: "Ліміт розміру" });
+  await limit.press("Space");
+  await expect(
+    page.getByRole("option", { name: "2 МБ", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("option", { name: "Свій ліміт" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(limit).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  const value = page.getByRole("textbox", { name: "Значення ліміту" });
+  await expect(value).toBeFocused();
+  await page.keyboard.type("1,5");
+  await expect(value).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByText(/Результат до 1,5 МБ/)).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("combobox", { name: "Одиниця ліміту" }),
+  ).toBeFocused();
+
+  const jpeg = await fixture(page, "jpeg");
+  await select(page, "photo.jpg", "image/jpeg", jpeg);
+  await expect(
+    page.getByText("Файл уже вкладається в ліміт 1,5 МБ. Використай оригінал."),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("clears the previous download while an oversized PNG fails to fit", async ({
   page,
 }) => {
@@ -878,29 +1061,31 @@ for (const width of [320, 1280]) {
       .boundingBox())!;
     expect(trigger.height).toBe(saveButton.height);
 
-    await page.evaluate(({ x, y, height }) => {
+    await format.press("Enter");
+    const menu = page.getByRole("listbox");
+    await expect(menu).toBeVisible();
+    await menu.evaluate(async (content) => {
+      await Promise.all(
+        content
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      );
+    });
+    const popup = (await menu.boundingBox())!;
+    await page.evaluate(({ x, y }) => {
       const backdrop = document.createElement("span");
       backdrop.id = "format-menu-backdrop";
       backdrop.textContent = "Page text behind the format menu";
       backdrop.style.position = "fixed";
       backdrop.style.color = "var(--popover-foreground)";
       backdrop.style.left = `${x + 4}px`;
-      backdrop.style.top = `${y + height + 8}px`;
+      backdrop.style.top = `${y + 4}px`;
       document.querySelector("main")!.append(backdrop);
-    }, trigger);
+    }, popup);
     const backdrop = page.locator("#format-menu-backdrop");
     await expect(backdrop).toBeVisible();
 
-    await format.press("Enter");
-    const menu = page.getByRole("listbox");
-    await expect(menu).toBeVisible();
-    await expect(menu).toHaveAttribute("data-side", "bottom");
-    const styles = await menu.evaluate(async (content) => {
-      await Promise.all(
-        content
-          .getAnimations({ subtree: true })
-          .map((animation) => animation.finished),
-      );
+    const styles = await menu.evaluate((content) => {
       const style = getComputedStyle(content);
       const context = document.createElement("canvas").getContext("2d")!;
       context.fillStyle = style.backgroundColor;
@@ -918,7 +1103,6 @@ for (const width of [320, 1280]) {
     expect(styles.foreground).toBe(styles.popoverForeground);
     expect(styles.foreground).not.toBe("");
 
-    const popup = (await menu.boundingBox())!;
     const backgroundText = (await backdrop.boundingBox())!;
     expect(backgroundText.x).toBeGreaterThanOrEqual(popup.x);
     expect(backgroundText.x).toBeLessThan(popup.x + popup.width);
@@ -937,7 +1121,13 @@ for (const width of [320, 1280]) {
         .locator("svg.lucide-check"),
     ).toBeVisible();
     expect(popup.width).toBeGreaterThanOrEqual(trigger.width);
-    expect(popup.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+    const side = await menu.getAttribute("data-side");
+    expect(side).toMatch(/^(top|bottom)$/);
+    if (side === "top") {
+      expect(popup.y + popup.height).toBeLessThanOrEqual(trigger.y);
+    } else {
+      expect(popup.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);

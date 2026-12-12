@@ -10,7 +10,15 @@ export type Dictionary = {
   photo: {
     choose: string;
     noFile: string;
+    supportedFormats: string;
     limit: string;
+    sizeLimit: string;
+    customLimit: string;
+    customValue: string;
+    limitUnit: string;
+    invalidLimit: string;
+    kilobytes: string;
+    megabytes: string;
     processing: string;
     outputFormat: string;
     before: string;
@@ -43,14 +51,23 @@ export const dictionaries = {
     photo: {
       choose: "Choose a photo",
       noFile: "No file selected",
-      limit: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Output up to 2 MB",
+      supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
+      limit: "Output up to {limit}",
+      sizeLimit: "Size limit",
+      customLimit: "Custom limit",
+      customValue: "Limit value",
+      limitUnit: "Limit unit",
+      invalidLimit:
+        "Enter a value from 100 KB to 10 MB. Use whole KB or decimal MB.",
+      kilobytes: "KB",
+      megabytes: "MB",
       processing: "Processing photo...",
       outputFormat: "Output format",
       before: "Original",
       readyOutput: "Ready {format}",
       largerThanOriginal:
-        "The {format} is larger than the original, but still fits the 2 MB limit.",
-      unchanged: "This file is already within 2 MB. Use the original.",
+        "The {format} is larger than the original, but still fits the {limit} limit.",
+      unchanged: "This file is already within {limit}. Use the original.",
       openPreview: "Open preview: {photo}",
       closePreview: "Close preview",
       previewUnavailable: "Preview unavailable",
@@ -83,7 +100,7 @@ export const dictionaries = {
           "Your browser could not create {format}. Try another format or photo.",
         transparencyLost:
           "Your browser could not preserve transparency in {format}.",
-        limitUnreachable: "This photo could not fit within 2 MB.",
+        limitUnreachable: "This photo could not fit within {limit}.",
       },
     },
     languageNavigation: "Choose a language",
@@ -99,15 +116,24 @@ export const dictionaries = {
     photo: {
       choose: "Foto auswählen",
       noFile: "Keine Datei ausgewählt",
-      limit: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Ergebnis bis 2 MB",
+      supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
+      limit: "Ergebnis bis {limit}",
+      sizeLimit: "Größenlimit",
+      customLimit: "Eigenes Limit",
+      customValue: "Grenzwert",
+      limitUnit: "Einheit",
+      invalidLimit:
+        "Gib einen Wert zwischen 100 KB und 10 MB ein. Verwende ganze KB oder Dezimalzahlen in MB.",
+      kilobytes: "KB",
+      megabytes: "MB",
       processing: "Foto wird verarbeitet...",
       outputFormat: "Ausgabeformat",
       before: "Original",
       readyOutput: "Fertiges {format}",
       largerThanOriginal:
-        "Das {format} ist größer als das Original, bleibt aber unter dem Limit von 2 MB.",
+        "Das {format} ist größer als das Original, überschreitet aber das Limit von {limit} nicht.",
       unchanged:
-        "Die Datei ist bereits höchstens 2 MB groß. Verwende das Original.",
+        "Die Datei ist bereits höchstens {limit} groß. Verwende das Original.",
       openPreview: "Fotovorschau öffnen: {photo}",
       closePreview: "Fotovorschau schließen",
       previewUnavailable: "Keine Vorschau verfügbar",
@@ -141,7 +167,8 @@ export const dictionaries = {
           "Dein Browser konnte {format} nicht erstellen. Versuche es mit einem anderen Format oder Foto.",
         transparencyLost:
           "Dein Browser konnte die Transparenz in {format} nicht erhalten.",
-        limitUnreachable: "Dieses Foto lässt sich nicht auf 2 MB verkleinern.",
+        limitUnreachable:
+          "Dieses Foto lässt sich nicht auf {limit} verkleinern.",
       },
     },
     languageNavigation: "Sprache auswählen",
@@ -158,15 +185,23 @@ export const dictionaries = {
     photo: {
       choose: "Choisir une photo",
       noFile: "Aucun fichier sélectionné",
-      limit:
-        "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Résultat jusqu'à 2 Mo",
+      supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
+      limit: "Résultat jusqu’à {limit}",
+      sizeLimit: "Taille maximale",
+      customLimit: "Limite personnalisée",
+      customValue: "Valeur de la limite",
+      limitUnit: "Unité",
+      invalidLimit:
+        "Saisissez une valeur de 100 Ko à 10 Mo. Utilisez des Ko entiers ou des Mo décimaux.",
+      kilobytes: "Ko",
+      megabytes: "Mo",
       processing: "Traitement de la photo...",
       outputFormat: "Format de sortie",
       before: "Originale",
       readyOutput: "{format} prêt",
       largerThanOriginal:
-        "Le {format} est plus volumineux que l’original, mais reste dans la limite de 2 Mo.",
-      unchanged: "Le fichier fait déjà 2 Mo ou moins. Utilisez l'original.",
+        "Le {format} est plus volumineux que l’original, mais reste dans la limite de {limit}.",
+      unchanged: "Le fichier fait déjà {limit} ou moins. Utilisez l'original.",
       openPreview: "Ouvrir l’aperçu : {photo}",
       closePreview: "Fermer l’aperçu",
       previewUnavailable: "Aperçu indisponible",
@@ -199,7 +234,7 @@ export const dictionaries = {
           "Votre navigateur n'a pas pu créer le fichier {format}. Essayez un autre format ou une autre photo.",
         transparencyLost:
           "Votre navigateur n'a pas pu conserver la transparence en {format}.",
-        limitUnreachable: "Impossible de réduire cette photo à 2 Mo.",
+        limitUnreachable: "Impossible de réduire cette photo à {limit}.",
       },
     },
     languageNavigation: "Choisir la langue",
@@ -215,15 +250,23 @@ export const dictionaries = {
     photo: {
       choose: "Scegli una foto",
       noFile: "Nessun file selezionato",
-      limit:
-        "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Risultato fino a 2 MB",
+      supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
+      limit: "Risultato fino a {limit}",
+      sizeLimit: "Limite di dimensione",
+      customLimit: "Limite personalizzato",
+      customValue: "Valore del limite",
+      limitUnit: "Unità",
+      invalidLimit:
+        "Inserisci un valore da 100 KB a 10 MB. Usa KB interi o MB decimali.",
+      kilobytes: "KB",
+      megabytes: "MB",
       processing: "Elaborazione della foto...",
       outputFormat: "Formato di output",
       before: "Originale",
       readyOutput: "{format} pronto",
       largerThanOriginal:
-        "Il {format} è più grande dell’originale, ma rientra nel limite di 2 MB.",
-      unchanged: "Il file rientra già nel limite di 2 MB. Usa l'originale.",
+        "Il {format} è più grande dell’originale, ma rientra nel limite di {limit}.",
+      unchanged: "Il file rientra già nel limite di {limit}. Usa l'originale.",
       openPreview: "Apri anteprima: {photo}",
       closePreview: "Chiudi anteprima",
       previewUnavailable: "Anteprima non disponibile",
@@ -257,7 +300,7 @@ export const dictionaries = {
           "Il browser non è riuscito a creare il file {format}. Prova un altro formato o un'altra foto.",
         transparencyLost:
           "Il browser non è riuscito a mantenere la trasparenza in {format}.",
-        limitUnreachable: "Impossibile ridurre questa foto a 2 MB.",
+        limitUnreachable: "Impossibile ridurre questa foto a {limit}.",
       },
     },
     languageNavigation: "Scegli la lingua",
@@ -274,16 +317,24 @@ export const dictionaries = {
     photo: {
       choose: "Elegir una foto",
       noFile: "Ningún archivo seleccionado",
-      limit:
-        "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Resultado de hasta 2 MB",
+      supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
+      limit: "Resultado de hasta {limit}",
+      sizeLimit: "Límite de tamaño",
+      customLimit: "Límite personalizado",
+      customValue: "Valor del límite",
+      limitUnit: "Unidad",
+      invalidLimit:
+        "Introduce un valor entre 100 KB y 10 MB. Usa KB enteros o MB decimales.",
+      kilobytes: "KB",
+      megabytes: "MB",
       processing: "Procesando foto...",
       outputFormat: "Formato de salida",
       before: "Original",
       readyOutput: "{format} listo",
       largerThanOriginal:
-        "El {format} pesa más que el original, pero cumple el límite de 2 MB.",
+        "El {format} pesa más que el original, pero cumple el límite de {limit}.",
       unchanged:
-        "El archivo ya está dentro del límite de 2 MB. Usa el original.",
+        "El archivo ya está dentro del límite de {limit}. Usa el original.",
       openPreview: "Abrir vista previa: {photo}",
       closePreview: "Cerrar vista previa",
       previewUnavailable: "Vista previa no disponible",
@@ -316,7 +367,7 @@ export const dictionaries = {
           "El navegador no pudo crear el archivo {format}. Prueba otro formato u otra foto.",
         transparencyLost:
           "El navegador no pudo conservar la transparencia en {format}.",
-        limitUnreachable: "No se pudo reducir esta foto a 2 MB.",
+        limitUnreachable: "No se pudo reducir esta foto a {limit}.",
       },
     },
     languageNavigation: "Elige el idioma",
@@ -332,14 +383,23 @@ export const dictionaries = {
     photo: {
       choose: "Обрати фото",
       noFile: "Файл не вибрано",
-      limit: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF · Результат до 2 МБ",
+      supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
+      limit: "Результат до {limit}",
+      sizeLimit: "Ліміт розміру",
+      customLimit: "Свій ліміт",
+      customValue: "Значення ліміту",
+      limitUnit: "Одиниця ліміту",
+      invalidLimit:
+        "Введи від 100 КБ до 10 МБ. Для КБ використовуй ціле число, для МБ можна десяткове.",
+      kilobytes: "КБ",
+      megabytes: "МБ",
       processing: "Обробка фото...",
       outputFormat: "Вихідний формат",
       before: "Оригінал",
       readyOutput: "Готовий {format}",
       largerThanOriginal:
-        "{format} більший за оригінал, але вкладається в ліміт 2 МБ.",
-      unchanged: "Файл уже вкладається в ліміт 2 МБ. Використай оригінал.",
+        "{format} більший за оригінал, але вкладається в ліміт {limit}.",
+      unchanged: "Файл уже вкладається в ліміт {limit}. Використай оригінал.",
       openPreview: "Відкрити прев’ю: {photo}",
       closePreview: "Закрити прев’ю",
       previewUnavailable: "Прев’ю недоступне",
@@ -371,7 +431,7 @@ export const dictionaries = {
         encodingFailed:
           "Браузер не зміг створити файл {format}. Спробуй інший формат або фото.",
         transparencyLost: "Браузер не зміг зберегти прозорість у {format}.",
-        limitUnreachable: "Фото не вдалося вмістити в 2 МБ.",
+        limitUnreachable: "Фото не вдалося вмістити в {limit}.",
       },
     },
     languageNavigation: "Обрати мову",

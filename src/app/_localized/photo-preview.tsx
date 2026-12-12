@@ -52,12 +52,14 @@ export function PhotoPreview({
   original,
   state,
   outputFormat,
+  limitLabel,
   text,
   locale,
 }: {
   original: PreviewPhoto;
   state: PreviewState;
   outputFormat: string;
+  limitLabel: string;
   text: Dictionary["photo"];
   locale: Locale;
 }) {
@@ -156,10 +158,16 @@ export function PhotoPreview({
             </>
           )}
         </span>
-        {unchanged && <p className="mt-2 text-sm">{text.unchanged}</p>}
+        {unchanged && (
+          <p className="mt-2 text-sm">
+            {text.unchanged.replace("{limit}", limitLabel)}
+          </p>
+        )}
         {larger && (
           <p className="mt-2 text-sm text-muted-foreground">
-            {text.largerThanOriginal.replace("{format}", outputFormat)}
+            {text.largerThanOriginal
+              .replace("{format}", outputFormat)
+              .replace("{limit}", limitLabel)}
           </p>
         )}
       </div>
