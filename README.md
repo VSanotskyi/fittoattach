@@ -10,9 +10,20 @@ Use Node.js 24 (see `.node-version`) and pnpm 10.30.0.
 - Copy `.env.example` to `.env` for local configuration. Do not commit `.env`.
 - Start the app: `pnpm dev`, then open [localhost:3000](http://localhost:3000).
 - Check code and types: `pnpm lint` and `pnpm typecheck`.
-- Build the static site: `pnpm build`. Cloudflare Pages serves the resulting `out/` directory.
+- Build the static site: `pnpm build`.
 
-For production, set `SITE_URL` to the real HTTPS origin and `SITE_INDEXABLE=true` at build time. Preview builds should leave indexing disabled. An unset or placeholder origin emits no canonical or hreflang URLs and cannot enable indexing. See [the SEO release checklist](docs/seo.md).
+## Deploy to Cloudflare Workers
+
+From the repository root, build with indexing disabled and publish the static export to the existing `fittoattach` Worker:
+
+```sh
+SITE_INDEXABLE=false pnpm build
+npx wrangler deploy
+```
+
+Wrangler serves `out/` as static assets, enforces trailing slashes on HTML routes, and returns `404.html` with HTTP 404 for unknown paths.
+
+Keep indexing disabled for this deployment. Set `SITE_URL` to the public HTTPS origin at build time if it is known. An unset or placeholder origin omits canonical and hreflang URLs. See [the SEO release checklist](docs/seo.md) before enabling indexing.
 
 ## Documentation
 
