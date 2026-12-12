@@ -2,7 +2,7 @@
 
 ## Current state
 
-One Next.js App Router application using TypeScript and Tailwind. It exports a static site to `out/` for Cloudflare Pages. Node.js is used for development and builds, not to process photos. There is no API, database, storage, or account system.
+One Next.js App Router application using TypeScript and Tailwind. Cloudflare Workers serves the static export in `out/` using Wrangler's static assets configuration. Node.js is used for development and builds, not to process photos. There is no API, database, storage, or account system.
 
 - [src/app/(default)/](../src/app/%28default%29/) serves English at `/`.
 - The static routes [de](../src/app/de/), [fr](../src/app/fr/), [it](../src/app/it/), [es](../src/app/es/), and [uk](../src/app/uk/) each pass a fixed locale to the shared page, document, and metadata.
