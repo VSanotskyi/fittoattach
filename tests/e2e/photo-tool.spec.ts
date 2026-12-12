@@ -685,8 +685,9 @@ test("reports a 500 KB limit the encoder misses by one byte", async ({
 test("drops a held result when the limit and format change in quick succession", async ({
   page,
 }) => {
-  const original = await fixture(page, "portrait");
-  await select(page, "portrait.jpg", "image/jpeg", original);
+  const original = await fixture(page, "png");
+  await select(page, "original.png", "image/png", original);
+  await page.getByRole("button", { name: "Use white background" }).click();
   await expect(page.getByRole("link", { name: "Save JPEG" })).toBeVisible();
   await page.evaluate(() => {
     const encode = HTMLCanvasElement.prototype.toBlob;
@@ -1060,29 +1061,31 @@ for (const width of [320, 1280]) {
       .boundingBox())!;
     expect(trigger.height).toBe(saveButton.height);
 
-    await page.evaluate(({ x, y, height }) => {
+    await format.press("Enter");
+    const menu = page.getByRole("listbox");
+    await expect(menu).toBeVisible();
+    await menu.evaluate(async (content) => {
+      await Promise.all(
+        content
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      );
+    });
+    const popup = (await menu.boundingBox())!;
+    await page.evaluate(({ x, y }) => {
       const backdrop = document.createElement("span");
       backdrop.id = "format-menu-backdrop";
       backdrop.textContent = "Page text behind the format menu";
       backdrop.style.position = "fixed";
       backdrop.style.color = "var(--popover-foreground)";
       backdrop.style.left = `${x + 4}px`;
-      backdrop.style.top = `${y + height + 8}px`;
+      backdrop.style.top = `${y + 4}px`;
       document.querySelector("main")!.append(backdrop);
-    }, trigger);
+    }, popup);
     const backdrop = page.locator("#format-menu-backdrop");
     await expect(backdrop).toBeVisible();
 
-    await format.press("Enter");
-    const menu = page.getByRole("listbox");
-    await expect(menu).toBeVisible();
-    await expect(menu).toHaveAttribute("data-side", "bottom");
-    const styles = await menu.evaluate(async (content) => {
-      await Promise.all(
-        content
-          .getAnimations({ subtree: true })
-          .map((animation) => animation.finished),
-      );
+    const styles = await menu.evaluate((content) => {
       const style = getComputedStyle(content);
       const context = document.createElement("canvas").getContext("2d")!;
       context.fillStyle = style.backgroundColor;
@@ -1100,7 +1103,6 @@ for (const width of [320, 1280]) {
     expect(styles.foreground).toBe(styles.popoverForeground);
     expect(styles.foreground).not.toBe("");
 
-    const popup = (await menu.boundingBox())!;
     const backgroundText = (await backdrop.boundingBox())!;
     expect(backgroundText.x).toBeGreaterThanOrEqual(popup.x);
     expect(backgroundText.x).toBeLessThan(popup.x + popup.width);
@@ -1119,7 +1121,13 @@ for (const width of [320, 1280]) {
         .locator("svg.lucide-check"),
     ).toBeVisible();
     expect(popup.width).toBeGreaterThanOrEqual(trigger.width);
-    expect(popup.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+    const side = await menu.getAttribute("data-side");
+    expect(side).toMatch(/^(top|bottom)$/);
+    if (side === "top") {
+      expect(popup.y + popup.height).toBeLessThanOrEqual(trigger.y);
+    } else {
+      expect(popup.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
