@@ -125,9 +125,9 @@ export const dictionaries = {
     dismiss: "Dismiss",
   },
   de: {
-    title: "Bild auf 2 MB verkleinern | Fit to Attach",
+    title: "Bild auf 2 MB verkleinern – ohne Upload | Fit to Attach",
     description:
-      "Verkleinere ein Bild auf bis zu 2 MB für ein Onlineformular. Wandle HEIC in JPG um oder wähle PNG oder WebP. Ohne Upload.",
+      "Verkleinere dein Foto für ein Onlineformular auf höchstens 2 MB oder 500 KB. Du kannst auch HEIC in JPG umwandeln. Dein Foto bleibt auf deinem Gerät.",
     heading: "Verkleinere dein Foto auf höchstens 2 MB",
     introduction: "Für Onlineformulare. Dein Foto bleibt auf deinem Gerät.",
     guide: {
@@ -205,9 +205,9 @@ export const dictionaries = {
     dismiss: "Schließen",
   },
   fr: {
-    title: "Compresser une image à 2 Mo | Fit to Attach",
+    title: "Compresser une image à 2 Mo en ligne | Fit to Attach",
     description:
-      "Réduisez votre photo à 2 Mo maximum pour un formulaire en ligne. Convertissez un HEIC en JPG ou choisissez PNG ou WebP. Sans envoi.",
+      "Réduisez votre photo à 2 Mo ou 500 Ko maximum pour un formulaire en ligne. Convertissez aussi vos photos HEIC en JPG sans les envoyer à un serveur.",
     heading: "Réduisez votre photo à 2 Mo maximum",
     introduction:
       "Pour les formulaires en ligne. Votre photo reste sur votre appareil.",
@@ -283,9 +283,9 @@ export const dictionaries = {
     dismiss: "Fermer",
   },
   it: {
-    title: "Comprimere un’immagine a 2 MB | Fit to Attach",
+    title: "Comprimere una foto a 2 MB online | Fit to Attach",
     description:
-      "Riduci il peso di una foto a 2 MB per un modulo online. Converti HEIC in JPG o scegli PNG o WebP. La foto resta sul tuo dispositivo.",
+      "Riduci il peso di una foto a un massimo di 2 MB o 500 KB per un modulo online. Puoi anche convertire HEIC in JPG direttamente sul tuo dispositivo.",
     heading: "Riduci la foto a massimo 2 MB",
     introduction: "Per i moduli online. La foto resta sul tuo dispositivo.",
     guide: {
@@ -361,9 +361,9 @@ export const dictionaries = {
     dismiss: "Chiudi",
   },
   es: {
-    title: "Comprimir imagen a 2 MB | Fit to Attach",
+    title: "Comprimir una imagen a 2 MB o menos | Fit to Attach",
     description:
-      "Reduce una foto a 2 MB para un formulario en línea. Convierte HEIC a JPG o elige PNG o WebP. La foto no se sube a un servidor.",
+      "Reduce el tamaño de una foto a 2 MB o 500 KB para un formulario en línea. También puedes convertir HEIC a JPG sin subir la foto a un servidor.",
     heading: "Reduce tu foto a 2 MB o menos",
     introduction:
       "Para formularios en línea. Tu foto se queda en tu dispositivo.",
@@ -440,9 +440,9 @@ export const dictionaries = {
     dismiss: "Cerrar",
   },
   uk: {
-    title: "Стиснути фото до 2 МБ онлайн | Fit to Attach",
+    title: "Стиснути фото до 2 МБ для онлайн-форми | Fit to Attach",
     description:
-      "Підготуй фото до 2 МБ для онлайн-форми. Конвертуй HEIC у JPG або обери PNG чи WebP. Фото не надсилається на сервер.",
+      "Зменш розмір фото до 2 МБ або 500 КБ для анкети. Можеш також конвертувати HEIC у JPG прямо в браузері. Фото залишається на твоєму пристрої.",
     heading: "Підготуй фото до 2 МБ",
     introduction: "Для онлайн-форм. Твоє фото залишається на твоєму пристрої.",
     guide: {
