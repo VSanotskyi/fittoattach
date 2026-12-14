@@ -35,6 +35,10 @@ In Search Console, filter Web Search by country and landing page separately. A l
 3. When enough data is available, compare equal 28-day periods before publication and after recrawl. Check CTR at similar average positions for the same queries. If impressions are sparse, keep collecting data before revising the snippet.
 4. Keep language-only hreflang and the English fallback until regional pages offer distinct value. Avoid country-specific copies of the same tool.
 
+## Sitemap dates
+
+Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant public change to each page. Use the publication day in YYYY-MM-DD format. Update affected translations for substantive changes to the tool or its instructions. Leave dates unchanged for rebuilds, infrastructure changes, and typo fixes. If release timing changes, correct the dates before publishing. [Google uses accurate lastmod values as a crawl signal](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.

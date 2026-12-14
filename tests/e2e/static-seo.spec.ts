@@ -125,8 +125,9 @@ test("advertises only indexable language pages to crawlers", async ({
 
   const rules = await robots.text();
   expect(rules).toMatch(/^Allow: \/$/m);
+  const xml = await sitemap.text();
   const urls = Array.from(
-    (await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
+    xml.matchAll(/<loc>([^<]+)<\/loc>/g),
     (match) => match[1],
   );
   const { indexable, origin } = siteSeo();
@@ -138,11 +139,16 @@ test("advertises only indexable language pages to crawlers", async ({
   }
   if (indexable) {
     expect(rules).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    const datedEntries = xml.match(
+      /<url>\s*<loc>[^<]+<\/loc>\s*<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>\s*<\/url>/g,
+    );
+    expect(datedEntries).toHaveLength(supportedLocales.length);
     expect(urls.sort()).toEqual(
       supportedLocales.map((locale) => origin + localePath(locale)).sort(),
     );
   } else {
     expect(rules).not.toContain("Sitemap:");
     expect(urls).toEqual([]);
+    expect(xml).not.toContain("<lastmod>");
   }
 });

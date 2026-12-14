@@ -48,7 +48,14 @@ describe("static SEO settings", () => {
         languages: { ...expected, "x-default": expected.en },
       });
     }
-    expect(sitemap()).toEqual(Object.values(expected).map((url) => ({ url })));
+    const entries = sitemap();
+    expect(entries.map(({ url }) => url)).toEqual(Object.values(expected));
+    for (const { lastModified } of entries) {
+      expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(String(lastModified)).toISOString().slice(0, 10)).toBe(
+        lastModified,
+      );
+    }
     expect(robots().sitemap).toBe("https://fittoattach.com/sitemap.xml");
   });
 });
