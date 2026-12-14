@@ -30,6 +30,18 @@ for (const locale of supportedLocales) {
     ).toBeVisible();
     await expect(page.locator("main ol li")).toHaveText(guide.steps);
 
+    const questions = page.locator("main details");
+    await expect(questions.locator("summary")).toHaveText(
+      guide.questions.map((item) => item.question),
+    );
+    await expect(questions.first().locator("p")).toBeVisible();
+    for (const [index, item] of guide.questions.entries()) {
+      const detail = questions.nth(index);
+      if (index > 0) await detail.locator("summary").click();
+      await expect(detail.locator("p")).toBeVisible();
+      await expect(detail.locator("p")).toHaveText(item.answer);
+    }
+
     await expect(page).toHaveTitle(String(metadata.title));
     await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
       "content",

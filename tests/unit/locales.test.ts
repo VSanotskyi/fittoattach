@@ -46,9 +46,16 @@ describe("locale routing", () => {
         Object.keys(dictionaries.en.photo.errors).sort(),
       );
       expect(guide.steps).toHaveLength(3);
+      expect(guide.questions).toHaveLength(3);
+      expect(guide.questions[0].answer).toContain(labels.customLimit);
+      expect(guide.questions[1].answer).toContain(labels.kilobytes);
       for (const value of [
         guide.heading,
         ...guide.steps,
+        ...guide.questions.flatMap(({ question, answer }) => [
+          question,
+          answer,
+        ]),
         ...Object.values(page),
         ...Object.values(labels),
         ...Object.values(errors),

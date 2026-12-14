@@ -41,6 +41,16 @@ export function PageContent({ locale }: { locale: Locale }) {
             </li>
           ))}
         </ol>
+        <div className="mt-6 divide-y border-y">
+          {text.guide.questions.map(({ question, answer }, index) => (
+            <details key={question} open={index === 0} className="py-4">
+              <summary className="cursor-pointer rounded-sm font-medium marker:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4">
+                {question}
+              </summary>
+              <p className="mt-2 leading-relaxed text-stone-700">{answer}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </main>
   );

@@ -7,7 +7,11 @@ export type Dictionary = {
   description: string;
   heading: string;
   introduction: string;
-  guide: { heading: string; steps: string[] };
+  guide: {
+    heading: string;
+    steps: string[];
+    questions: { question: string; answer: string }[];
+  };
   photo: {
     choose: string;
     batchLimit: string;
@@ -59,6 +63,23 @@ export const dictionaries = {
         "Choose a photo and leave the limit at 2 MB. If the form requires 500 KB, select that limit instead. The limit applies to each photo separately.",
         "For an iPhone photo in HEIC format, choose JPEG if the form asks for JPG. JPG and JPEG are the same format.",
         "Check the file size and save the result. If the original already meets both requirements, attach it directly to the form.",
+      ],
+      questions: [
+        {
+          question: "How do I compress an image to less than 2 MB?",
+          answer:
+            "The 2 MB setting allows files of exactly 2 MB. If the form requires less, choose “Custom limit”, select MB and enter 1.9.",
+        },
+        {
+          question: "Can I compress a photo to 100 KB?",
+          answer:
+            "Choose “Custom limit”, select KB and enter 100. This is the smallest limit. Check that small text is still readable before attaching the photo.",
+        },
+        {
+          question: "Why does the form still reject my photo?",
+          answer:
+            "Check the required file format and pixel dimensions. A photo can meet the size limit and still be too wide. If the form requires JPG, choose JPEG and attach the saved file.",
+        },
       ],
     },
     photo: {
@@ -136,6 +157,23 @@ export const dictionaries = {
         "Wähle ein Foto aus und lass das Limit bei 2 MB. Verlangt das Formular höchstens 500 KB, wähle diesen Wert. Das Limit gilt für jedes Foto einzeln.",
         "Wenn du ein HEIC-Foto vom iPhone hast und das Formular JPG verlangt, wähle JPEG. JPG und JPEG sind dasselbe Format.",
         "Prüfe die Dateigröße und speichere das Ergebnis. Erfüllt das Original bereits beide Vorgaben, kannst du es direkt im Formular anhängen.",
+      ],
+      questions: [
+        {
+          question: "Wie verkleinere ich ein Bild auf unter 2 MB?",
+          answer:
+            "Mit der Einstellung 2 MB darf die Datei genau 2 MB groß sein. Muss sie kleiner sein, wähle „Eigenes Limit“ und die Einheit MB und gib 1,9 ein.",
+        },
+        {
+          question: "Kann ich ein Foto auf 100 KB verkleinern?",
+          answer:
+            "Wähle „Eigenes Limit“, stelle die Einheit auf KB und gib 100 ein. Das ist der kleinste mögliche Wert. Prüfe vor dem Anhängen, ob kleine Schrift noch lesbar ist.",
+        },
+        {
+          question: "Warum lehnt das Formular mein Foto trotzdem ab?",
+          answer:
+            "Prüfe das geforderte Dateiformat und die Maße in Pixeln. Auch eine kleine Datei kann ein zu breites Bild enthalten. Wenn JPG verlangt wird, wähle JPEG und hänge die gespeicherte Datei an.",
+        },
       ],
     },
     photo: {
@@ -218,6 +256,23 @@ export const dictionaries = {
         "Pour une photo HEIC prise avec un iPhone, choisissez JPEG si le formulaire demande un fichier JPG. JPG et JPEG désignent le même format.",
         "Vérifiez la taille du fichier et enregistrez le résultat. Si la photo d’origine respecte déjà les deux critères, joignez-la directement au formulaire.",
       ],
+      questions: [
+        {
+          question: "Comment réduire une image à moins de 2 Mo ?",
+          answer:
+            "La limite de 2 Mo autorise un fichier de 2 Mo exactement. Si le formulaire exige moins, choisissez « Limite personnalisée », sélectionnez Mo et saisissez 1,9.",
+        },
+        {
+          question: "Puis-je compresser une photo à 100 Ko ?",
+          answer:
+            "Choisissez « Limite personnalisée », sélectionnez Ko et saisissez 100. C’est la limite minimale. Vérifiez que les petits caractères restent lisibles avant de joindre la photo.",
+        },
+        {
+          question: "Pourquoi le formulaire refuse-t-il encore ma photo ?",
+          answer:
+            "Vérifiez le format demandé et les dimensions en pixels. Même si le fichier respecte la limite, la photo peut être trop large. Si le formulaire exige un JPG, choisissez JPEG et joignez le fichier enregistré.",
+        },
+      ],
     },
     photo: {
       choose: "Choisir une photo",
@@ -294,6 +349,23 @@ export const dictionaries = {
         "Scegli una foto e lascia il limite a 2 MB. Se il modulo accetta al massimo 500 KB, seleziona quel limite. Il limite vale per ogni singola foto.",
         "Se hai una foto HEIC scattata con un iPhone e il modulo richiede un file JPG, scegli JPEG. JPG e JPEG indicano lo stesso formato.",
         "Controlla le dimensioni del file e salva il risultato. Se la foto originale soddisfa già entrambi i requisiti, allegala direttamente al modulo.",
+      ],
+      questions: [
+        {
+          question: "Come ridurre una foto a meno di 2 MB?",
+          answer:
+            "Il limite di 2 MB ammette anche un file di 2 MB esatti. Se il modulo richiede un file più piccolo, scegli “Limite personalizzato”, seleziona MB e inserisci 1,9.",
+        },
+        {
+          question: "Posso comprimere una foto a 100 KB?",
+          answer:
+            "Scegli “Limite personalizzato”, seleziona KB e inserisci 100. È il limite minimo. Prima di allegare la foto, verifica che i caratteri piccoli siano ancora leggibili.",
+        },
+        {
+          question: "Perché il modulo rifiuta ancora la foto?",
+          answer:
+            "Controlla il formato richiesto e le dimensioni in pixel. Anche se il file rispetta il limite, la foto può essere troppo larga. Se il modulo richiede un JPG, scegli JPEG e allega il file salvato.",
+        },
       ],
     },
     photo: {
@@ -374,6 +446,23 @@ export const dictionaries = {
         "Si tienes una foto HEIC de un iPhone y el formulario pide un archivo JPG, elige JPEG. JPG y JPEG son el mismo formato.",
         "Comprueba el tamaño del archivo y guarda el resultado. Si la foto original ya cumple ambos requisitos, adjúntala directamente al formulario.",
       ],
+      questions: [
+        {
+          question: "¿Cómo comprimo una imagen a menos de 2 MB?",
+          answer:
+            "El límite de 2 MB admite archivos de 2 MB exactos. Si el formulario exige menos, elige «Límite personalizado», selecciona MB y escribe 1,9.",
+        },
+        {
+          question: "¿Puedo comprimir una foto a 100 KB?",
+          answer:
+            "Elige «Límite personalizado», selecciona KB y escribe 100. Es el límite mínimo. Antes de adjuntar la foto, comprueba que la letra pequeña siga siendo legible.",
+        },
+        {
+          question: "¿Por qué el formulario sigue rechazando la foto?",
+          answer:
+            "Revisa el formato y las dimensiones en píxeles que exige el formulario. Aunque el archivo cumpla el límite, la foto puede ser demasiado ancha. Si te piden JPG, elige JPEG y adjunta el archivo guardado.",
+        },
+      ],
     },
     photo: {
       choose: "Elegir una foto",
@@ -451,6 +540,23 @@ export const dictionaries = {
         "Обери фото й залиш ліміт 2 МБ. Якщо форма приймає файли до 500 КБ, обери цей ліміт. Він діє для кожного фото окремо.",
         "Якщо фото з iPhone має формат HEIC, а форма вимагає JPG, обери JPEG. JPG і JPEG позначають той самий формат.",
         "Перевір розмір файлу та збережи результат. Якщо оригінал уже підходить за розміром і форматом, прикріпи його до форми без змін.",
+      ],
+      questions: [
+        {
+          question: "Як зробити фото меншим за 2 МБ?",
+          answer:
+            "За ліміту 2 МБ файл може важити рівно 2 МБ. Якщо форма вимагає менше, обери «Свій ліміт», вибери одиницю МБ і введи 1,9.",
+        },
+        {
+          question: "Як стиснути фото до 100 КБ?",
+          answer:
+            "Обери «Свій ліміт», вибери одиницю КБ і введи 100. Це найменший доступний ліміт. Перш ніж прикріпити фото, перевір, чи можна прочитати дрібний текст.",
+        },
+        {
+          question: "Чому форма досі не приймає фото?",
+          answer:
+            "Перевір вимоги до формату файлу й розмірів у пікселях. Навіть якщо файл вкладається в ліміт, фото може бути зашироким. Якщо потрібен JPG, обери JPEG і прикріпи збережений файл.",
+        },
       ],
     },
     photo: {
