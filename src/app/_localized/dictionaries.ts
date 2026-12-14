@@ -7,6 +7,7 @@ export type Dictionary = {
   description: string;
   heading: string;
   introduction: string;
+  guide: { heading: string; steps: string[] };
   photo: {
     choose: string;
     batchLimit: string;
@@ -52,6 +53,14 @@ export const dictionaries = {
       "Resize or convert a photo to fit a 2 MB upload limit. Convert HEIC to JPG or choose PNG or WebP. Your photo stays on your device.",
     heading: "Get your photo to 2 MB or less",
     introduction: "For online forms. Your photo stays on your device.",
+    guide: {
+      heading: "How to compress a photo to 2 MB",
+      steps: [
+        "Choose a photo and leave the limit at 2 MB. If the form requires 500 KB, select that limit instead. The limit applies to each photo separately.",
+        "For an iPhone photo in HEIC format, choose JPEG if the form asks for JPG. JPG and JPEG are the same format.",
+        "Check the file size and save the result. If the original already meets both requirements, attach it directly to the form.",
+      ],
+    },
     photo: {
       choose: "Choose a photo",
       batchLimit: "Up to 20 photos at a time",
@@ -121,6 +130,14 @@ export const dictionaries = {
       "Verkleinere ein Bild auf bis zu 2 MB für ein Onlineformular. Wandle HEIC in JPG um oder wähle PNG oder WebP. Ohne Upload.",
     heading: "Verkleinere dein Foto auf höchstens 2 MB",
     introduction: "Für Onlineformulare. Dein Foto bleibt auf deinem Gerät.",
+    guide: {
+      heading: "So verkleinerst du ein Foto auf 2 MB",
+      steps: [
+        "Wähle ein Foto aus und lass das Limit bei 2 MB. Verlangt das Formular höchstens 500 KB, wähle diesen Wert. Das Limit gilt für jedes Foto einzeln.",
+        "Wenn du ein HEIC-Foto vom iPhone hast und das Formular JPG verlangt, wähle JPEG. JPG und JPEG sind dasselbe Format.",
+        "Prüfe die Dateigröße und speichere das Ergebnis. Erfüllt das Original bereits beide Vorgaben, kannst du es direkt im Formular anhängen.",
+      ],
+    },
     photo: {
       choose: "Foto auswählen",
       batchLimit: "Bis zu 20 Fotos auf einmal",
@@ -194,6 +211,14 @@ export const dictionaries = {
     heading: "Réduisez votre photo à 2 Mo maximum",
     introduction:
       "Pour les formulaires en ligne. Votre photo reste sur votre appareil.",
+    guide: {
+      heading: "Comment compresser une photo à 2 Mo",
+      steps: [
+        "Choisissez une photo et gardez la limite de 2 Mo. Si le formulaire impose un maximum de 500 Ko, sélectionnez cette limite. Elle s’applique à chaque photo.",
+        "Pour une photo HEIC prise avec un iPhone, choisissez JPEG si le formulaire demande un fichier JPG. JPG et JPEG désignent le même format.",
+        "Vérifiez la taille du fichier et enregistrez le résultat. Si la photo d’origine respecte déjà les deux critères, joignez-la directement au formulaire.",
+      ],
+    },
     photo: {
       choose: "Choisir une photo",
       batchLimit: "Jusqu’à 20 photos à la fois",
@@ -263,6 +288,14 @@ export const dictionaries = {
       "Riduci il peso di una foto a 2 MB per un modulo online. Converti HEIC in JPG o scegli PNG o WebP. La foto resta sul tuo dispositivo.",
     heading: "Riduci la foto a massimo 2 MB",
     introduction: "Per i moduli online. La foto resta sul tuo dispositivo.",
+    guide: {
+      heading: "Come comprimere una foto a 2 MB",
+      steps: [
+        "Scegli una foto e lascia il limite a 2 MB. Se il modulo accetta al massimo 500 KB, seleziona quel limite. Il limite vale per ogni singola foto.",
+        "Se hai una foto HEIC scattata con un iPhone e il modulo richiede un file JPG, scegli JPEG. JPG e JPEG indicano lo stesso formato.",
+        "Controlla le dimensioni del file e salva il risultato. Se la foto originale soddisfa già entrambi i requisiti, allegala direttamente al modulo.",
+      ],
+    },
     photo: {
       choose: "Scegli una foto",
       batchLimit: "Fino a 20 foto alla volta",
@@ -334,6 +367,14 @@ export const dictionaries = {
     heading: "Reduce tu foto a 2 MB o menos",
     introduction:
       "Para formularios en línea. Tu foto se queda en tu dispositivo.",
+    guide: {
+      heading: "Cómo comprimir una foto a 2 MB",
+      steps: [
+        "Elige una foto y deja el límite en 2 MB. Si el formulario admite un máximo de 500 KB, selecciona ese límite. Se aplica a cada foto por separado.",
+        "Si tienes una foto HEIC de un iPhone y el formulario pide un archivo JPG, elige JPEG. JPG y JPEG son el mismo formato.",
+        "Comprueba el tamaño del archivo y guarda el resultado. Si la foto original ya cumple ambos requisitos, adjúntala directamente al formulario.",
+      ],
+    },
     photo: {
       choose: "Elegir una foto",
       batchLimit: "Hasta 20 fotos a la vez",
@@ -404,6 +445,14 @@ export const dictionaries = {
       "Підготуй фото до 2 МБ для онлайн-форми. Конвертуй HEIC у JPG або обери PNG чи WebP. Фото не надсилається на сервер.",
     heading: "Підготуй фото до 2 МБ",
     introduction: "Для онлайн-форм. Твоє фото залишається на твоєму пристрої.",
+    guide: {
+      heading: "Як стиснути фото до 2 МБ",
+      steps: [
+        "Обери фото й залиш ліміт 2 МБ. Якщо форма приймає файли до 500 КБ, обери цей ліміт. Він діє для кожного фото окремо.",
+        "Якщо фото з iPhone має формат HEIC, а форма вимагає JPG, обери JPEG. JPG і JPEG позначають той самий формат.",
+        "Перевір розмір файлу та збережи результат. Якщо оригінал уже підходить за розміром і форматом, прикріпи його до форми без змін.",
+      ],
+    },
     photo: {
       choose: "Обрати фото",
       batchLimit: "До 20 фото за раз",

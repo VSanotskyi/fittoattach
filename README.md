@@ -14,16 +14,17 @@ Use Node.js 24 (see `.node-version`) and pnpm 10.30.0.
 
 ## Deploy to Cloudflare Workers
 
-From the repository root, build with indexing disabled and publish the static export to the existing `fittoattach` Worker:
+For the public site only, build the static export with the canonical origin and indexing enabled. Check the export before deploying it to the existing `fittoattach` Worker.
 
 ```sh
-SITE_INDEXABLE=false pnpm build
-npx wrangler deploy
+export SITE_URL=https://fittoattach.com
+export SITE_INDEXABLE=true
+pnpm build && pnpm test:e2e static-seo.spec.ts
 ```
 
-Wrangler serves `out/` as static assets, enforces trailing slashes on HTML routes, and returns `404.html` with HTTP 404 for unknown paths.
+After the checks pass, run `npx wrangler deploy` from the repository root. Use a separate shell for previews and build them with `SITE_INDEXABLE=false pnpm build`. These settings are baked into the export at build time.
 
-Keep indexing disabled for this deployment. Set `SITE_URL` to the public HTTPS origin at build time if it is known. An unset or placeholder origin omits canonical and hreflang URLs. See [the SEO release checklist](docs/seo.md) before enabling indexing.
+Wrangler serves `out/` as static assets, enforces trailing slashes on HTML routes, and returns `404.html` with HTTP 404 for unknown paths. See the [SEO release checklist](docs/seo.md#release-checklist) for domain redirects and indexing checks.
 
 ## Documentation
 

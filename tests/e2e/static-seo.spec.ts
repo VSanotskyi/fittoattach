@@ -2,7 +2,9 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { localePath, supportedLocales } from "../../src/app/_localized/locales";
+import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
+import { siteSeo } from "../../src/app/_localized/seo";
 
 test.use({ javaScriptEnabled: false });
 
@@ -21,6 +23,12 @@ for (const locale of supportedLocales) {
     const metadata = localizedMetadata(locale);
     const response = await page.goto(localePath(locale));
     expect(response?.status()).toBe(200);
+
+    const { guide } = dictionaries[locale];
+    await expect(
+      page.getByRole("heading", { level: 2, name: guide.heading }),
+    ).toBeVisible();
+    await expect(page.locator("main ol li")).toHaveText(guide.steps);
 
     await expect(page).toHaveTitle(String(metadata.title));
     await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
@@ -55,3 +63,35 @@ for (const locale of supportedLocales) {
     }
   });
 }
+
+test("advertises only indexable language pages to crawlers", async ({
+  request,
+}) => {
+  const robots = await request.get("/robots.txt");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(robots.ok()).toBe(true);
+  expect(sitemap.ok()).toBe(true);
+
+  const rules = await robots.text();
+  expect(rules).toMatch(/^Allow: \/$/m);
+  const urls = Array.from(
+    (await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
+    (match) => match[1],
+  );
+  const { indexable, origin } = siteSeo();
+  if (
+    process.env.SITE_URL === "https://fittoattach.com" &&
+    process.env.SITE_INDEXABLE === "true"
+  ) {
+    expect(indexable).toBe(true);
+  }
+  if (indexable) {
+    expect(rules).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    expect(urls.sort()).toEqual(
+      supportedLocales.map((locale) => origin + localePath(locale)).sort(),
+    );
+  } else {
+    expect(rules).not.toContain("Sitemap:");
+    expect(urls).toEqual([]);
+  }
+});
