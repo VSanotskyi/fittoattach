@@ -48,9 +48,9 @@ export type Dictionary = {
 
 export const dictionaries = {
   en: {
-    title: "Compress image to 2 MB online | Fit to Attach",
+    title: "Compress an Image to 2 MB or Less | Fit to Attach",
     description:
-      "Resize or convert a photo to fit a 2 MB upload limit. Convert HEIC to JPG or choose PNG or WebP. Your photo stays on your device.",
+      "Compress photos to 2 MB or less for online forms. Choose a 500 KB limit or convert HEIC to JPG. Your photos stay on your device.",
     heading: "Get your photo to 2 MB or less",
     introduction: "For online forms. Your photo stays on your device.",
     guide: {
