@@ -21,7 +21,7 @@ Photos are processed on the device. English is the default. German, French, Ital
 
 ## Configurable size limit
 
-The default is 2 MB. Choose 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
+The default is 2 MB. For forms requiring less than 2 MB, choose 1.9 MB (1,900,000 bytes). You can also choose 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
 
 ## Out of scope for now
 

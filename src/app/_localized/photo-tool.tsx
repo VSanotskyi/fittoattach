@@ -26,7 +26,13 @@ import { formatSize, PhotoPreview } from "./photo-preview";
 import { usePhotoBatch } from "./use-photo-batch";
 
 const maxPhotos = 20;
-const limitPresets = [MAX_OUTPUT_BYTES, 500_000, 1_000_000, 5_000_000];
+const limitPresets = [
+  MAX_OUTPUT_BYTES,
+  1_900_000,
+  500_000,
+  1_000_000,
+  5_000_000,
+];
 const bytesPerUnit = { kb: 1_000, mb: 1_000_000 };
 type LimitUnit = keyof typeof bytesPerUnit;
 type SizeLimit = { preset: string; value: string; unit: LimitUnit };
