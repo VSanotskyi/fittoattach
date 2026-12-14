@@ -593,6 +593,16 @@ async function chooseSizeLimit(page: Page, label: string) {
   await page.getByRole("option", { name: label, exact: true }).click();
 }
 
+test("keeps a large photo strictly below 2 MB with the 1.9 MB preset", async ({
+  page,
+}) => {
+  const original = await fixture(page, "portrait");
+  expect(original.length).toBeGreaterThan(2_000_000);
+  await chooseSizeLimit(page, "1.9 MB");
+  await select(page, "portrait.jpg", "image/jpeg", original);
+  await save(page, "image/jpeg", 1_900_000);
+});
+
 test("reprocesses the original under the default, preset, and custom limits", async ({
   page,
 }) => {

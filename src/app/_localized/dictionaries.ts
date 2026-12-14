@@ -68,7 +68,7 @@ export const dictionaries = {
         {
           question: "How do I compress an image to less than 2 MB?",
           answer:
-            "The 2 MB setting allows files of exactly 2 MB. If the form requires less, choose “Custom limit”, select MB and enter 1.9.",
+            "Choose 1.9 MB as the size limit per photo. The default 2 MB limit also accepts files of exactly 2 MB.",
         },
         {
           question: "Can I compress a photo to 100 KB?",
@@ -162,7 +162,7 @@ export const dictionaries = {
         {
           question: "Wie verkleinere ich ein Bild auf unter 2 MB?",
           answer:
-            "Mit der Einstellung 2 MB darf die Datei genau 2 MB groß sein. Muss sie kleiner sein, wähle „Eigenes Limit“ und die Einheit MB und gib 1,9 ein.",
+            "Wähle 1,9 MB als Limit pro Foto. Beim Standardlimit von 2 MB darf die Datei genau 2 MB groß sein.",
         },
         {
           question: "Kann ich ein Foto auf 100 KB verkleinern?",
@@ -260,7 +260,7 @@ export const dictionaries = {
         {
           question: "Comment réduire une image à moins de 2 Mo ?",
           answer:
-            "La limite de 2 Mo autorise un fichier de 2 Mo exactement. Si le formulaire exige moins, choisissez « Limite personnalisée », sélectionnez Mo et saisissez 1,9.",
+            "Choisissez 1,9 Mo par photo. La limite par défaut de 2 Mo autorise aussi les fichiers de 2 Mo exactement.",
         },
         {
           question: "Puis-je compresser une photo à 100 Ko ?",
@@ -354,7 +354,7 @@ export const dictionaries = {
         {
           question: "Come ridurre una foto a meno di 2 MB?",
           answer:
-            "Il limite di 2 MB ammette anche un file di 2 MB esatti. Se il modulo richiede un file più piccolo, scegli “Limite personalizzato”, seleziona MB e inserisci 1,9.",
+            "Scegli il limite di 1,9 MB per foto. Il limite predefinito di 2 MB ammette anche file di 2 MB esatti.",
         },
         {
           question: "Posso comprimere una foto a 100 KB?",
@@ -450,7 +450,7 @@ export const dictionaries = {
         {
           question: "¿Cómo comprimo una imagen a menos de 2 MB?",
           answer:
-            "El límite de 2 MB admite archivos de 2 MB exactos. Si el formulario exige menos, elige «Límite personalizado», selecciona MB y escribe 1,9.",
+            "Elige el límite de 1,9 MB por foto. El límite predeterminado de 2 MB también admite archivos de exactamente 2 MB.",
         },
         {
           question: "¿Puedo comprimir una foto a 100 KB?",
@@ -545,7 +545,7 @@ export const dictionaries = {
         {
           question: "Як зробити фото меншим за 2 МБ?",
           answer:
-            "За ліміту 2 МБ файл може важити рівно 2 МБ. Якщо форма вимагає менше, обери «Свій ліміт», вибери одиницю МБ і введи 1,9.",
+            "Вибери ліміт 1,9 МБ для кожного фото. Стандартний ліміт 2 МБ допускає файли розміром рівно 2 МБ.",
         },
         {
           question: "Як стиснути фото до 100 КБ?",

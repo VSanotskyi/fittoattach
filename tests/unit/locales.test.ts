@@ -47,7 +47,9 @@ describe("locale routing", () => {
       );
       expect(guide.steps).toHaveLength(3);
       expect(guide.questions).toHaveLength(3);
-      expect(guide.questions[0].answer).toContain(labels.customLimit);
+      expect(guide.questions[0].answer).toContain(
+        `${new Intl.NumberFormat(locale).format(1.9)} ${labels.megabytes}`,
+      );
       expect(guide.questions[1].answer).toContain(labels.kilobytes);
       for (const value of [
         guide.heading,
