@@ -1,6 +1,7 @@
 import { dictionaries } from "./dictionaries";
 import { LanguageNavigation } from "./language-navigation";
 import { localePath, type Locale } from "./locales";
+import { siteName } from "./seo";
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   return (
@@ -14,7 +15,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             aria-hidden="true"
             className="size-7 shrink-0 bg-[url('/brand.svg')] bg-contain bg-no-repeat sm:size-8"
           />
-          <span className="whitespace-nowrap">Fit to Attach</span>
+          <span className="whitespace-nowrap">{siteName}</span>
         </a>
         <LanguageNavigation
           locale={locale}
