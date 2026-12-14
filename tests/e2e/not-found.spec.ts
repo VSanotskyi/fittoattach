@@ -36,13 +36,15 @@ for (const path of ["/missing-page", "/uk/missing-page"]) {
 }
 
 for (const [path, lang, heading] of [
-  ["/", "en", "Get your photo to 2 MB or less"],
-  ["/uk/", "uk", "Підготуй фото до 2 МБ"],
+  ["/", "en", "Compress an image to 2 MB or less"],
+  ["/uk/", "uk", "Стиснути фото до 2 МБ"],
 ]) {
   test(`serves the ${lang} home at ${path}`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: heading, level: 1, exact: true }),
+    ).toBeVisible();
   });
 }

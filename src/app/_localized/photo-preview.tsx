@@ -4,6 +4,7 @@ import { Fullscreen, X } from "lucide-react";
 import { type MouseEvent, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { Dictionary } from "./dictionaries";
+import { formatSize } from "./format-size";
 import type { Locale } from "./locales";
 
 export type PreviewPhoto = {
@@ -20,22 +21,6 @@ type PreviewState =
 
 const frame =
   "flex h-24 w-full min-w-0 items-center justify-center rounded-md bg-muted sm:h-32";
-
-export function formatSize(bytes: number, locale: Locale) {
-  const divisor = bytes >= 1_000_000 ? 1_000_000 : bytes >= 1_000 ? 1_000 : 1;
-  const unit =
-    divisor === 1_000_000
-      ? "megabyte"
-      : divisor === 1_000
-        ? "kilobyte"
-        : "byte";
-  return new Intl.NumberFormat(locale, {
-    style: "unit",
-    unit,
-    unitDisplay: "short",
-    maximumFractionDigits: 2,
-  }).format(bytes / divisor);
-}
 
 function isBackdrop(event: MouseEvent<HTMLDialogElement>) {
   if (event.target !== event.currentTarget) return false;

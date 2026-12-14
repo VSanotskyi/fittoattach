@@ -3,7 +3,7 @@ import type { Locale, Tool } from "./locales";
 
 type ToolCopy = Pick<
   Dictionary,
-  "heading" | "description" | "introduction" | "guide"
+  "title" | "nextStep" | "heading" | "description" | "introduction" | "guide"
 >;
 
 export const toolCopy: Record<
@@ -13,8 +13,11 @@ export const toolCopy: Record<
   en: {
     kb100: {
       heading: "Compress an image to 100 KB",
+      title: "Compress a Photo to 100 KB for a Form",
       description:
-        "Reduce a photo to 100 KB or less in your browser. Check fine print and facial details before saving a JPG for an upload form.",
+        "Reduce a portrait to 100 KB or less on your device. See how the limit can affect pixel dimensions and check the result before attaching it.",
+      nextStep:
+        "Need at least 600 pixels in height? If the form allows a larger file, try the next limit.",
       introduction:
         "Choose a photo to fit a 100,000-byte limit. Processing stays on your device.",
       guide: {
@@ -35,8 +38,11 @@ export const toolCopy: Record<
     },
     kb200: {
       heading: "Compress an image to 200 KB",
+      title: "Compress an Image to 200 KB Online",
       description:
-        "Shrink a JPG, PNG or phone photo to 200 KB for a form. Check the result on your device and adjust the limit if the upload requires less.",
+        "Shrink a JPG or phone photo to 200 KB in your browser. Choose 190 KB for a strict cutoff and check the pixel dimensions before submitting.",
+      nextStep:
+        "Does the form have a separate 100 KB limit for a profile picture?",
       introduction:
         "The 200 KB limit applies to each photo. You can select up to 20 at once.",
       guide: {
@@ -57,8 +63,10 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Compress an image to 1 MB",
+      title: "Compress Photos to 1 MB Each",
       description:
-        "Reduce up to 20 photos to 1 MB each for email or an online form. Preview and save the results in your browser without uploading your photos.",
+        "Reduce up to 20 images to 1 MB each without uploading them. Compare the result with the original and plan the total size of your attachments.",
+      nextStep: "Sharing a 1 MB file allowance between two photos?",
       introduction: "Each photo has its own 1 MB limit of 1,000,000 bytes.",
       guide: {
         heading: "Fit multiple photos into an attachment limit",
@@ -78,8 +86,10 @@ export const toolCopy: Record<
     },
     png: {
       heading: "Convert PNG to JPG",
+      title: "Convert PNG to JPG with a White Background",
       description:
-        "Turn a PNG screenshot or photo into a JPG on your device. Preview transparent areas against white and check text before saving.",
+        "Convert a PNG screenshot to JPG on your device. Confirm a white background for transparent areas and check small text before saving.",
+      nextStep: "Is the downloaded image a .webp file instead?",
       introduction:
         "Choose a PNG to create a JPEG with a starting limit of 5 MB.",
       guide: {
@@ -100,8 +110,10 @@ export const toolCopy: Record<
     },
     webp: {
       heading: "Convert WebP to JPG",
+      title: "Convert WebP to JPG Online",
       description:
-        "Save a WebP image as a JPG for apps and forms that require JPEG. Convert locally and check the first frame of an animated image.",
+        "Turn WebP into JPG in your browser. Preview the still frame of an animation, check the file size and save a JPEG for your form.",
+      nextStep: "Is the source a transparent PNG screenshot?",
       introduction:
         "Select a WebP file. JPEG is selected with a 5 MB limit that you can change.",
       guide: {
@@ -124,8 +136,11 @@ export const toolCopy: Record<
     related: "More photo tools",
     compress: {
       heading: "Compress an image to 500 KB",
+      title: "Compress JPG or PNG to 500 KB",
       description:
-        "Reduce a JPG, PNG or iPhone photo to 500 KB or less for an online form. Process up to 20 photos on your device and check each file before saving.",
+        "Reduce photos to 500 KB each for online forms. Preview small text and choose PNG or WebP to keep transparent areas. Files stay on your device.",
+      nextStep:
+        "Need to fit five equally sized photos into 1 MB of file space?",
       introduction:
         "The 500 KB limit is already selected. Choose up to 20 photos to compress on your device.",
       guide: {
@@ -151,8 +166,11 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "Convert HEIC to JPG",
+      title: "Convert HEIC to JPG for iPhone Photos",
       description:
-        "Convert up to 20 iPhone HEIC or HEIF photos to JPG in your browser. Choose a file size limit and save each JPEG without uploading photos to a server.",
+        "Turn HEIC or HEIF photos into JPG files in your browser. Check the orientation and set a size limit before attaching an iPhone photo to a form.",
+      nextStep:
+        "Does the form require a JPG of 500 KB or less? Use the original HEIC directly with this limit.",
       introduction:
         "Choose HEIC or HEIF photos from your phone or computer. JPEG is selected with a 5 MB limit per photo.",
       guide: {
@@ -180,8 +198,11 @@ export const toolCopy: Record<
   de: {
     kb100: {
       heading: "Bild auf 100 KB verkleinern",
+      title: "Foto für ein Formular auf 100 KB verkleinern",
       description:
-        "Verkleinere ein Foto auf maximal 100 KB direkt im Browser. Prüfe vor dem Speichern, ob Gesicht und kleine Schrift gut erkennbar bleiben.",
+        "Verkleinere ein Porträt auf höchstens 100 KB. Sieh dir an, wie sich die Pixelmaße ändern können, und prüfe die Vorschau vor dem Anhängen.",
+      nextStep:
+        "Muss das Bild mindestens 600 Pixel hoch sein? Falls die Datei größer sein darf, probiere das nächste Limit.",
       introduction:
         "Wähle ein Bild für ein Formular mit einem Limit von 100.000 Byte. Es bleibt auf deinem Gerät.",
       guide: {
@@ -202,8 +223,10 @@ export const toolCopy: Record<
     },
     kb200: {
       heading: "Bild auf 200 KB verkleinern",
+      title: "Bild online auf 200 KB verkleinern",
       description:
-        "Komprimiere JPG, PNG oder Handyfotos auf maximal 200 KB für ein Onlineformular. Prüfe das Ergebnis und passe das Limit bei Bedarf an.",
+        "Reduziere ein JPG oder Handyfoto im Browser auf 200 KB. Für weniger als 200 KB wähle 190 KB und prüfe die Pixelmaße vor dem Absenden.",
+      nextStep: "Gilt für das Profilbild eine eigene Grenze von 100 KB?",
       introduction:
         "Das Limit von 200 KB gilt pro Bild. Wähle bis zu 20 Fotos gleichzeitig aus.",
       guide: {
@@ -224,8 +247,10 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Bild auf 1 MB verkleinern",
+      title: "Fotos auf jeweils 1 MB verkleinern",
       description:
-        "Verkleinere bis zu 20 Fotos auf jeweils maximal 1 MB für E-Mails oder Formulare. Die Bilder bleiben auf deinem Gerät.",
+        "Reduziere bis zu 20 Bilder im Browser auf je 1 MB. Vergleiche die Vorschau mit dem Original und prüfe die Gesamtgröße deiner Anhänge.",
+      nextStep: "Teilen sich zwei Fotos ein Dateilimit von insgesamt 1 MB?",
       introduction:
         "Für jedes Foto gilt ein Limit von 1 MB oder 1.000.000 Byte.",
       guide: {
@@ -246,8 +271,10 @@ export const toolCopy: Record<
     },
     png: {
       heading: "PNG in JPG umwandeln",
+      title: "PNG in JPG mit weißem Hintergrund umwandeln",
       description:
-        "Wandle PNG-Screenshots und Fotos direkt im Browser in JPG um. Prüfe transparente Bereiche auf weißem Hintergrund und die Lesbarkeit der Schrift.",
+        "Wandle einen PNG-Screenshot auf deinem Gerät in JPG um. Bestätige bei Transparenz den weißen Hintergrund und prüfe kleine Schrift.",
+      nextStep: "Hat das heruntergeladene Bild die Endung .webp?",
       introduction:
         "Wähle eine PNG-Datei. Für die JPEG-Ausgabe sind zunächst 5 MB eingestellt.",
       guide: {
@@ -268,8 +295,11 @@ export const toolCopy: Record<
     },
     webp: {
       heading: "WebP in JPG umwandeln",
+      title: "WebP online in JPG umwandeln",
       description:
-        "Speichere WebP als JPG für Formulare, die JPEG verlangen. Prüfe bei Animationen das erste Bild direkt im Browser.",
+        "Erstelle aus WebP ein JPG im Browser. Prüfe bei Animationen das Standbild und passe die Dateigröße für dein Formular an.",
+      nextStep:
+        "Ist das Original ein PNG-Screenshot mit transparenten Flächen?",
       introduction:
         "Wähle eine WebP-Datei. Für JPEG kannst du das voreingestellte Limit von 5 MB ändern.",
       guide: {
@@ -292,8 +322,11 @@ export const toolCopy: Record<
     related: "Weitere Fotowerkzeuge",
     compress: {
       heading: "Bild auf 500 KB verkleinern",
+      title: "JPG oder PNG auf 500 KB verkleinern",
       description:
-        "Verkleinere JPG-, PNG- oder iPhone-Fotos für ein Formular auf höchstens 500 KB pro Datei. Bis zu 20 Bilder bleiben bei der Verarbeitung auf deinem Gerät.",
+        "Verkleinere Fotos für ein Formular auf je 500 KB. Prüfe kleine Schrift in der Vorschau und wähle PNG oder WebP für transparente Flächen.",
+      nextStep:
+        "Dürfen fünf gleich große Bilder zusammen höchstens 1 MB belegen?",
       introduction:
         "500 KB sind voreingestellt. Wähle bis zu 20 Fotos aus, um sie direkt auf deinem Gerät zu verkleinern.",
       guide: {
@@ -319,8 +352,11 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "HEIC in JPG umwandeln",
+      title: "HEIC in JPG umwandeln für iPhone-Fotos",
       description:
-        "Wandle bis zu 20 HEIC- oder HEIF-Fotos vom iPhone im Browser in JPG um. Lege die Dateigröße fest und speichere jedes JPEG ohne Upload auf einen Server.",
+        "Wandle HEIC und HEIF im Browser in JPG um. Prüfe die Ausrichtung und lege vor dem Speichern ein Limit für dein iPhone-Foto fest.",
+      nextStep:
+        "Darf das JPG höchstens 500 KB groß sein? Verwende das HEIC-Original direkt mit diesem Limit.",
       introduction:
         "Wähle HEIC- oder HEIF-Dateien vom Handy oder Computer. JPEG und ein Limit von 5 MB pro Foto sind voreingestellt.",
       guide: {
@@ -348,8 +384,11 @@ export const toolCopy: Record<
   fr: {
     kb100: {
       heading: "Compresser une image à 100 Ko",
+      title: "Compresser une photo à 100 Ko pour un formulaire",
       description:
-        "Réduisez une photo à 100 Ko maximum dans votre navigateur. Vérifiez les détails du visage et la lisibilité du texte avant de joindre le JPG.",
+        "Réduisez un portrait à 100 Ko maximum sur votre appareil. Vérifiez les dimensions en pixels et la netteté du résultat avant de joindre le fichier.",
+      nextStep:
+        "La photo doit mesurer au moins 600 pixels de haut ? Si un fichier plus lourd est accepté, essayez la limite supérieure.",
       introduction:
         "Choisissez une photo pour un formulaire limité à 100 000 octets. Elle reste sur votre appareil.",
       guide: {
@@ -370,8 +409,10 @@ export const toolCopy: Record<
     },
     kb200: {
       heading: "Compresser une image à 200 Ko",
+      title: "Compresser une image à 200 Ko en ligne",
       description:
-        "Réduisez un JPG, un PNG ou une photo de téléphone à 200 Ko maximum pour un formulaire. Vérifiez le résultat et ajustez la limite sur votre appareil.",
+        "Réduisez un JPG à 200 Ko dans votre navigateur. Choisissez 190 Ko si le formulaire exige moins de 200 Ko et vérifiez les dimensions en pixels.",
+      nextStep: "La photo de profil a sa propre limite de 100 Ko ?",
       introduction:
         "La limite de 200 Ko s’applique à chaque photo. Vous pouvez en choisir jusqu’à 20 à la fois.",
       guide: {
@@ -392,8 +433,10 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Compresser une image à 1 Mo",
+      title: "Compresser des photos à 1 Mo chacune",
       description:
-        "Réduisez jusqu’à 20 photos à 1 Mo chacune pour un e-mail ou un formulaire. Prévisualisez et enregistrez vos images sur votre appareil.",
+        "Réduisez jusqu’à 20 images à 1 Mo chacune sur votre appareil. Comparez le résultat à l’original et calculez le poids total des pièces jointes.",
+      nextStep: "Deux photos doivent tenir dans 1 Mo au total ?",
       introduction: "Chaque photo est limitée à 1 Mo, soit 1 000 000 d’octets.",
       guide: {
         heading: "Envoyer plusieurs pièces jointes",
@@ -413,8 +456,10 @@ export const toolCopy: Record<
     },
     png: {
       heading: "Convertir un PNG en JPG",
+      title: "Convertir un PNG en JPG sur fond blanc",
       description:
-        "Transformez une capture d’écran PNG en JPG dans votre navigateur. Vérifiez le fond blanc des zones transparentes et la netteté du texte.",
+        "Transformez une capture PNG en JPG sur votre appareil. Confirmez le fond blanc pour les zones transparentes et vérifiez la netteté du texte.",
+      nextStep: "L’image téléchargée porte l’extension .webp ?",
       introduction:
         "Choisissez un PNG pour créer un JPEG. La limite initiale est de 5 Mo.",
       guide: {
@@ -435,8 +480,11 @@ export const toolCopy: Record<
     },
     webp: {
       heading: "Convertir un WebP en JPG",
+      title: "Convertir un WebP en JPG en ligne",
       description:
-        "Enregistrez une image WebP en JPG pour un formulaire qui exige du JPEG. Vérifiez la première image d’une animation avant de sauvegarder le fichier.",
+        "Transformez un WebP en JPG dans le navigateur. Vérifiez l’image fixe extraite d’une animation et ajustez le poids du fichier pour votre formulaire.",
+      nextStep:
+        "Votre capture d’écran est un PNG avec des zones transparentes ?",
       introduction:
         "Choisissez un fichier WebP. Vous pouvez modifier la limite de 5 Mo prévue pour le JPEG.",
       guide: {
@@ -459,8 +507,10 @@ export const toolCopy: Record<
     related: "Autres outils photo",
     compress: {
       heading: "Compresser une image à 500 Ko",
+      title: "Réduire un JPG ou un PNG à 500 Ko",
       description:
-        "Réduisez le poids de vos photos JPG, PNG ou HEIC à 500 Ko maximum par fichier pour un formulaire. Traitez jusqu’à 20 images sur votre appareil.",
+        "Compressez vos photos à 500 Ko chacune. Vérifiez les petits caractères dans l’aperçu et choisissez PNG ou WebP pour conserver la transparence.",
+      nextStep: "Vous disposez de 1 Mo pour cinq photos de même poids ?",
       introduction:
         "La limite de 500 Ko est déjà sélectionnée. Choisissez jusqu’à 20 photos à compresser directement sur votre appareil.",
       guide: {
@@ -486,8 +536,11 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "Convertir HEIC en JPG",
+      title: "Convertir HEIC en JPG pour les photos iPhone",
       description:
-        "Convertissez jusqu’à 20 photos HEIC ou HEIF d’un iPhone en JPG dans votre navigateur. Choisissez le poids maximal de chaque JPEG sans envoyer vos photos à un serveur.",
+        "Transformez vos photos HEIC ou HEIF en JPG dans le navigateur. Vérifiez l’orientation et choisissez une limite de poids avant l’enregistrement.",
+      nextStep:
+        "Le formulaire exige un JPG de 500 Ko maximum ? Utilisez directement le fichier HEIC avec cette limite.",
       introduction:
         "Choisissez vos fichiers HEIC ou HEIF sur téléphone ou ordinateur. Le format JPEG et la limite de 5 Mo par photo sont présélectionnés.",
       guide: {
@@ -515,8 +568,11 @@ export const toolCopy: Record<
   it: {
     kb100: {
       heading: "Comprimere una foto a 100 KB",
+      title: "Comprimere una foto a 100 KB per un modulo",
       description:
-        "Riduci una foto a un massimo di 100 KB nel browser. Controlla i dettagli del viso e la leggibilità del testo prima di allegare il JPG.",
+        "Riduci un ritratto a un massimo di 100 KB sul tuo dispositivo. Controlla le dimensioni in pixel e la nitidezza prima di allegare la foto.",
+      nextStep:
+        "La foto deve essere alta almeno 600 pixel? Se il modulo accetta un file più grande, prova il limite successivo.",
       introduction:
         "Scegli una foto per un modulo con un limite di 100.000 byte. La foto resta sul dispositivo.",
       guide: {
@@ -537,8 +593,10 @@ export const toolCopy: Record<
     },
     kb200: {
       heading: "Comprimere una foto a 200 KB",
+      title: "Comprimere una foto a 200 KB online",
       description:
-        "Riduci un’immagine JPG, PNG o una foto del telefono a 200 KB per un modulo online. Controlla il risultato e regola il limite sul dispositivo.",
+        "Riduci un JPG a 200 KB nel browser. Se il modulo richiede meno di 200 KB, scegli 190 KB e verifica le dimensioni in pixel prima dell’invio.",
+      nextStep: "Per la foto del profilo c’è un limite separato di 100 KB?",
       introduction:
         "Il limite di 200 KB vale per ogni foto. Puoi sceglierne fino a 20 insieme.",
       guide: {
@@ -559,8 +617,10 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Comprimere una foto a 1 MB",
+      title: "Comprimere foto a 1 MB ciascuna",
       description:
-        "Riduci fino a 20 foto a 1 MB ciascuna per email o moduli online. Controlla l’anteprima e salva le immagini sul tuo dispositivo.",
+        "Riduci fino a 20 immagini a 1 MB ciascuna nel browser. Confronta il risultato con l’originale e calcola il peso totale degli allegati.",
+      nextStep: "Due foto devono pesare al massimo 1 MB in totale?",
       introduction: "Ogni foto ha un limite di 1 MB, pari a 1.000.000 di byte.",
       guide: {
         heading: "Allegare più foto a un’email",
@@ -580,8 +640,10 @@ export const toolCopy: Record<
     },
     png: {
       heading: "Convertire PNG in JPG",
+      title: "Convertire PNG in JPG con sfondo bianco",
       description:
-        "Trasforma uno screenshot PNG in JPG nel browser. Verifica lo sfondo bianco delle aree trasparenti e la nitidezza del testo prima di salvare.",
+        "Trasforma uno screenshot PNG in JPG sul dispositivo. Conferma lo sfondo bianco per le aree trasparenti e verifica la nitidezza del testo.",
+      nextStep: "L’immagine scaricata ha l’estensione .webp?",
       introduction:
         "Scegli un PNG per creare un JPEG con un limite iniziale di 5 MB.",
       guide: {
@@ -602,8 +664,10 @@ export const toolCopy: Record<
     },
     webp: {
       heading: "Convertire WebP in JPG",
+      title: "Convertire WebP in JPG online",
       description:
-        "Salva un’immagine WebP in JPG per i moduli che richiedono JPEG. Controlla il primo fotogramma di un’animazione prima di scaricare il file.",
+        "Trasforma un WebP in JPG nel browser. Controlla il fotogramma estratto da un’animazione e regola il peso del file per il modulo.",
+      nextStep: "Lo screenshot originale è un PNG con aree trasparenti?",
       introduction:
         "Scegli un file WebP. Puoi modificare il limite iniziale di 5 MB per il JPEG.",
       guide: {
@@ -626,8 +690,10 @@ export const toolCopy: Record<
     related: "Altri strumenti per le foto",
     compress: {
       heading: "Comprimere una foto a 500 KB",
+      title: "Ridurre un JPG o un PNG a 500 KB",
       description:
-        "Riduci il peso di foto JPG, PNG o HEIC a un massimo di 500 KB per file. Comprimi fino a 20 immagini sul tuo dispositivo per allegarle a un modulo.",
+        "Comprimi le foto a 500 KB ciascuna per un modulo. Controlla il testo piccolo e scegli PNG o WebP per mantenere la trasparenza.",
+      nextStep: "Hai a disposizione 1 MB per cinque foto dello stesso peso?",
       introduction:
         "Il limite di 500 KB è già impostato. Scegli fino a 20 foto da comprimere sul tuo dispositivo.",
       guide: {
@@ -653,8 +719,11 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "Convertire HEIC in JPG",
+      title: "Convertire foto HEIC di iPhone in JPG",
       description:
-        "Converti fino a 20 foto HEIC o HEIF di iPhone in JPG nel browser. Scegli il peso massimo di ogni JPEG senza inviare le immagini a un server.",
+        "Trasforma le foto HEIC o HEIF in JPG nel browser. Controlla l’orientamento e scegli un limite di peso prima di salvare la foto di iPhone.",
+      nextStep:
+        "Il JPG deve pesare al massimo 500 KB? Usa direttamente l’originale HEIC con questo limite.",
       introduction:
         "Scegli le immagini HEIC o HEIF dal telefono o dal computer. Il formato iniziale è JPEG con un limite di 5 MB per foto.",
       guide: {
@@ -682,8 +751,11 @@ export const toolCopy: Record<
   es: {
     kb100: {
       heading: "Comprimir una imagen a 100 KB",
+      title: "Comprimir una foto a 100 KB para un formulario",
       description:
-        "Reduce una foto a un máximo de 100 KB en el navegador. Revisa los detalles del rostro y la letra pequeña antes de adjuntar el JPG.",
+        "Reduce un retrato a un máximo de 100 KB en tu dispositivo. Comprueba las dimensiones en píxeles y la nitidez antes de adjuntar la foto.",
+      nextStep:
+        "¿La foto debe medir al menos 600 píxeles de alto? Si el formulario admite archivos más grandes, prueba el siguiente límite.",
       introduction:
         "Elige una foto para un formulario con un límite de 100 000 bytes. La imagen se procesa en tu dispositivo.",
       guide: {
@@ -704,8 +776,10 @@ export const toolCopy: Record<
     },
     kb200: {
       heading: "Comprimir una imagen a 200 KB",
+      title: "Comprimir una imagen a 200 KB en línea",
       description:
-        "Reduce un JPG, un PNG o una foto del móvil a 200 KB para un formulario. Revisa el resultado y ajusta el límite en tu dispositivo.",
+        "Reduce un JPG a 200 KB en el navegador. Si el formulario pide menos de 200 KB, elige 190 KB y revisa las dimensiones en píxeles antes del envío.",
+      nextStep: "¿La foto de perfil tiene un límite aparte de 100 KB?",
       introduction:
         "El límite de 200 KB se aplica a cada foto. Puedes elegir hasta 20 a la vez.",
       guide: {
@@ -726,8 +800,10 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Comprimir una imagen a 1 MB",
+      title: "Comprimir fotos a 1 MB cada una",
       description:
-        "Reduce hasta 20 fotos a 1 MB cada una para enviarlas por correo o adjuntarlas a un formulario. Revisa y guarda los archivos en tu dispositivo.",
+        "Reduce hasta 20 imágenes a 1 MB cada una en tu navegador. Compara el resultado con el original y calcula el tamaño total de los archivos adjuntos.",
+      nextStep: "¿Las dos fotos deben sumar como máximo 1 MB?",
       introduction:
         "Cada foto tiene un límite de 1 MB, equivalente a 1 000 000 de bytes.",
       guide: {
@@ -749,8 +825,10 @@ export const toolCopy: Record<
     },
     png: {
       heading: "Convertir PNG a JPG",
+      title: "Convertir PNG a JPG con fondo blanco",
       description:
-        "Convierte una captura de pantalla PNG a JPG en el navegador. Revisa el fondo blanco de las zonas transparentes y la nitidez del texto.",
+        "Convierte una captura PNG a JPG en tu dispositivo. Confirma el fondo blanco para las zonas transparentes y revisa la nitidez del texto.",
+      nextStep: "¿La imagen descargada tiene la extensión .webp?",
       introduction:
         "Elige un PNG para generar un JPEG con un límite inicial de 5 MB.",
       guide: {
@@ -771,8 +849,10 @@ export const toolCopy: Record<
     },
     webp: {
       heading: "Convertir WebP a JPG",
+      title: "Convertir WebP a JPG en línea",
       description:
-        "Guarda una imagen WebP como JPG para formularios que requieren JPEG. Revisa el primer fotograma de una animación antes de descargar el archivo.",
+        "Convierte WebP a JPG en el navegador. Revisa el fotograma de una imagen animada y ajusta el tamaño del archivo para tu formulario.",
+      nextStep: "¿La captura original es un PNG con zonas transparentes?",
       introduction:
         "Selecciona un archivo WebP. Puedes cambiar el límite inicial de 5 MB para el JPEG.",
       guide: {
@@ -795,8 +875,10 @@ export const toolCopy: Record<
     related: "Más herramientas para fotos",
     compress: {
       heading: "Comprimir una imagen a 500 KB",
+      title: "Reducir un JPG o PNG a 500 KB",
       description:
-        "Reduce el peso de fotos JPG, PNG o HEIC a un máximo de 500 KB por archivo para un formulario. Comprime hasta 20 imágenes en tu dispositivo.",
+        "Comprime fotos a 500 KB cada una para un formulario. Revisa la letra pequeña en la vista previa y elige PNG o WebP para mantener la transparencia.",
+      nextStep: "¿Tienes 1 MB en total para cinco fotos del mismo tamaño?",
       introduction:
         "El límite de 500 KB ya está seleccionado. Elige hasta 20 fotos para comprimirlas en tu dispositivo.",
       guide: {
@@ -822,8 +904,11 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "Convertir HEIC a JPG",
+      title: "Convertir fotos HEIC de iPhone a JPG",
       description:
-        "Convierte hasta 20 fotos HEIC o HEIF del iPhone a JPG en tu navegador. Elige el peso máximo de cada JPEG sin subir las fotos a un servidor.",
+        "Convierte fotos HEIC o HEIF a JPG en el navegador. Revisa la orientación y ajusta el límite de tamaño antes de guardar la foto de tu iPhone.",
+      nextStep:
+        "¿El JPG debe pesar como máximo 500 KB? Usa el HEIC original directamente con este límite.",
       introduction:
         "Elige archivos HEIC o HEIF del móvil o del ordenador. El formato inicial es JPEG con un límite de 5 MB por foto.",
       guide: {
@@ -851,8 +936,11 @@ export const toolCopy: Record<
   uk: {
     kb100: {
       heading: "Стиснути фото до 100 КБ",
+      title: "Стиснути фото до 100 КБ для анкети",
       description:
-        "Зменш розмір фото до 100 КБ у браузері. Перевір риси обличчя й дрібний текст на зображенні, перш ніж додати JPG до анкети.",
+        "Зменш портрет до 100 КБ на своєму пристрої. Перевір розміри в пікселях і чіткість зображення, перш ніж додати його до анкети.",
+      nextStep:
+        "Потрібна висота щонайменше 600 пікселів? Якщо форма дозволяє більший файл, спробуй наступний ліміт.",
       introduction:
         "Обери фото для форми з лімітом 100 000 байтів. Обробка відбувається на твоєму пристрої.",
       guide: {
@@ -873,8 +961,10 @@ export const toolCopy: Record<
     },
     kb200: {
       heading: "Стиснути фото до 200 КБ",
+      title: "Стиснути зображення до 200 КБ онлайн",
       description:
-        "Зменш JPG, PNG або фото з телефона до 200 КБ для онлайн-анкети. Перевір результат і за потреби зміни ліміт на своєму пристрої.",
+        "Зменш JPG до 200 КБ у браузері. Якщо потрібно менше ніж 200 КБ, обери 190 КБ. Перевір розміри в пікселях перед надсиланням анкети.",
+      nextStep: "Для фото профілю діє окремий ліміт 100 КБ?",
       introduction:
         "Ліміт 200 КБ діє для кожного фото окремо. Можна обрати до 20 зображень одночасно.",
       guide: {
@@ -894,8 +984,10 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Стиснути фото до 1 МБ",
+      title: "Стиснути кілька фото до 1 МБ кожне",
       description:
-        "Зменш до 20 фото до 1 МБ кожне для електронного листа або анкети. Переглянь і збережи результат на своєму пристрої.",
+        "Зменш до 20 зображень у браузері з лімітом 1 МБ на кожне. Порівняй результат з оригіналом і перевір загальний розмір вкладень.",
+      nextStep: "На два фото разом є лише 1 МБ?",
       introduction:
         "Кожне фото має окремий ліміт 1 МБ, тобто 1 000 000 байтів.",
       guide: {
@@ -916,8 +1008,10 @@ export const toolCopy: Record<
     },
     png: {
       heading: "Конвертувати PNG у JPG",
+      title: "Перетворити PNG на JPG з білим тлом",
       description:
-        "Перетвори знімок екрана з PNG у JPG у браузері. Перевір біле тло на прозорих ділянках і чіткість тексту перед збереженням.",
+        "Збережи знімок екрана у форматі JPG на своєму пристрої. Підтвердь заміну прозорих ділянок PNG білим тлом і перевір чіткість тексту.",
+      nextStep: "Завантажене зображення має розширення .webp?",
       introduction:
         "Обери PNG для перетворення на JPEG. Початковий ліміт — 5 МБ.",
       guide: {
@@ -938,8 +1032,10 @@ export const toolCopy: Record<
     },
     webp: {
       heading: "Конвертувати WebP у JPG",
+      title: "Перетворити WebP на JPG онлайн",
       description:
-        "Перетвори WebP на JPG для форми, яка приймає JPEG. Переглянь перший кадр анімації перед збереженням на своєму пристрої.",
+        "Конвертуй WebP у JPG у браузері. Перевір окремий кадр анімації та зміни ліміт розміру файлу відповідно до вимог анкети.",
+      nextStep: "Маєш знімок екрана у форматі PNG з прозорими ділянками?",
       introduction:
         "Обери файл WebP. Для JPEG встановлено ліміт 5 МБ, який можна змінити.",
       guide: {
@@ -962,8 +1058,10 @@ export const toolCopy: Record<
     related: "Інші інструменти для фото",
     compress: {
       heading: "Стиснути фото до 500 КБ",
+      title: "Зменшити JPG або PNG до 500 КБ",
       description:
-        "Зменш розмір фото JPG, PNG або HEIC до 500 КБ для онлайн-форми. Обробляй до 20 зображень за раз на своєму пристрої.",
+        "Стисни фото до 500 КБ кожне для онлайн-форми. Перевір дрібний текст у вікні перегляду й обери PNG або WebP, щоб зберегти прозорість.",
+      nextStep: "Треба вмістити п’ять фото однакового розміру в 1 МБ?",
       introduction:
         "Ліміт 500 КБ уже вибрано. Вибери до 20 фото для стиснення на своєму пристрої.",
       guide: {
@@ -989,8 +1087,11 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "Конвертувати HEIC у JPG",
+      title: "Перетворити фото HEIC з iPhone на JPG",
       description:
-        "Перетвори до 20 фото HEIC або HEIF з iPhone на JPG у браузері. Вибери граничний розмір кожного JPEG без надсилання фото на сервер.",
+        "Перетвори HEIC або HEIF на JPG у браузері. Перевір орієнтацію знімка й установи ліміт розміру перед збереженням фото з iPhone.",
+      nextStep:
+        "Потрібен JPG до 500 КБ? Обери оригінал HEIC одразу з цим лімітом.",
       introduction:
         "Вибери файли HEIC або HEIF на телефоні чи комп’ютері. Уже вибрано JPEG і ліміт 5 МБ для кожного фото.",
       guide: {
