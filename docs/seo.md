@@ -26,7 +26,7 @@ Target the exact-limit task on the localized home pages and mention HEIC-to-JPG 
 
 ## Dedicated tool pages
 
-The home page keeps its 2 MB default. Each locale also has a 500 KB compression page and a HEIC conversion page with JPEG selected and a 5 MB starting limit. Keep language links within the same task. Related tool links switch tasks within the current language. Use the six home dates only for home pages until the tool pages have their own verified publication dates.
+The home page keeps its 2 MB default. Each locale also has compression pages for 100 KB, 200 KB, 500 KB and 1 MB and conversion pages for HEIC, PNG and WebP with JPEG selected and a 5 MB starting limit. Keep language links within the same task. Related tool links switch tasks within the current language. Use the six home dates only for home pages until the tool pages have their own verified publication dates.
 
 Google Autocomplete samples on 2026-12-14 used language and country parameters. Examples below are suggested completions, not monthly search counts or site rankings. A regional parameter does not reproduce a local user's exact results.
 
@@ -50,7 +50,7 @@ Prioritize Europe. Track Germany, Austria and Switzerland for German, France and
 In Search Console, filter Web Search by country and landing page separately. A language path alone cannot identify the visitor’s country. Use the following workflow for each release.
 
 1. Record the publication date, first confirmed recrawl and previous title and description. Keep private query exports outside Git.
-2. Review weekly impressions and clicks for each locale. Group local variants of the 2 MB limit, 500 KB limit and HEIC conversion separately. Compare countries within the same device category.
+2. Review weekly impressions and clicks for each locale. Group local variants of each size limit and source format separately. Compare countries within the same device category.
 3. When enough data is available, compare equal 28-day periods before publication and after recrawl. Check CTR at similar average positions for the same queries. If impressions are sparse, keep collecting data before revising the snippet.
 4. Keep language-only hreflang and the English fallback until regional pages offer distinct value. Avoid country-specific copies of the same tool.
 
@@ -61,8 +61,22 @@ Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant pu
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
-2. Verify all 18 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 18 canonical URLs. Check that the production pages do not emit `noindex`.
+2. Verify all 48 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 48 canonical URLs. Check that the production pages do not emit `noindex`.
 3. At the DNS provider, remove any parking or forwarding service for `www` and route both hosts through Cloudflare with valid TLS certificates. In Cloudflare Single Redirects, match `(http.host eq "www.fittoattach.com") or (http.host eq "fittoattach.com" and not ssl)`. Return a 301 to `concat("https://fittoattach.com", http.request.uri.path)` with query preservation enabled. Check that both `http://fittoattach.com/uk/?ref=test` and `https://www.fittoattach.com/uk/?ref=test` redirect directly to `https://fittoattach.com/uk/?ref=test` and the destination responds with 200. These zone settings are independent of the static export.
 4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which workflows need refinement.
 
 References: [Google meta tags](https://developers.google.com/search/docs/crawling-indexing/special-tags), [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions), [useful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content), [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals).
+
+## Additional query research (2026-12-14)
+
+Google Autocomplete suggested JPG or JPEG for both PNG and WebP in all 13 country and language samples when only the source format and a local preposition were supplied. The table counts samples with at least one matching suggestion before entering the size or target format.
+
+| Topic       | US (en, es) | Europe (11 samples) |
+| ----------- | ----------- | ------------------- |
+| 100 KB      | 2/2         | 4/11                |
+| 200 KB      | 1/2         | 2/11                |
+| 1 MB        | 2/2         | 6/11                |
+| PNG to JPG  | 2/2         | 11/11               |
+| WebP to JPG | 2/2         | 11/11               |
+
+European samples used GB and IE (en), DE, AT and CH (de), FR, BE and CH (fr), IT (it), ES (es) and UA (uk). Size prompts were “compress image to”, “comprimir imagen a”, “bild auf”, “compresser image”, “comprimere foto” and “стиснути фото до”. Results depend on prompt specificity, especially the ambiguous German prefix. These counts cannot estimate monthly searches or relative traffic. After deployment, compare Search Console impressions, clicks and CTR by country and page over equal 28-day periods. Check whether the new pages attract distinct queries from the existing 500 KB and 2 MB pages.

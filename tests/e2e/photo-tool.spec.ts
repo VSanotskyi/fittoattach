@@ -1819,3 +1819,44 @@ test("shortens batch filenames in the middle and keeps the full name available",
     ).toBe(width);
   }
 });
+
+for (const [slug, label, bytes] of [
+  ["100kb", "100 KB", 100_000],
+  ["200kb", "200 KB", 200_000],
+  ["1mb", "1 MB", 1_000_000],
+] as const) {
+  test(`fits a detailed JPEG within the ${label} page limit`, async ({
+    page,
+  }) => {
+    await page.goto(`/compress-image-to-${slug}/`);
+    await expect(
+      page.getByRole("combobox", { name: "Size limit per photo" }),
+    ).toHaveText(label);
+    await select(
+      page,
+      "photo.jpg",
+      "image/jpeg",
+      await fixture(page, "portrait"),
+    );
+    await save(page, "image/jpeg", bytes);
+  });
+}
+for (const format of ["png", "webp"] as const) {
+  test(`converts ${format} to JPEG with the page defaults`, async ({
+    page,
+  }) => {
+    await page.goto(`/${format}-to-jpg/`);
+    await expect(
+      page.getByRole("combobox", { name: "Size limit per photo" }),
+    ).toHaveText("5 MB");
+    await select(
+      page,
+      `photo.${format}`,
+      `image/${format}`,
+      await fixture(page, format),
+    );
+    if (format === "png")
+      await page.getByRole("button", { name: "Use white background" }).click();
+    await save(page, "image/jpeg", 5_000_000);
+  });
+}

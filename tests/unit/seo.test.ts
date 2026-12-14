@@ -30,7 +30,7 @@ describe("static SEO settings", () => {
     expect(sitemap()).toEqual([]);
   });
 
-  it("lists six self-canonical pages and reciprocal alternates at launch", () => {
+  it("lists 48 unique URLs and reciprocal home alternates", () => {
     vi.stubEnv("SITE_URL", "https://fittoattach.com/");
     vi.stubEnv("SITE_INDEXABLE", "true");
     const expected = {
@@ -49,8 +49,8 @@ describe("static SEO settings", () => {
       });
     }
     const all = sitemap();
-    expect(new Set(all.map(({ url }) => url)).size).toBe(18);
-    expect(all).toHaveLength(18);
+    expect(new Set(all.map(({ url }) => url)).size).toBe(48);
+    expect(all).toHaveLength(48);
     const entries = all.filter(({ url }) =>
       Object.values<string>(expected).includes(url),
     );

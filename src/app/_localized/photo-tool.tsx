@@ -29,6 +29,8 @@ const maxPhotos = 20;
 const limitPresets = [
   MAX_OUTPUT_BYTES,
   1_900_000,
+  100_000,
+  200_000,
   500_000,
   1_000_000,
   5_000_000,

@@ -22,7 +22,15 @@ const suggestions = Object.fromEntries(
     }),
 );
 
-const limits: Record<Tool, number> = { compress: 500_000, heic: 5_000_000 };
+const limits: Record<Tool, number> = {
+  kb100: 100_000,
+  kb200: 200_000,
+  compress: 500_000,
+  mb1: 1_000_000,
+  heic: 5_000_000,
+  png: 5_000_000,
+  webp: 5_000_000,
+};
 
 export function PageContent({ locale, task }: { locale: Locale; task?: Tool }) {
   const copy = toolCopy[locale];

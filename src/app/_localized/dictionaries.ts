@@ -73,7 +73,7 @@ export const dictionaries = {
         {
           question: "Can I compress a photo to 100 KB?",
           answer:
-            "Choose “Custom limit”, select KB and enter 100. This is the smallest limit. Check that small text is still readable before attaching the photo.",
+            "Choose 100 KB. This is the smallest limit. Check that small text is still readable before attaching the photo.",
         },
         {
           question: "Why does the form still reject my photo?",
@@ -167,7 +167,7 @@ export const dictionaries = {
         {
           question: "Kann ich ein Foto auf 100 KB verkleinern?",
           answer:
-            "Wähle „Eigenes Limit“, stelle die Einheit auf KB und gib 100 ein. Das ist der kleinste mögliche Wert. Prüfe vor dem Anhängen, ob kleine Schrift noch lesbar ist.",
+            "Wähle 100 KB. Das ist der kleinste mögliche Wert. Prüfe vor dem Anhängen, ob kleine Schrift noch lesbar ist.",
         },
         {
           question: "Warum lehnt das Formular mein Foto trotzdem ab?",
@@ -265,7 +265,7 @@ export const dictionaries = {
         {
           question: "Puis-je compresser une photo à 100 Ko ?",
           answer:
-            "Choisissez « Limite personnalisée », sélectionnez Ko et saisissez 100. C’est la limite minimale. Vérifiez que les petits caractères restent lisibles avant de joindre la photo.",
+            "Choisissez 100 Ko. C’est la limite minimale. Vérifiez que les petits caractères restent lisibles avant de joindre la photo.",
         },
         {
           question: "Pourquoi le formulaire refuse-t-il encore ma photo ?",
@@ -359,7 +359,7 @@ export const dictionaries = {
         {
           question: "Posso comprimere una foto a 100 KB?",
           answer:
-            "Scegli “Limite personalizzato”, seleziona KB e inserisci 100. È il limite minimo. Prima di allegare la foto, verifica che i caratteri piccoli siano ancora leggibili.",
+            "Scegli 100 KB. È il limite minimo. Prima di allegare la foto, verifica che i caratteri piccoli siano ancora leggibili.",
         },
         {
           question: "Perché il modulo rifiuta ancora la foto?",
@@ -455,7 +455,7 @@ export const dictionaries = {
         {
           question: "¿Puedo comprimir una foto a 100 KB?",
           answer:
-            "Elige «Límite personalizado», selecciona KB y escribe 100. Es el límite mínimo. Antes de adjuntar la foto, comprueba que la letra pequeña siga siendo legible.",
+            "Elige 100 KB. Es el límite mínimo. Antes de adjuntar la foto, comprueba que la letra pequeña siga siendo legible.",
         },
         {
           question: "¿Por qué el formulario sigue rechazando la foto?",
@@ -550,7 +550,7 @@ export const dictionaries = {
         {
           question: "Як стиснути фото до 100 КБ?",
           answer:
-            "Обери «Свій ліміт», вибери одиницю КБ і введи 100. Це найменший доступний ліміт. Перш ніж прикріпити фото, перевір, чи можна прочитати дрібний текст.",
+            "Обери 100 КБ. Це найменший доступний ліміт. Перш ніж прикріпити фото, перевір, чи можна прочитати дрібний текст.",
         },
         {
           question: "Чому форма досі не приймає фото?",

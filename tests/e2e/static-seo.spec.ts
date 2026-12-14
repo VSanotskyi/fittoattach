@@ -131,7 +131,15 @@ for (const locale of supportedLocales) {
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("h1")).toHaveText(
-        task === "heic" ? /HEIC.*JPG/ : /500/,
+        {
+          kb100: /100/,
+          kb200: /200/,
+          compress: /500/,
+          mb1: /1 (MB|Mo|МБ)/,
+          heic: /HEIC.*JPG/,
+          png: /PNG.*JPG/,
+          webp: /WebP.*JPG/,
+        }[task],
       );
       await expect(page).toHaveTitle(
         String(localizedMetadata(locale, task).title),
