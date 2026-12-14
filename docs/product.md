@@ -19,6 +19,12 @@ Organic search comes first: intent, localized content, indexing, and measurement
 
 Photos are processed on the device. English is the default. German, French, Italian, Spanish, and Ukrainian each have a dedicated URL.
 
+## Cropping a photo
+
+Select Crop on a photo to rotate it, pick an aspect ratio or set width and height independently with Free. Drag the frame or use the arrow keys (Shift moves ten pixels). Pinch or use the zoom slider to change the frame size. The pixel readout describes the selection before compression.
+
+Apply updates only that photo. Cancel or Escape discards the edits made since opening the editor. Undo and Redo work inside the editor and after applying. Reset restores the entire photo and can itself be undone. Each photo keeps its history across output format and size limit changes. Replacing the selection or leaving the page clears history.
+
 ## Configurable size limit
 
 The home page starts at 2 MB. Compression pages start at 100 KB, 200 KB, 500 KB or 1 MB. HEIC, PNG and WebP conversion pages start at 5 MB with JPEG selected. All pages allow changes to the limit. For forms requiring less than 2 MB, choose 1.9 MB (1,900,000 bytes). You can also choose 100 KB, 200 KB, 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.

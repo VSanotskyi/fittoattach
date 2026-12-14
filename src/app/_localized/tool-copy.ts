@@ -25,7 +25,7 @@ export const toolCopy: Record<
         steps: [
           "Start with the original photo and select JPEG for a portrait.",
           "Zoom in on the result to check edges and small text.",
-          "If details blur, crop unused margins in your photo editor and try again with the cropped original.",
+          "If details blur, use Crop to remove empty margins, then apply the change.",
         ],
         questions: [
           {
@@ -210,7 +210,7 @@ export const toolCopy: Record<
         steps: [
           "Wähle das Originalfoto und für ein Porträt das Format JPEG.",
           "Vergrößere die Vorschau und prüfe Konturen und kleine Schrift.",
-          "Sind Details unscharf, schneide leere Ränder im Original mit einem Bildeditor ab und versuche es erneut.",
+          "Sind Details unscharf? Entferne leere Ränder mit „Zuschneiden“ und klicke auf „Anwenden“.",
         ],
         questions: [
           {
@@ -396,7 +396,7 @@ export const toolCopy: Record<
         steps: [
           "Partez de la photo originale et choisissez JPEG pour un portrait.",
           "Agrandissez l’aperçu pour examiner les contours et les petits caractères.",
-          "Si le texte devient flou, recadrez l’original dans un éditeur pour enlever les marges inutiles et réessayez.",
+          "Si le texte devient flou, utilisez « Recadrer » pour supprimer les marges inutiles, puis « Appliquer ».",
         ],
         questions: [
           {
@@ -580,7 +580,7 @@ export const toolCopy: Record<
         steps: [
           "Parti dalla foto originale e scegli JPEG per un ritratto.",
           "Ingrandisci l’anteprima per verificare contorni e testo piccolo.",
-          "Se i dettagli sono sfocati, ritaglia i margini inutili dell’originale con un editor e riprova.",
+          "Se i dettagli sono sfocati, usa «Ritaglia» per eliminare i margini inutili e premi «Applica».",
         ],
         questions: [
           {
@@ -763,7 +763,7 @@ export const toolCopy: Record<
         steps: [
           "Usa la foto original y elige JPEG para un retrato.",
           "Amplía la vista previa para revisar los bordes y la letra pequeña.",
-          "Si los detalles se ven borrosos, recorta los márgenes del original en un editor y vuelve a intentarlo.",
+          "Si los detalles se ven borrosos, usa «Recortar» para quitar los márgenes y pulsa «Aplicar».",
         ],
         questions: [
           {
@@ -948,7 +948,7 @@ export const toolCopy: Record<
         steps: [
           "Обери оригінал фото. Для портрета залиш формат JPEG.",
           "Збільш попередній перегляд і перевір контури та дрібний текст.",
-          "Якщо деталі розмиті, обріж зайві поля на оригіналі у фоторедакторі й спробуй ще раз.",
+          "Якщо деталі розмиті, натисни «Обрізати», прибери зайві поля й натисни «Застосувати».",
         ],
         questions: [
           {
