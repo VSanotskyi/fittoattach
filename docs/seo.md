@@ -24,6 +24,17 @@ Public search results checked on 2026-12-11 show that tools already target a 2 M
 
 Target the exact-limit task on the localized home pages and mention HEIC-to-JPG naturally where it helps. A dedicated conversion page is only justified if it has a distinct workflow or useful guidance. Do not add near-duplicate routes or meta keywords. For prelaunch volume comparisons, use [Google Keyword Planner](https://support.google.com/google-ads/answer/7337243) with the same date window and explicit market per locale; do not treat [Google Trends](https://support.google.com/trends/answer/4365533) as monthly search counts.
 
+## Measuring reach in Europe and the United States
+
+Prioritize Europe. Track Germany, Austria and Switzerland for German, France and Belgium for French, Italy for Italian, Spain for Spanish, Ukraine for Ukrainian, and the United Kingdom and Ireland for English. Check both French and German in Switzerland. Track the United States separately for English and Spanish. These are starting markets for analysis. Keep every language available worldwide.
+
+In Search Console, filter Web Search by country and landing page separately. A language path alone cannot identify the visitor’s country. Use the following workflow for each release.
+
+1. Record the publication date, first confirmed recrawl and previous title and description. Keep private query exports outside Git.
+2. Review weekly impressions and clicks for each locale. Group local variants of the 2 MB limit, 500 KB limit and HEIC conversion separately. Compare countries within the same device category.
+3. When enough data is available, compare equal 28-day periods before publication and after recrawl. Check CTR at similar average positions for the same queries. If impressions are sparse, keep collecting data before revising the snippet.
+4. Keep language-only hreflang and the English fallback until regional pages offer distinct value. Avoid country-specific copies of the same tool.
+
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
