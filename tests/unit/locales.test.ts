@@ -30,11 +30,11 @@ describe("locale routing", () => {
   it.each(supportedLocales)(
     "provides matching, nonempty copy for %s",
     (locale) => {
-      const { photo, ...page } = dictionaries[locale];
+      const { photo, guide, ...page } = dictionaries[locale];
       const { errors, ...labels } = photo;
       expect(Object.keys(page).sort()).toEqual(
         Object.keys(dictionaries.en)
-          .filter((key) => key !== "photo")
+          .filter((key) => key !== "photo" && key !== "guide")
           .sort(),
       );
       expect(Object.keys(labels).sort()).toEqual(
@@ -45,7 +45,10 @@ describe("locale routing", () => {
       expect(Object.keys(errors).sort()).toEqual(
         Object.keys(dictionaries.en.photo.errors).sort(),
       );
+      expect(guide.steps).toHaveLength(3);
       for (const value of [
+        guide.heading,
+        ...guide.steps,
         ...Object.values(page),
         ...Object.values(labels),
         ...Object.values(errors),

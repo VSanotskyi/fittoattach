@@ -30,6 +30,18 @@ export function PageContent({ locale }: { locale: Locale }) {
         )}
       </div>
       <PhotoTool text={text.photo} locale={locale} />
+      <section className="mt-12 border-t pt-8">
+        <h2 className="text-xl font-semibold tracking-tight">
+          {text.guide.heading}
+        </h2>
+        <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-stone-700 marker:font-semibold marker:text-teal-700">
+          {text.guide.steps.map((step) => (
+            <li key={step} className="pl-2">
+              {step}
+            </li>
+          ))}
+        </ol>
+      </section>
     </main>
   );
 }
