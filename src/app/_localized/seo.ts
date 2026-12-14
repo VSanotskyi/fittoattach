@@ -1,5 +1,7 @@
 import { defaultLocale, localePath, supportedLocales } from "./locales";
 
+export const siteName = "Fit to Attach";
+
 export function siteSeo() {
   const raw = process.env.SITE_URL;
   let origin: string | undefined;

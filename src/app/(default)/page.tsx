@@ -1,6 +1,26 @@
 import { defaultLocale } from "../_localized/locales";
 import { PageContent } from "../_localized/page-content";
+import { siteName, siteSeo } from "../_localized/seo";
 
 export default function HomePage() {
-  return <PageContent locale={defaultLocale} />;
+  const { indexable, languages } = siteSeo();
+
+  return (
+    <>
+      {indexable && languages && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: siteName,
+              url: languages[defaultLocale],
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      <PageContent locale={defaultLocale} />
+    </>
+  );
 }

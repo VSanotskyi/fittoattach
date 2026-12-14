@@ -1,7 +1,11 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { localePath, supportedLocales } from "../../src/app/_localized/locales";
+import {
+  defaultLocale,
+  localePath,
+  supportedLocales,
+} from "../../src/app/_localized/locales";
 import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
 import { siteSeo } from "../../src/app/_localized/seo";
@@ -47,6 +51,41 @@ for (const locale of supportedLocales) {
       "content",
       metadata.description!,
     );
+
+    const { origin, indexable } = siteSeo();
+    const url = origin && origin + localePath(locale);
+    const property = (key: string) =>
+      page.locator(`head meta[property="og:${key}"]`);
+    await expect(property("site_name")).toHaveAttribute(
+      "content",
+      "Fit to Attach",
+    );
+    await expect(property("title")).toHaveAttribute(
+      "content",
+      dictionaries[locale].title,
+    );
+    await expect(property("description")).toHaveAttribute(
+      "content",
+      dictionaries[locale].description,
+    );
+    if (url) {
+      await expect(property("url")).toHaveAttribute("content", url);
+    } else {
+      await expect(property("url")).toHaveCount(0);
+    }
+
+    const data = page.locator('script[type="application/ld+json"]');
+    if (indexable && locale === defaultLocale) {
+      await expect(data).toHaveCount(1);
+      expect(JSON.parse(await data.innerText())).toMatchObject({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "Fit to Attach",
+        url,
+      });
+    } else {
+      await expect(data).toHaveCount(0);
+    }
 
     const canonical = page.locator('head link[rel="canonical"]');
     const alternates = page.locator('head link[rel="alternate"][hreflang]');
