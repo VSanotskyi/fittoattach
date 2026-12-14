@@ -13,9 +13,9 @@ const { getLimitBytes, limitPresets } = (await vi.importActual(
   limitPresets: number[];
 };
 
-it("provides the five decimal byte presets", () => {
+it("provides the seven decimal byte presets", () => {
   expect(limitPresets).toEqual([
-    2_000_000, 1_900_000, 500_000, 1_000_000, 5_000_000,
+    2_000_000, 1_900_000, 100_000, 200_000, 500_000, 1_000_000, 5_000_000,
   ]);
   for (const preset of limitPresets) {
     expect(

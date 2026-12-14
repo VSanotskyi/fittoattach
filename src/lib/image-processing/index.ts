@@ -18,6 +18,7 @@ const MAX_SOURCE_EDGE = 8192;
 const MAX_RESIZED_DECODE_EDGE = 4096;
 const MAX_OUTPUT_EDGE = 4096;
 const MIN_OUTPUT_EDGE = 1280;
+const SMALL_FILE_MIN_EDGE = 480;
 const QUALITIES = [0.92, 0.82, 0.72, 0.62];
 
 export type ImageError =
@@ -81,7 +82,12 @@ async function encodeImage(
   const { canvas } = context;
   const longest = Math.max(bitmap.width, bitmap.height);
   const minimum =
-    output === "image/png" ? 1 : Math.min(longest, MIN_OUTPUT_EDGE);
+    output === "image/png"
+      ? 1
+      : Math.min(
+          longest,
+          maxOutputBytes <= 200_000 ? SMALL_FILE_MIN_EDGE : MIN_OUTPUT_EDGE,
+        );
   const png = output === "image/png";
   const qualities = png ? [undefined] : QUALITIES;
   let edge = png ? longest : Math.min(longest, MAX_OUTPUT_EDGE);

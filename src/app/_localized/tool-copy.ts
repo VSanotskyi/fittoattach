@@ -11,6 +11,116 @@ export const toolCopy: Record<
   { related: string } & Record<Tool, ToolCopy>
 > = {
   en: {
+    kb100: {
+      heading: "Compress an image to 100 KB",
+      description:
+        "Reduce a photo to 100 KB or less in your browser. Check fine print and facial details before saving a JPG for an upload form.",
+      introduction:
+        "Choose a photo to fit a 100,000-byte limit. Processing stays on your device.",
+      guide: {
+        heading: "Keep small details readable",
+        steps: [
+          "Start with the original photo and select JPEG for a portrait.",
+          "Zoom in on the result to check edges and small text.",
+          "If details blur, crop unused margins in your photo editor and try again with the cropped original.",
+        ],
+        questions: [
+          {
+            question: "Will my file be exactly 100 KB?",
+            answer:
+              "100 KB is the maximum. A smaller file is ready to use if it meets the form’s other requirements.",
+          },
+        ],
+      },
+    },
+    kb200: {
+      heading: "Compress an image to 200 KB",
+      description:
+        "Shrink a JPG, PNG or phone photo to 200 KB for a form. Check the result on your device and adjust the limit if the upload requires less.",
+      introduction:
+        "The 200 KB limit applies to each photo. You can select up to 20 at once.",
+      guide: {
+        heading: "Prepare a photo for a 200 KB upload",
+        steps: [
+          "Check the form’s accepted formats and minimum pixel dimensions.",
+          "Select your photo and compare the compressed copy with the original.",
+          "Save the copy and check its dimensions in the file properties before submitting.",
+        ],
+        questions: [
+          {
+            question: "What if the form says under 200 KB?",
+            answer:
+              "Choose a custom limit of 190 KB to leave room below the cutoff.",
+          },
+        ],
+      },
+    },
+    mb1: {
+      heading: "Compress an image to 1 MB",
+      description:
+        "Reduce up to 20 photos to 1 MB each for email or an online form. Preview and save the results in your browser without uploading your photos.",
+      introduction: "Each photo has its own 1 MB limit of 1,000,000 bytes.",
+      guide: {
+        heading: "Fit multiple photos into an attachment limit",
+        steps: [
+          "Check whether the limit applies per file or to the entire message.",
+          "Select the original photos together to avoid compressing a saved copy twice.",
+          "Check the combined size before attaching the files. Email encoding adds overhead.",
+        ],
+        questions: [
+          {
+            question: "Can I attach two photos with a shared 1 MB limit?",
+            answer:
+              "Try 500 KB per photo for a combined file limit. For a message size limit, leave extra space for encoding and text.",
+          },
+        ],
+      },
+    },
+    png: {
+      heading: "Convert PNG to JPG",
+      description:
+        "Turn a PNG screenshot or photo into a JPG on your device. Preview transparent areas against white and check text before saving.",
+      introduction:
+        "Choose a PNG to create a JPEG with a starting limit of 5 MB.",
+      guide: {
+        heading: "Check a screenshot before saving as JPG",
+        steps: [
+          "Select the original PNG and leave JPEG selected.",
+          "If the image has transparent areas, confirm a white background to continue.",
+          "Inspect small text and icons in the preview. Keep the original PNG if the edges look fuzzy.",
+        ],
+        questions: [
+          {
+            question: "Can a JPG keep a transparent background?",
+            answer:
+              "JPEG has no transparency. Choose PNG or WebP if you need to place a cutout over another background.",
+          },
+        ],
+      },
+    },
+    webp: {
+      heading: "Convert WebP to JPG",
+      description:
+        "Save a WebP image as a JPG for apps and forms that require JPEG. Convert locally and check the first frame of an animated image.",
+      introduction:
+        "Select a WebP file. JPEG is selected with a 5 MB limit that you can change.",
+      guide: {
+        heading: "Make a WebP image compatible with a form",
+        steps: [
+          "Choose the downloaded .webp file without renaming it.",
+          "For an animation, confirm that you want a single frame. Check the preview before saving.",
+          "Save the JPG and check its size. Lower the limit if the form requires a smaller file.",
+        ],
+        questions: [
+          {
+            question: "Why is the JPG larger than the WebP?",
+            answer:
+              "WebP can store the same scene in fewer bytes. Changing the extension alone won’t convert the image.",
+          },
+        ],
+      },
+    },
+
     related: "More photo tools",
     compress: {
       heading: "Compress an image to 500 KB",
@@ -68,6 +178,117 @@ export const toolCopy: Record<
     },
   },
   de: {
+    kb100: {
+      heading: "Bild auf 100 KB verkleinern",
+      description:
+        "Verkleinere ein Foto auf maximal 100 KB direkt im Browser. Prüfe vor dem Speichern, ob Gesicht und kleine Schrift gut erkennbar bleiben.",
+      introduction:
+        "Wähle ein Bild für ein Formular mit einem Limit von 100.000 Byte. Es bleibt auf deinem Gerät.",
+      guide: {
+        heading: "So bleiben Details erkennbar",
+        steps: [
+          "Wähle das Originalfoto und für ein Porträt das Format JPEG.",
+          "Vergrößere die Vorschau und prüfe Konturen und kleine Schrift.",
+          "Sind Details unscharf, schneide leere Ränder im Original mit einem Bildeditor ab und versuche es erneut.",
+        ],
+        questions: [
+          {
+            question: "Wird die Datei genau 100 KB groß?",
+            answer:
+              "100 KB ist die Obergrenze. Auch eine kleinere Datei eignet sich, wenn sie die übrigen Vorgaben erfüllt.",
+          },
+        ],
+      },
+    },
+    kb200: {
+      heading: "Bild auf 200 KB verkleinern",
+      description:
+        "Komprimiere JPG, PNG oder Handyfotos auf maximal 200 KB für ein Onlineformular. Prüfe das Ergebnis und passe das Limit bei Bedarf an.",
+      introduction:
+        "Das Limit von 200 KB gilt pro Bild. Wähle bis zu 20 Fotos gleichzeitig aus.",
+      guide: {
+        heading: "Ein Foto für ein Formular vorbereiten",
+        steps: [
+          "Prüfe die zulässigen Formate und die Mindestmaße in Pixeln.",
+          "Wähle dein Foto aus und vergleiche die Vorschau mit dem Original.",
+          "Speichere die Datei und prüfe die Pixelmaße in den Dateieigenschaften.",
+        ],
+        questions: [
+          {
+            question: "Was bedeutet weniger als 200 KB?",
+            answer:
+              "Wähle ein eigenes Limit von 190 KB, um sicher unter der Grenze zu bleiben.",
+          },
+        ],
+      },
+    },
+    mb1: {
+      heading: "Bild auf 1 MB verkleinern",
+      description:
+        "Verkleinere bis zu 20 Fotos auf jeweils maximal 1 MB für E-Mails oder Formulare. Die Bilder bleiben auf deinem Gerät.",
+      introduction:
+        "Für jedes Foto gilt ein Limit von 1 MB oder 1.000.000 Byte.",
+      guide: {
+        heading: "Mehrere Fotos als Anhang verschicken",
+        steps: [
+          "Prüfe, ob die Grenze für jede Datei oder für die ganze Nachricht gilt.",
+          "Wähle die Originale zusammen aus, um eine zweite Komprimierung zu vermeiden.",
+          "Prüfe die Gesamtgröße und plane Platz für die E-Mail-Kodierung ein.",
+        ],
+        questions: [
+          {
+            question: "Wie passen zwei Fotos zusammen in 1 MB?",
+            answer:
+              "Probiere 500 KB pro Bild. Gilt das Limit für die gesamte Nachricht, lass zusätzlich Platz für Text und Kodierung.",
+          },
+        ],
+      },
+    },
+    png: {
+      heading: "PNG in JPG umwandeln",
+      description:
+        "Wandle PNG-Screenshots und Fotos direkt im Browser in JPG um. Prüfe transparente Bereiche auf weißem Hintergrund und die Lesbarkeit der Schrift.",
+      introduction:
+        "Wähle eine PNG-Datei. Für die JPEG-Ausgabe sind zunächst 5 MB eingestellt.",
+      guide: {
+        heading: "Einen Screenshot als JPG speichern",
+        steps: [
+          "Öffne das Original im PNG-Format und behalte JPEG als Ausgabeformat bei.",
+          "Bestätige bei transparenten Flächen den weißen Hintergrund.",
+          "Prüfe Text und Symbole in der Vorschau. Behalte bei unscharfen Kanten das PNG.",
+        ],
+        questions: [
+          {
+            question: "Bleibt der Hintergrund transparent?",
+            answer:
+              "JPEG unterstützt keine Transparenz. Wähle PNG oder WebP für ein freigestelltes Motiv.",
+          },
+        ],
+      },
+    },
+    webp: {
+      heading: "WebP in JPG umwandeln",
+      description:
+        "Speichere WebP als JPG für Formulare, die JPEG verlangen. Prüfe bei Animationen das erste Bild direkt im Browser.",
+      introduction:
+        "Wähle eine WebP-Datei. Für JPEG kannst du das voreingestellte Limit von 5 MB ändern.",
+      guide: {
+        heading: "WebP für ein Formular konvertieren",
+        steps: [
+          "Wähle die heruntergeladene WebP-Datei mit der ursprünglichen Endung.",
+          "Bestätige bei Animationen die Übernahme eines einzelnen Bildes und prüfe die Vorschau.",
+          "Speichere das JPG und senke bei Bedarf das Größenlimit.",
+        ],
+        questions: [
+          {
+            question: "Warum ist das JPG größer als die WebP-Datei?",
+            answer:
+              "WebP kann dasselbe Motiv mit weniger Speicherplatz darstellen. Eine andere Dateiendung allein ändert das Format nicht.",
+          },
+        ],
+      },
+    },
+
     related: "Weitere Fotowerkzeuge",
     compress: {
       heading: "Bild auf 500 KB verkleinern",
@@ -125,6 +346,116 @@ export const toolCopy: Record<
     },
   },
   fr: {
+    kb100: {
+      heading: "Compresser une image à 100 Ko",
+      description:
+        "Réduisez une photo à 100 Ko maximum dans votre navigateur. Vérifiez les détails du visage et la lisibilité du texte avant de joindre le JPG.",
+      introduction:
+        "Choisissez une photo pour un formulaire limité à 100 000 octets. Elle reste sur votre appareil.",
+      guide: {
+        heading: "Garder les détails lisibles",
+        steps: [
+          "Partez de la photo originale et choisissez JPEG pour un portrait.",
+          "Agrandissez l’aperçu pour examiner les contours et les petits caractères.",
+          "Si le texte devient flou, recadrez l’original dans un éditeur pour enlever les marges inutiles et réessayez.",
+        ],
+        questions: [
+          {
+            question: "Le fichier pèsera-t-il exactement 100 Ko ?",
+            answer:
+              "100 Ko est un plafond. Un fichier plus léger convient s’il respecte les autres critères du formulaire.",
+          },
+        ],
+      },
+    },
+    kb200: {
+      heading: "Compresser une image à 200 Ko",
+      description:
+        "Réduisez un JPG, un PNG ou une photo de téléphone à 200 Ko maximum pour un formulaire. Vérifiez le résultat et ajustez la limite sur votre appareil.",
+      introduction:
+        "La limite de 200 Ko s’applique à chaque photo. Vous pouvez en choisir jusqu’à 20 à la fois.",
+      guide: {
+        heading: "Préparer une photo pour un formulaire",
+        steps: [
+          "Vérifiez les formats acceptés et les dimensions minimales en pixels.",
+          "Choisissez la photo et comparez l’aperçu avec l’original.",
+          "Enregistrez la copie et vérifiez ses dimensions dans les propriétés du fichier.",
+        ],
+        questions: [
+          {
+            question: "Le formulaire exige moins de 200 Ko ?",
+            answer:
+              "Choisissez une limite personnalisée de 190 Ko pour rester sous le seuil.",
+          },
+        ],
+      },
+    },
+    mb1: {
+      heading: "Compresser une image à 1 Mo",
+      description:
+        "Réduisez jusqu’à 20 photos à 1 Mo chacune pour un e-mail ou un formulaire. Prévisualisez et enregistrez vos images sur votre appareil.",
+      introduction: "Chaque photo est limitée à 1 Mo, soit 1 000 000 d’octets.",
+      guide: {
+        heading: "Envoyer plusieurs pièces jointes",
+        steps: [
+          "Vérifiez si la limite concerne chaque fichier ou le message entier.",
+          "Choisissez les originaux ensemble pour éviter de compresser deux fois la même photo.",
+          "Vérifiez le poids total et prévoyez de la place pour l’encodage du message.",
+        ],
+        questions: [
+          {
+            question: "Comment faire tenir deux photos dans 1 Mo ?",
+            answer:
+              "Essayez 500 Ko par photo. Si la limite porte sur le message entier, prévoyez aussi une marge pour le texte et l’encodage.",
+          },
+        ],
+      },
+    },
+    png: {
+      heading: "Convertir un PNG en JPG",
+      description:
+        "Transformez une capture d’écran PNG en JPG dans votre navigateur. Vérifiez le fond blanc des zones transparentes et la netteté du texte.",
+      introduction:
+        "Choisissez un PNG pour créer un JPEG. La limite initiale est de 5 Mo.",
+      guide: {
+        heading: "Enregistrer une capture en JPG",
+        steps: [
+          "Sélectionnez le PNG d’origine et gardez le format JPEG.",
+          "Si l’image contient des zones transparentes, confirmez le fond blanc.",
+          "Examinez les icônes et les petits caractères. Conservez le PNG si les contours deviennent flous.",
+        ],
+        questions: [
+          {
+            question: "Le JPG garde-t-il la transparence ?",
+            answer:
+              "Le format JPEG ne gère pas la transparence. Choisissez PNG ou WebP pour superposer l’image à un autre fond.",
+          },
+        ],
+      },
+    },
+    webp: {
+      heading: "Convertir un WebP en JPG",
+      description:
+        "Enregistrez une image WebP en JPG pour un formulaire qui exige du JPEG. Vérifiez la première image d’une animation avant de sauvegarder le fichier.",
+      introduction:
+        "Choisissez un fichier WebP. Vous pouvez modifier la limite de 5 Mo prévue pour le JPEG.",
+      guide: {
+        heading: "Adapter une image WebP à un formulaire",
+        steps: [
+          "Sélectionnez le fichier .webp téléchargé sans le renommer.",
+          "Pour une animation, confirmez l’extraction d’une seule image et vérifiez l’aperçu.",
+          "Enregistrez le JPG et réduisez la limite si le fichier est trop lourd.",
+        ],
+        questions: [
+          {
+            question: "Pourquoi le JPG est-il plus lourd ?",
+            answer:
+              "WebP peut stocker la même image avec moins d’octets. Changer l’extension du fichier ne suffit pas à le convertir.",
+          },
+        ],
+      },
+    },
+
     related: "Autres outils photo",
     compress: {
       heading: "Compresser une image à 500 Ko",
@@ -182,6 +513,116 @@ export const toolCopy: Record<
     },
   },
   it: {
+    kb100: {
+      heading: "Comprimere una foto a 100 KB",
+      description:
+        "Riduci una foto a un massimo di 100 KB nel browser. Controlla i dettagli del viso e la leggibilità del testo prima di allegare il JPG.",
+      introduction:
+        "Scegli una foto per un modulo con un limite di 100.000 byte. La foto resta sul dispositivo.",
+      guide: {
+        heading: "Come mantenere leggibili i dettagli",
+        steps: [
+          "Parti dalla foto originale e scegli JPEG per un ritratto.",
+          "Ingrandisci l’anteprima per verificare contorni e testo piccolo.",
+          "Se i dettagli sono sfocati, ritaglia i margini inutili dell’originale con un editor e riprova.",
+        ],
+        questions: [
+          {
+            question: "Il file peserà esattamente 100 KB?",
+            answer:
+              "100 KB è il massimo. Un file più piccolo va bene se rispetta gli altri requisiti del modulo.",
+          },
+        ],
+      },
+    },
+    kb200: {
+      heading: "Comprimere una foto a 200 KB",
+      description:
+        "Riduci un’immagine JPG, PNG o una foto del telefono a 200 KB per un modulo online. Controlla il risultato e regola il limite sul dispositivo.",
+      introduction:
+        "Il limite di 200 KB vale per ogni foto. Puoi sceglierne fino a 20 insieme.",
+      guide: {
+        heading: "Preparare una foto per un modulo",
+        steps: [
+          "Controlla i formati accettati e le dimensioni minime in pixel.",
+          "Seleziona la foto e confronta l’anteprima con l’originale.",
+          "Salva la copia e controlla le dimensioni nelle proprietà del file.",
+        ],
+        questions: [
+          {
+            question: "Il modulo richiede meno di 200 KB?",
+            answer:
+              "Imposta un limite personalizzato di 190 KB per restare sotto la soglia.",
+          },
+        ],
+      },
+    },
+    mb1: {
+      heading: "Comprimere una foto a 1 MB",
+      description:
+        "Riduci fino a 20 foto a 1 MB ciascuna per email o moduli online. Controlla l’anteprima e salva le immagini sul tuo dispositivo.",
+      introduction: "Ogni foto ha un limite di 1 MB, pari a 1.000.000 di byte.",
+      guide: {
+        heading: "Allegare più foto a un’email",
+        steps: [
+          "Verifica se il limite vale per ogni file o per l’intero messaggio.",
+          "Seleziona insieme gli originali per evitare di comprimere due volte la stessa foto.",
+          "Controlla il peso complessivo e lascia spazio per la codifica dell’email.",
+        ],
+        questions: [
+          {
+            question: "Come posso far stare due foto in 1 MB?",
+            answer:
+              "Prova con 500 KB per foto. Se il limite vale per l’intero messaggio, lascia spazio anche per il testo e la codifica.",
+          },
+        ],
+      },
+    },
+    png: {
+      heading: "Convertire PNG in JPG",
+      description:
+        "Trasforma uno screenshot PNG in JPG nel browser. Verifica lo sfondo bianco delle aree trasparenti e la nitidezza del testo prima di salvare.",
+      introduction:
+        "Scegli un PNG per creare un JPEG con un limite iniziale di 5 MB.",
+      guide: {
+        heading: "Salvare uno screenshot in JPG",
+        steps: [
+          "Seleziona il PNG originale e mantieni JPEG come formato di uscita.",
+          "Se ci sono aree trasparenti, conferma lo sfondo bianco.",
+          "Esamina icone e testo piccolo. Conserva il PNG se i bordi appaiono sfocati.",
+        ],
+        questions: [
+          {
+            question: "Il JPG mantiene la trasparenza?",
+            answer:
+              "JPEG non supporta la trasparenza. Per sovrapporre un’immagine a uno sfondo diverso scegli PNG o WebP.",
+          },
+        ],
+      },
+    },
+    webp: {
+      heading: "Convertire WebP in JPG",
+      description:
+        "Salva un’immagine WebP in JPG per i moduli che richiedono JPEG. Controlla il primo fotogramma di un’animazione prima di scaricare il file.",
+      introduction:
+        "Scegli un file WebP. Puoi modificare il limite iniziale di 5 MB per il JPEG.",
+      guide: {
+        heading: "Adattare un file WebP a un modulo",
+        steps: [
+          "Seleziona il file .webp scaricato senza rinominarlo.",
+          "Per le animazioni conferma l’estrazione di un solo fotogramma e guarda l’anteprima.",
+          "Salva il JPG e riduci il limite se il file è troppo grande.",
+        ],
+        questions: [
+          {
+            question: "Perché il JPG pesa di più?",
+            answer:
+              "WebP può rappresentare la stessa immagine con meno byte. Cambiare l’estensione da sola non converte il file.",
+          },
+        ],
+      },
+    },
+
     related: "Altri strumenti per le foto",
     compress: {
       heading: "Comprimere una foto a 500 KB",
@@ -239,6 +680,118 @@ export const toolCopy: Record<
     },
   },
   es: {
+    kb100: {
+      heading: "Comprimir una imagen a 100 KB",
+      description:
+        "Reduce una foto a un máximo de 100 KB en el navegador. Revisa los detalles del rostro y la letra pequeña antes de adjuntar el JPG.",
+      introduction:
+        "Elige una foto para un formulario con un límite de 100 000 bytes. La imagen se procesa en tu dispositivo.",
+      guide: {
+        heading: "Cómo conservar los detalles",
+        steps: [
+          "Usa la foto original y elige JPEG para un retrato.",
+          "Amplía la vista previa para revisar los bordes y la letra pequeña.",
+          "Si los detalles se ven borrosos, recorta los márgenes del original en un editor y vuelve a intentarlo.",
+        ],
+        questions: [
+          {
+            question: "¿El archivo pesará exactamente 100 KB?",
+            answer:
+              "100 KB es el máximo. Un archivo más pequeño sirve si cumple los demás requisitos.",
+          },
+        ],
+      },
+    },
+    kb200: {
+      heading: "Comprimir una imagen a 200 KB",
+      description:
+        "Reduce un JPG, un PNG o una foto del móvil a 200 KB para un formulario. Revisa el resultado y ajusta el límite en tu dispositivo.",
+      introduction:
+        "El límite de 200 KB se aplica a cada foto. Puedes elegir hasta 20 a la vez.",
+      guide: {
+        heading: "Preparar una foto para un formulario",
+        steps: [
+          "Comprueba los formatos permitidos y las dimensiones mínimas en píxeles.",
+          "Elige la foto y compara la vista previa con el original.",
+          "Guarda la copia y revisa las dimensiones en las propiedades del archivo.",
+        ],
+        questions: [
+          {
+            question: "¿El formulario pide menos de 200 KB?",
+            answer:
+              "Elige un límite personalizado de 190 KB para dejar un margen.",
+          },
+        ],
+      },
+    },
+    mb1: {
+      heading: "Comprimir una imagen a 1 MB",
+      description:
+        "Reduce hasta 20 fotos a 1 MB cada una para enviarlas por correo o adjuntarlas a un formulario. Revisa y guarda los archivos en tu dispositivo.",
+      introduction:
+        "Cada foto tiene un límite de 1 MB, equivalente a 1 000 000 de bytes.",
+      guide: {
+        heading: "Cómo adjuntar varias fotos",
+        steps: [
+          "Comprueba si el límite se aplica a cada archivo o al mensaje completo.",
+          "Selecciona los originales juntos para evitar comprimir dos veces una misma foto.",
+          "Revisa el tamaño total y deja espacio para la codificación del correo.",
+        ],
+        questions: [
+          {
+            question:
+              "¿Cómo puedo enviar dos fotos que sumen como máximo 1 MB?",
+            answer:
+              "Prueba con 500 KB por foto. Si el límite incluye todo el mensaje, deja espacio para el texto y la codificación.",
+          },
+        ],
+      },
+    },
+    png: {
+      heading: "Convertir PNG a JPG",
+      description:
+        "Convierte una captura de pantalla PNG a JPG en el navegador. Revisa el fondo blanco de las zonas transparentes y la nitidez del texto.",
+      introduction:
+        "Elige un PNG para generar un JPEG con un límite inicial de 5 MB.",
+      guide: {
+        heading: "Guardar una captura como JPG",
+        steps: [
+          "Selecciona el PNG original y mantén JPEG como formato de salida.",
+          "Si hay zonas transparentes, confirma el uso de un fondo blanco.",
+          "Revisa los iconos y la letra pequeña. Conserva el PNG si los bordes se ven borrosos.",
+        ],
+        questions: [
+          {
+            question: "¿El JPG conserva la transparencia?",
+            answer:
+              "JPEG no admite transparencias. Elige PNG o WebP para colocar la imagen sobre otro fondo.",
+          },
+        ],
+      },
+    },
+    webp: {
+      heading: "Convertir WebP a JPG",
+      description:
+        "Guarda una imagen WebP como JPG para formularios que requieren JPEG. Revisa el primer fotograma de una animación antes de descargar el archivo.",
+      introduction:
+        "Selecciona un archivo WebP. Puedes cambiar el límite inicial de 5 MB para el JPEG.",
+      guide: {
+        heading: "Preparar una imagen WebP para un formulario",
+        steps: [
+          "Elige el archivo .webp descargado sin cambiarle el nombre.",
+          "Si es una animación, confirma que quieres extraer un solo fotograma y revisa la vista previa.",
+          "Guarda el JPG y reduce el límite si el archivo pesa demasiado.",
+        ],
+        questions: [
+          {
+            question: "¿Por qué pesa más el JPG?",
+            answer:
+              "WebP puede guardar la misma imagen en menos bytes. Cambiar solo la extensión del archivo no lo convierte.",
+          },
+        ],
+      },
+    },
+
     related: "Más herramientas para fotos",
     compress: {
       heading: "Comprimir una imagen a 500 KB",
@@ -296,6 +849,116 @@ export const toolCopy: Record<
     },
   },
   uk: {
+    kb100: {
+      heading: "Стиснути фото до 100 КБ",
+      description:
+        "Зменш розмір фото до 100 КБ у браузері. Перевір риси обличчя й дрібний текст на зображенні, перш ніж додати JPG до анкети.",
+      introduction:
+        "Обери фото для форми з лімітом 100 000 байтів. Обробка відбувається на твоєму пристрої.",
+      guide: {
+        heading: "Як зберегти чіткість деталей",
+        steps: [
+          "Обери оригінал фото. Для портрета залиш формат JPEG.",
+          "Збільш попередній перегляд і перевір контури та дрібний текст.",
+          "Якщо деталі розмиті, обріж зайві поля на оригіналі у фоторедакторі й спробуй ще раз.",
+        ],
+        questions: [
+          {
+            question: "Файл важитиме рівно 100 КБ?",
+            answer:
+              "100 КБ — це верхня межа. Менший файл також підійде, якщо відповідає іншим вимогам анкети.",
+          },
+        ],
+      },
+    },
+    kb200: {
+      heading: "Стиснути фото до 200 КБ",
+      description:
+        "Зменш JPG, PNG або фото з телефона до 200 КБ для онлайн-анкети. Перевір результат і за потреби зміни ліміт на своєму пристрої.",
+      introduction:
+        "Ліміт 200 КБ діє для кожного фото окремо. Можна обрати до 20 зображень одночасно.",
+      guide: {
+        heading: "Як підготувати фото для анкети",
+        steps: [
+          "Перевір дозволені формати та мінімальні розміри в пікселях.",
+          "Обери фото й порівняй стиснену копію з оригіналом.",
+          "Збережи копію та перевір її розміри у властивостях файлу.",
+        ],
+        questions: [
+          {
+            question: "Що робити, якщо потрібно менше ніж 200 КБ?",
+            answer: "Обери «Свій ліміт» і вкажи 190 КБ, щоб залишити запас.",
+          },
+        ],
+      },
+    },
+    mb1: {
+      heading: "Стиснути фото до 1 МБ",
+      description:
+        "Зменш до 20 фото до 1 МБ кожне для електронного листа або анкети. Переглянь і збережи результат на своєму пристрої.",
+      introduction:
+        "Кожне фото має окремий ліміт 1 МБ, тобто 1 000 000 байтів.",
+      guide: {
+        heading: "Як додати кілька фото до листа",
+        steps: [
+          "Перевір, чи ліміт діє на кожен файл окремо, чи на весь лист.",
+          "Обери оригінали разом, щоб не стискати те саме фото двічі.",
+          "Перевір загальний розмір і залиш запас для кодування вкладень.",
+        ],
+        questions: [
+          {
+            question: "Як умістити два фото в 1 МБ?",
+            answer:
+              "Спробуй ліміт 500 КБ на кожне фото. Якщо обмеження діє на весь лист, залиш додаткове місце для тексту й кодування.",
+          },
+        ],
+      },
+    },
+    png: {
+      heading: "Конвертувати PNG у JPG",
+      description:
+        "Перетвори знімок екрана з PNG у JPG у браузері. Перевір біле тло на прозорих ділянках і чіткість тексту перед збереженням.",
+      introduction:
+        "Обери PNG для перетворення на JPEG. Початковий ліміт — 5 МБ.",
+      guide: {
+        heading: "Як зберегти знімок екрана у JPG",
+        steps: [
+          "Обери оригінальний PNG і залиш формат JPEG.",
+          "Якщо є прозорі ділянки, підтвердь заміну прозорості білим тлом.",
+          "Перевір значки та дрібний текст. Якщо краї розмиті, збережи оригінальний PNG.",
+        ],
+        questions: [
+          {
+            question: "Чи залишиться тло прозорим у JPG?",
+            answer:
+              "JPEG не підтримує прозорість. Якщо плануєш накласти зображення на інше тло, обери PNG або WebP.",
+          },
+        ],
+      },
+    },
+    webp: {
+      heading: "Конвертувати WebP у JPG",
+      description:
+        "Перетвори WebP на JPG для форми, яка приймає JPEG. Переглянь перший кадр анімації перед збереженням на своєму пристрої.",
+      introduction:
+        "Обери файл WebP. Для JPEG встановлено ліміт 5 МБ, який можна змінити.",
+      guide: {
+        heading: "Як підготувати WebP для анкети",
+        steps: [
+          "Обери завантажений файл .webp зі збереженим розширенням.",
+          "Для анімації підтвердь збереження одного кадру та перевір його у вікні перегляду.",
+          "Збережи JPG і зменш ліміт, якщо файл завеликий.",
+        ],
+        questions: [
+          {
+            question: "Чому JPG важить більше за WebP?",
+            answer:
+              "WebP може зберігати те саме зображення в меншій кількості байтів. Зміна розширення файлу сама по собі не змінює формат.",
+          },
+        ],
+      },
+    },
+
     related: "Інші інструменти для фото",
     compress: {
       heading: "Стиснути фото до 500 КБ",
