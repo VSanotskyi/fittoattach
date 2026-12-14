@@ -222,12 +222,10 @@ function Editor({
   }
   const presets = ["1:1", "4:5", "3:4", "4:3", "16:9"];
   function ratio(label: string) {
-    if (label === t.full) return bounds.width / bounds.height;
     const [w, h] = label.split(":").map(Number);
     return w / h;
   }
-  const choices = [t.full, ...presets];
-  const selected = choices.find(
+  const selected = presets.find(
     (label) =>
       Math.abs(crop.width - crop.height * ratio(label)) <=
       Math.max(1, ratio(label)) / 2,
@@ -450,15 +448,15 @@ function Editor({
           variant="outline"
           size="touch"
           aria-label={t.ratio}
-          className="grid grid-cols-3 sm:flex sm:justify-center"
+          className="justify-center"
           value={selected ?? ""}
           onValueChange={(label) => {
             if (!label) return;
             commit(scaleFrame(crop, source, ratio(label), 1));
           }}
         >
-          {choices.map((label) => (
-            <ToggleGroupItem key={label} value={label}>
+          {presets.map((label) => (
+            <ToggleGroupItem className="max-sm:grow" key={label} value={label}>
               {label}
             </ToggleGroupItem>
           ))}
