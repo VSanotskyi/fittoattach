@@ -154,7 +154,7 @@ export const toolCopy: Record<
           {
             question: "Does 500 KB mean 500 × 500 pixels?",
             answer:
-              "No. The limit is 500,000 bytes per file. A form that also asks for a square photo needs a separate crop or resize to those dimensions.",
+              "No. The 500 KB limit is 500,000 bytes per file. For a square photo, choose Crop, select 1:1 and click Apply. If the form requires exactly 500 × 500 pixels, check the saved file’s dimensions. Compression can reduce them.",
           },
           {
             question: "What if my file must be under 500 KB?",
@@ -340,7 +340,7 @@ export const toolCopy: Record<
           {
             question: "Sind 500 KB dasselbe wie 500 × 500 Pixel?",
             answer:
-              "Nein. Das Limit beträgt 500.000 Byte pro Datei. Verlangt das Formular auch ein quadratisches Bild mit bestimmten Maßen, passe den Bildausschnitt und die Pixelmaße separat an.",
+              "Nein. 500 KB sind 500.000 Byte pro Datei. Für ein quadratisches Bild wähle „Zuschneiden“, 1:1 und „Anwenden“. Sind genau 500 × 500 Pixel gefordert, prüfe die gespeicherte Datei. Durch die Komprimierung können die Pixelmaße kleiner werden.",
           },
           {
             question: "Wie bleibe ich unter 500 KB?",
@@ -524,7 +524,7 @@ export const toolCopy: Record<
           {
             question: "500 Ko et 500 × 500 pixels, est-ce la même chose ?",
             answer:
-              "Non. La limite est de 500 000 octets par fichier. Si le formulaire exige aussi une image carrée de dimensions précises, recadrez-la et ajustez ses dimensions séparément.",
+              "Non. La limite de 500 Ko correspond à 500 000 octets par fichier. Pour obtenir une photo carrée, choisissez « Recadrer », puis 1:1 et « Appliquer ». Si le formulaire exige exactement 500 × 500 pixels, vérifiez les dimensions du fichier enregistré. La compression peut les réduire.",
           },
           {
             question: "Comment passer sous les 500 Ko ?",
@@ -707,7 +707,7 @@ export const toolCopy: Record<
           {
             question: "500 KB equivalgono a 500 × 500 pixel?",
             answer:
-              "No. Il limite è di 500.000 byte per file. Se il modulo richiede anche una foto quadrata con misure precise, ritagliala e regola le dimensioni separatamente.",
+              "No. Il limite di 500 KB equivale a 500.000 byte per file. Per una foto quadrata, seleziona «Ritaglia», scegli 1:1 e premi «Applica». Se il modulo richiede esattamente 500 × 500 pixel, controlla le dimensioni del file salvato. La compressione può ridurle.",
           },
           {
             question: "Come posso scendere sotto i 500 KB?",
@@ -892,7 +892,7 @@ export const toolCopy: Record<
           {
             question: "¿500 KB equivalen a 500 × 500 píxeles?",
             answer:
-              "No. El límite es de 500 000 bytes por archivo. Si el formulario también exige una imagen cuadrada con medidas concretas, recórtala y ajusta sus dimensiones por separado.",
+              "No. El límite de 500 KB equivale a 500 000 bytes por archivo. Para una foto cuadrada, pulsa «Recortar», elige 1:1 y pulsa «Aplicar». Si el formulario exige exactamente 500 × 500 píxeles, comprueba las dimensiones del archivo guardado. La compresión puede reducirlas.",
           },
           {
             question: "¿Cómo comprimo una foto a menos de 500 KB?",
@@ -1075,7 +1075,7 @@ export const toolCopy: Record<
           {
             question: "500 КБ і 500 × 500 пікселів — це те саме?",
             answer:
-              "Ліміт 500 КБ означає 500 000 байтів на файл. Якщо форма також вимагає квадратне фото певної ширини й висоти, окремо обріж зображення та зміни розміри в пікселях.",
+              "Ні. 500 КБ — це 500 000 байтів на файл. Для квадратного фото натисни «Обрізати», вибери 1:1 і натисни «Застосувати». Якщо форма вимагає рівно 500 × 500 пікселів, перевір розміри збереженого фото. Під час стиснення вони можуть зменшитися.",
           },
           {
             question: "Як зробити фото меншим за 500 КБ?",

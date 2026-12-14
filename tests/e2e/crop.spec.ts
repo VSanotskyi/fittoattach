@@ -108,7 +108,17 @@ test("resizes from each corner and records one undo step per drag", async ({
   await button(page, "Crop").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
-  await expect(dialog.getByRole("radio")).toHaveCount(6);
+  await expect(dialog.getByRole("radio")).toHaveText([
+    "1:1",
+    "4:5",
+    "3:4",
+    "4:3",
+    "16:9",
+  ]);
+  await dialog.getByRole("radio", { name: "1:1", exact: true }).click();
+  await expect(dialog).toContainText("120 × 120 px");
+  await button(dialog, "Reset").click();
+  await expect(dialog).toContainText("240 × 120 px");
   const area = dialog.getByRole("group", { name: "Crop area" });
   const box = (await area.boundingBox())!;
   for (const corner of ["nw", "ne", "sw", "se"]) {
@@ -237,6 +247,14 @@ test.describe("mobile crop", () => {
       const dialog = page.getByRole("dialog"),
         download = page.locator("a[download]");
       await button(page, crop).tap();
+      const ratios = dialog.getByRole("radio");
+      await expect(ratios).toHaveCount(5);
+      expect(
+        await ratios.evaluateAll(
+          (items) =>
+            new Set(items.map((item) => item.getBoundingClientRect().top)).size,
+        ),
+      ).toBe(1);
       await dialog.getByRole("radio", { name: "1:1", exact: true }).tap();
       await expect(dialog.locator("img")).toBeVisible();
       expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(

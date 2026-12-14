@@ -9,7 +9,6 @@ type Labels = {
   apply: string;
   zoom: string;
   ratio: string;
-  full: string;
   help: string;
   width: string;
   height: string;
@@ -26,7 +25,6 @@ export const cropLabels: Record<Locale, Labels> = {
     apply: "Apply",
     zoom: "Zoom",
     ratio: "Aspect ratio",
-    full: "Original",
     help: "Drag a corner to resize or drag inside to move. Pinch or use the slider to zoom.",
     width: "Width",
     height: "Height",
@@ -42,7 +40,6 @@ export const cropLabels: Record<Locale, Labels> = {
     apply: "Anwenden",
     zoom: "Zoom",
     ratio: "Seitenverhältnis",
-    full: "Original",
     help: "Ziehe an einer Ecke, um die Größe zu ändern. Ziehe innen zum Verschieben. Zoome mit zwei Fingern oder dem Regler.",
     width: "Breite",
     height: "Höhe",
@@ -58,7 +55,6 @@ export const cropLabels: Record<Locale, Labels> = {
     apply: "Appliquer",
     zoom: "Zoom",
     ratio: "Proportions",
-    full: "Original",
     help: "Tirez un coin pour redimensionner le cadre ou faites-le glisser pour le déplacer. Zoomez avec deux doigts ou le curseur.",
     width: "Largeur",
     height: "Hauteur",
@@ -74,7 +70,6 @@ export const cropLabels: Record<Locale, Labels> = {
     apply: "Applica",
     zoom: "Zoom",
     ratio: "Proporzioni",
-    full: "Originale",
     help: "Trascina un angolo per ridimensionare o l’interno per spostare il riquadro. Usa due dita o il cursore per lo zoom.",
     width: "Larghezza",
     height: "Altezza",
@@ -90,7 +85,6 @@ export const cropLabels: Record<Locale, Labels> = {
     apply: "Aplicar",
     zoom: "Zoom",
     ratio: "Proporción",
-    full: "Original",
     help: "Arrastra una esquina para cambiar el tamaño o el interior para mover el marco. Usa dos dedos o el control para el zoom.",
     width: "Ancho",
     height: "Alto",
@@ -106,7 +100,6 @@ export const cropLabels: Record<Locale, Labels> = {
     apply: "Застосувати",
     zoom: "Масштаб",
     ratio: "Пропорції",
-    full: "Оригінал",
     help: "Потягни за кут, щоб змінити розмір, або за середину, щоб перемістити рамку. Змінюй масштаб двома пальцями чи повзунком.",
     width: "Ширина",
     height: "Висота",

@@ -82,6 +82,11 @@ export const dictionaries = {
           answer:
             "Check the required file format and pixel dimensions. A photo can meet the size limit and still be too wide. If the form requires JPG, choose JPEG and attach the saved file.",
         },
+        {
+          question: "How do I crop a photo to a square and keep it under 2 MB?",
+          answer:
+            "Choose Crop, select 1:1 and drag the frame to position your subject. Select Apply, then choose 1.9 MB for a strict limit. Use Reset in the editor to restore the full photo.",
+        },
       ],
     },
     photo: {
@@ -176,6 +181,12 @@ export const dictionaries = {
           question: "Warum lehnt das Formular mein Foto trotzdem ab?",
           answer:
             "Prüfe das geforderte Dateiformat und die Maße in Pixeln. Auch eine kleine Datei kann ein zu breites Bild enthalten. Wenn JPG verlangt wird, wähle JPEG und hänge die gespeicherte Datei an.",
+        },
+        {
+          question:
+            "Wie schneide ich ein Foto quadratisch zu und bleibe unter 2 MB?",
+          answer:
+            "Wähle „Zuschneiden“ und dann 1:1. Verschiebe den Rahmen, bis der Ausschnitt passt. Wähle „Anwenden“ und stelle das Limit auf 1,9 MB. Mit „Zurücksetzen“ stellst du das ganze Bild wieder her.",
         },
       ],
     },
@@ -277,6 +288,12 @@ export const dictionaries = {
           answer:
             "Vérifiez le format demandé et les dimensions en pixels. Même si le fichier respecte la limite, la photo peut être trop large. Si le formulaire exige un JPG, choisissez JPEG et joignez le fichier enregistré.",
         },
+        {
+          question:
+            "Comment recadrer une photo au format carré et rester sous 2 Mo ?",
+          answer:
+            "Choisissez « Recadrer », puis 1:1. Déplacez le cadre pour centrer le sujet. Sélectionnez « Appliquer » et fixez la limite à 1,9 Mo. Pour retrouver la photo entière, choisissez « Réinitialiser ».",
+        },
       ],
     },
     photo: {
@@ -371,6 +388,11 @@ export const dictionaries = {
           question: "Perché il modulo rifiuta ancora la foto?",
           answer:
             "Controlla il formato richiesto e le dimensioni in pixel. Anche se il file rispetta il limite, la foto può essere troppo larga. Se il modulo richiede un JPG, scegli JPEG e allega il file salvato.",
+        },
+        {
+          question: "Come ritagliare una foto quadrata e restare sotto i 2 MB?",
+          answer:
+            "Seleziona «Ritaglia» e scegli 1:1. Sposta il riquadro per centrare il soggetto, premi «Applica» e imposta il limite a 1,9 MB. Per tornare alla foto intera, premi «Ripristina».",
         },
       ],
     },
@@ -469,6 +491,11 @@ export const dictionaries = {
           answer:
             "Revisa el formato y las dimensiones en píxeles que exige el formulario. Aunque el archivo cumpla el límite, la foto puede ser demasiado ancha. Si te piden JPG, elige JPEG y adjunta el archivo guardado.",
         },
+        {
+          question: "¿Cómo recorto una foto cuadrada que pese menos de 2 MB?",
+          answer:
+            "Pulsa «Recortar», elige 1:1 y mueve el marco para centrar el sujeto. Pulsa «Aplicar» y selecciona el límite de 1,9 MB. Para recuperar la foto completa, pulsa «Restablecer».",
+        },
       ],
     },
     photo: {
@@ -564,6 +591,12 @@ export const dictionaries = {
           question: "Чому форма досі не приймає фото?",
           answer:
             "Перевір вимоги до формату файлу й розмірів у пікселях. Навіть якщо файл вкладається в ліміт, фото може бути зашироким. Якщо потрібен JPG, обери JPEG і прикріпи збережений файл.",
+        },
+        {
+          question:
+            "Як обрізати фото до квадрата й зменшити файл до менш ніж 2 МБ?",
+          answer:
+            "Натисни «Обрізати», вибери 1:1 і пересунь рамку, щоб у ній залишилася потрібна частина фото. Натисни «Застосувати» й вибери ліміт 1,9 МБ. Щоб повернути повний кадр, натисни «Скинути» в редакторі.",
         },
       ],
     },
