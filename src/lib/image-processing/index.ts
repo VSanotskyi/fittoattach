@@ -1,3 +1,4 @@
+import { original, sourceRect, sameCrop, type Crop, type Rect } from "./crop";
 import { inspectImage } from "./inspect";
 import type { ImageInfo } from "./inspect-raster";
 export { imageFormats } from "./inspect-raster";
@@ -49,10 +50,11 @@ function error(code: ImageError): ImageResult {
 async function hasTransparency(
   context: CanvasRenderingContext2D,
   bitmap: ImageBitmap,
+  area: Rect,
   signal?: AbortSignal,
 ) {
   // Read stripes at full resolution to detect even a single transparent pixel.
-  const { width, height } = bitmap;
+  const { width, height } = area;
   const rows = Math.min(128, height);
   context.canvas.width = width;
   context.canvas.height = rows;
@@ -61,7 +63,17 @@ async function hasTransparency(
     signal?.throwIfAborted();
     const count = Math.min(rows, height - y);
     context.clearRect(0, 0, width, rows);
-    context.drawImage(bitmap, 0, y, width, count, 0, 0, width, count);
+    context.drawImage(
+      bitmap,
+      area.x,
+      area.y + y,
+      width,
+      count,
+      0,
+      0,
+      width,
+      count,
+    );
     const { data } = context.getImageData(0, 0, width, count);
     for (let index = 3; index < data.length; index += 4) {
       if (data[index] !== 255) return true;
@@ -77,10 +89,12 @@ async function encodeImage(
   output: OutputMime,
   preserveTransparency: boolean,
   maxOutputBytes: number,
+  crop: Crop,
+  rect: Rect,
   signal?: AbortSignal,
 ): Promise<ImageResult> {
   const { canvas } = context;
-  const longest = Math.max(bitmap.width, bitmap.height);
+  const longest = Math.max(crop.width, crop.height);
   const minimum =
     output === "image/png"
       ? 1
@@ -94,13 +108,43 @@ async function encodeImage(
 
   while (true) {
     signal?.throwIfAborted();
-    canvas.width = Math.max(1, Math.round((bitmap.width * edge) / longest));
-    canvas.height = Math.max(1, Math.round((bitmap.height * edge) / longest));
+    canvas.width = Math.max(1, Math.round((crop.width * edge) / longest));
+    canvas.height = Math.max(1, Math.round((crop.height * edge) / longest));
     if (output === "image/jpeg") {
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (crop.turns) {
+      context.translate(canvas.width / 2, canvas.height / 2);
+      context.rotate((crop.turns * Math.PI) / 2);
+      const w = crop.turns % 2 ? canvas.height : canvas.width;
+      const h = crop.turns % 2 ? canvas.width : canvas.height;
+      context.drawImage(
+        bitmap,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        -w / 2,
+        -h / 2,
+        w,
+        h,
+      );
+    } else if (sameCrop(crop, original(bitmap))) {
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    } else {
+      context.drawImage(
+        bitmap,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
+    }
 
     for (const quality of qualities) {
       const blob = await new Promise<Blob | null>((resolve) => {
@@ -120,7 +164,14 @@ async function encodeImage(
       if (preserveTransparency) {
         const encodedBitmap = await createImageBitmap(blob);
         try {
-          if (!(await hasTransparency(context, encodedBitmap, signal)))
+          if (
+            !(await hasTransparency(
+              context,
+              encodedBitmap,
+              original(encodedBitmap),
+              signal,
+            ))
+          )
             return error("transparencyLost");
         } finally {
           encodedBitmap.close();
@@ -141,6 +192,7 @@ export async function prepareImage(
     maxOutputBytes = MAX_OUTPUT_BYTES,
     flattenTransparency = false,
     firstFrame = false,
+    crop,
     signal,
     onInspected,
     onDecoded,
@@ -149,6 +201,7 @@ export async function prepareImage(
     maxOutputBytes?: number;
     flattenTransparency?: boolean;
     firstFrame?: boolean;
+    crop?: Crop;
     signal?: AbortSignal;
     onInspected?: (info: ImageInfo) => void;
     onDecoded?: (bitmap: ImageBitmap, info: ImageInfo) => void;
@@ -232,7 +285,24 @@ export async function prepareImage(
       return error("imageSourceTooManyPixels");
 
     onDecoded?.(bitmap, info);
+    const frame = crop ?? original(bitmap);
+    const rect = sourceRect(frame, bitmap);
     if (
+      ![frame.x, frame.y, frame.width, frame.height, frame.turns].every(
+        Number.isSafeInteger,
+      ) ||
+      frame.turns < 0 ||
+      frame.turns > 3 ||
+      rect.x < 0 ||
+      rect.y < 0 ||
+      rect.width < 1 ||
+      rect.height < 1 ||
+      rect.x + rect.width > bitmap.width ||
+      rect.y + rect.height > bitmap.height
+    )
+      return error("invalidImage");
+    if (
+      sameCrop(frame, original(bitmap)) &&
       mime === output &&
       !info.animated &&
       !resizeDecode &&
@@ -247,7 +317,7 @@ export async function prepareImage(
     try {
       const transparent =
         mime !== "image/jpeg" &&
-        (await hasTransparency(context, bitmap, signal));
+        (await hasTransparency(context, bitmap, rect, signal));
       if (transparent && output === "image/jpeg" && !flattenTransparency)
         return { status: "confirmTransparency" };
       return await encodeImage(
@@ -256,6 +326,8 @@ export async function prepareImage(
         output,
         transparent && output !== "image/jpeg",
         maxOutputBytes,
+        frame,
+        rect,
         signal,
       );
     } catch {

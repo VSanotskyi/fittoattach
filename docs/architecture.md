@@ -10,7 +10,7 @@ One Next.js App Router application using TypeScript and Tailwind. Cloudflare Wor
 
 ## Shared UI
 
-Look in [src/components/ui/](../src/components/ui/) first for reusable UI. Add only the shadcn/ui primitives a feature needs. The photo tool uses Radix-based Button, Card, and Alert with Tailwind v4 CSS variables. Keep localized copy and product logic in the feature or its domain modules.
+Look in [src/components/ui/](../src/components/ui/) first for reusable UI. Add only the shadcn/ui primitives a feature needs. The photo tool uses Radix-based Button, Card, Alert, Select, Dialog, ToggleGroup, and Slider with Tailwind v4 CSS variables. Keep localized copy and product logic in the feature or its domain modules.
 
 ## Image-processing boundaries
 
@@ -20,6 +20,12 @@ Look in [src/components/ui/](../src/components/ui/) first for reusable UI. Add o
 | `src/lib/image-processing/` | Browser-only image processing in TypeScript using Web APIs. No imports from React, Next.js, dictionaries, or routes. |
 
 The UI passes the original `File`, selected output type, and size limit in whole bytes to the browser module. The defaults are JPEG and 2,000,000 bytes. PNG and WebP use the same processing path. The module returns a verified `Blob`, a confirmation request, or a stable error code. The UI clears any previous download and cancels pending work when the file, format, or effective byte limit changes.
+
+### Crop history
+
+Each selection entry owns a bounded preview (up to 1024 px on the long edge) and a history of integer rectangles and quarter turns in the oriented decode space. Duplicate filenames have independent entries. The editor keeps a draft until Apply. A new edit after Undo replaces the redo branch. No output bytes are stored in history.
+
+An edit replaces the affected job and revokes its previous download URL. The queue ignores superseded jobs. Processing decodes the original file again, maps the rectangle back into the decoded bitmap, checks transparency in that area and renders the selected pixels at the requested rotation. Existing decode and byte limits apply.
 
 ### File flow
 

@@ -1,0 +1,83 @@
+export type Size = { width: number; height: number };
+export type Rect = Size & { x: number; y: number };
+export type Crop = Rect & { turns: number };
+export type History = { steps: Crop[]; index: number };
+
+export function original({ width, height }: Size): Crop {
+  return { width, height, x: 0, y: 0, turns: 0 };
+}
+
+export function oriented(size: Size, turns: number): Size {
+  return turns % 2 ? { width: size.height, height: size.width } : size;
+}
+
+export function rotate(crop: Crop, size: Size): Crop {
+  const { height } = oriented(size, crop.turns);
+  return {
+    x: height - crop.y - crop.height,
+    y: crop.x,
+    width: crop.height,
+    height: crop.width,
+    turns: (crop.turns + 1) % 4,
+  };
+}
+
+// Convert the visible frame back to pixels in the EXIF-oriented bitmap.
+export function sourceRect(crop: Crop, size: Size) {
+  let rect = crop;
+  for (let i = 0; i < 3 && rect.turns !== 0; i++) rect = rotate(rect, size);
+  return rect;
+}
+
+export function sameCrop(a: Crop, b: Crop) {
+  return (
+    a.x === b.x &&
+    a.y === b.y &&
+    a.width === b.width &&
+    a.height === b.height &&
+    a.turns === b.turns
+  );
+}
+
+export function record(history: History, crop: Crop): History {
+  if (sameCrop(history.steps[history.index], crop)) return history;
+  return {
+    steps: [...history.steps.slice(0, history.index + 1), crop],
+    index: history.index + 1,
+  };
+}
+
+function clamp(value: number, max: number, min = 0) {
+  return Math.max(min, Math.min(max, Math.round(value)));
+}
+
+export function fit(
+  crop: Crop,
+  size: Size,
+  width: number,
+  height: number,
+  cx = crop.x + crop.width / 2,
+  cy = crop.y + crop.height / 2,
+): Crop {
+  const bounds = oriented(size, crop.turns);
+  width = clamp(width, bounds.width, 1);
+  height = clamp(height, bounds.height, 1);
+  return {
+    turns: crop.turns,
+    width,
+    height,
+    x: clamp(cx - width / 2, bounds.width - width),
+    y: clamp(cy - height / 2, bounds.height - height),
+  };
+}
+
+export function scaleFrame(
+  crop: Crop,
+  size: Size,
+  ratio: number,
+  zoom: number,
+) {
+  const bounds = oriented(size, crop.turns);
+  const width = Math.min(bounds.width, bounds.height * ratio) / zoom;
+  return fit(crop, size, width, width / ratio);
+}

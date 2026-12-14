@@ -24,6 +24,7 @@ import type { Locale } from "./locales";
 import { formatSize } from "./format-size";
 import { PhotoPreview } from "./photo-preview";
 
+import { CropControls } from "./crop-editor";
 import { usePhotoBatch } from "./use-photo-batch";
 
 const maxPhotos = 20;
@@ -90,6 +91,18 @@ export function PhotoTool({
 }) {
   const batch = usePhotoBatch();
   const { entries } = batch;
+  function cropControls(entry: (typeof entries)[number]) {
+    if (!entry.editor || limitBytes === undefined) return null;
+    return (
+      <CropControls
+        key={entry.id}
+        source={entry.editor}
+        locale={locale}
+        name={entry.file.name}
+        onApply={(history) => batch.edit(entry.id, history, output, limitBytes)}
+      />
+    );
+  }
   const single = entries.length === 1 ? entries[0] : undefined;
   const state = single?.state;
   const original = single?.original;
@@ -281,6 +294,7 @@ export function PhotoTool({
           locale={locale}
         />
       )}
+      {single && cropControls(single)}
       {entries.length > 0 && (
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <div className="grid gap-1 text-sm">
@@ -455,6 +469,11 @@ export function PhotoTool({
                   >
                     {consent[1]}
                   </Button>
+                )}
+                {entry.editor && (
+                  <div className="col-start-2 sm:col-span-2">
+                    {cropControls(entry)}
+                  </div>
                 )}
               </li>
             );

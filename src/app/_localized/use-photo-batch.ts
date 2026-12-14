@@ -1,3 +1,8 @@
+import {
+  original as initialCrop,
+  type History,
+  type Size,
+} from "../../lib/image-processing/crop";
 import { useEffect, useRef, useState } from "react";
 import {
   imageFormats,
@@ -24,7 +29,9 @@ function makeThumbnail(bitmap: ImageBitmap, maxEdge = 320) {
   try {
     if (!context) return undefined;
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL();
+    return maxEdge > 320
+      ? canvas.toDataURL("image/webp", 0.9)
+      : canvas.toDataURL();
   } finally {
     canvas.width = 0;
     canvas.height = 0;
@@ -32,7 +39,9 @@ function makeThumbnail(bitmap: ImageBitmap, maxEdge = 320) {
 }
 
 type Consent = "firstFrame" | "flattenTransparency";
+export type EditorSource = Size & { url: string; history: History };
 type Entry = {
+  editor?: EditorSource;
   id: number;
   file: File;
   state: State;
@@ -77,11 +86,13 @@ export function usePhotoBatch() {
     pending.current = pending.current.then(async () => {
       for (const entry of jobs) {
         if (controller.signal.aborted) return;
+        if (!current.current.includes(entry)) continue;
         entry.state = { status: "processing" };
         publish();
 
         const result = await prepareImage(entry.file, {
           ...entry.consents,
+          crop: entry.editor?.history.steps[entry.editor.history.index],
           output: target,
           maxOutputBytes,
           signal: controller.signal,
@@ -92,13 +103,21 @@ export function usePhotoBatch() {
                 format: imageFormats[info.mime],
               };
           },
-          onDecoded: entry.thumbnail
+          onDecoded: entry.editor
             ? undefined
             : (bitmap, info) => {
                 try {
                   const original = entry.original;
                   const thumbnail = makeThumbnail(bitmap, original ? 320 : 96);
                   entry.thumbnail = thumbnail;
+                  const preview = makeThumbnail(bitmap, 1024) ?? thumbnail;
+                  if (preview)
+                    entry.editor = {
+                      width: bitmap.width,
+                      height: bitmap.height,
+                      url: preview,
+                      history: { steps: [initialCrop(bitmap)], index: 0 },
+                    };
                   if (original) {
                     const needsFallback =
                       info.animated ||
@@ -107,9 +126,7 @@ export function usePhotoBatch() {
                     entry.original = {
                       ...original,
                       thumbnail,
-                      previewUrl: needsFallback
-                        ? (makeThumbnail(bitmap, 1024) ?? thumbnail)
-                        : undefined,
+                      previewUrl: needsFallback ? preview : undefined,
                     };
                   }
                 } catch {
@@ -119,6 +136,7 @@ export function usePhotoBatch() {
         });
         if (controller.signal.aborted) return;
 
+        if (!current.current.includes(entry)) continue;
         if (result.status === "ready" && result.unchanged) {
           entry.state = { status: "unchanged" };
         } else if (result.status === "ready") {
@@ -203,5 +221,33 @@ export function usePhotoBatch() {
     enqueue([entry], target, limit, controller);
   }
 
-  return { entries, reprocess, replace, confirm };
+  function edit(
+    id: number,
+    history: History,
+    target: OutputMime,
+    limit: number | undefined,
+  ) {
+    const controller = active.current;
+    const index = current.current.findIndex((item) => item.id === id);
+    const previous = current.current[index];
+    if (
+      !previous?.editor ||
+      !controller ||
+      controller.signal.aborted ||
+      limit === undefined ||
+      history === previous.editor.history
+    )
+      return;
+    releaseResult(previous);
+    // Replace just this job. An older in-flight result can no longer publish a download.
+    const entry: Entry = {
+      ...previous,
+      editor: { ...previous.editor, history },
+      state: { status: "queued" },
+    };
+    current.current[index] = entry;
+    publish();
+    enqueue([entry], target, limit, controller);
+  }
+  return { entries, reprocess, replace, confirm, edit };
 }
