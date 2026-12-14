@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import { dictionaries } from "./dictionaries";
-import { type Locale } from "./locales";
+import { toolCopy } from "./tool-copy";
+import { type Locale, type Tool } from "./locales";
 import { siteName, siteSeo } from "./seo";
 
-export function localizedMetadata(locale: Locale): Metadata {
-  const { title, description } = dictionaries[locale];
-  const { origin, indexable, languages } = siteSeo();
+export function localizedMetadata(locale: Locale, task?: Tool): Metadata {
+  const text = task ? toolCopy[locale][task] : dictionaries[locale];
+  const title = task
+    ? `${text.heading} | ${siteName}`
+    : dictionaries[locale].title;
+  const { description } = text;
+  const { origin, indexable, languages } = siteSeo(task);
 
   return {
     metadataBase: origin ? new URL(origin) : undefined,

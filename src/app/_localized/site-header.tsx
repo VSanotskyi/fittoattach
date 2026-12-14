@@ -1,9 +1,9 @@
 import { dictionaries } from "./dictionaries";
 import { LanguageNavigation } from "./language-navigation";
-import { localePath, type Locale } from "./locales";
+import { localePath, type Locale, type Tool } from "./locales";
 import { siteName } from "./seo";
 
-export function SiteHeader({ locale }: { locale: Locale }) {
+export function SiteHeader({ locale, task }: { locale: Locale; task?: Tool }) {
   return (
     <header className="relative z-10 border-b border-teal-900/10 bg-white">
       <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-5 sm:px-8">
@@ -19,6 +19,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         </a>
         <LanguageNavigation
           locale={locale}
+          task={task}
           label={dictionaries[locale].languageNavigation}
         />
       </div>

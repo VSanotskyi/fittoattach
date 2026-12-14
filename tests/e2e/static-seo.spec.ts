@@ -5,6 +5,7 @@ import {
   defaultLocale,
   localePath,
   supportedLocales,
+  tools,
 } from "../../src/app/_localized/locales";
 import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
@@ -28,6 +29,10 @@ for (const locale of supportedLocales) {
     const response = await page.goto(localePath(locale));
     expect(response?.status()).toBe(200);
 
+    for (const task of tools)
+      await expect(
+        page.locator(`main a[href="${localePath(locale, task)}"]`),
+      ).toBeVisible();
     const { guide } = dictionaries[locale];
     await expect(
       page.getByRole("heading", { level: 2, name: guide.heading }),
@@ -115,6 +120,70 @@ for (const locale of supportedLocales) {
   });
 }
 
+for (const locale of supportedLocales) {
+  for (const task of tools) {
+    test(`exports the ${task} workflow in ${locale} without JavaScript`, async ({
+      page,
+    }) => {
+      const path = localePath(locale, task);
+      const { origin, indexable } = siteSeo();
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("h1")).toHaveText(
+        task === "heic" ? /HEIC.*JPG/ : /500/,
+      );
+      await expect(page).toHaveTitle(
+        String(localizedMetadata(locale, task).title),
+      );
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        "content",
+        localizedMetadata(locale, task).description!,
+      );
+      await expect(
+        page.locator('script[type="application/ld+json"]'),
+      ).toHaveCount(0);
+      if (!indexable)
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+          "content",
+          /noindex/,
+        );
+      else await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+      if (origin) {
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          origin + path,
+        );
+        await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+          "content",
+          origin + path,
+        );
+        await expect(page.locator("head link[hreflang]")).toHaveCount(7);
+        await expect(
+          page.locator('link[hreflang="x-default"]'),
+        ).toHaveAttribute("href", origin + localePath(defaultLocale, task));
+      }
+      for (const lang of supportedLocales) {
+        const href = localePath(lang, task);
+        await expect(
+          page.locator(`header a[hreflang="${lang}"]`),
+        ).toHaveAttribute("href", href);
+        if (origin)
+          await expect(
+            page.locator(`link[hreflang="${lang}"]`),
+          ).toHaveAttribute("href", origin + href);
+      }
+      for (const other of [undefined, ...tools].filter(
+        (other) => other !== task,
+      )) {
+        await expect(
+          page.locator(`main a[href="${localePath(locale, other)}"]`),
+        ).toBeVisible();
+      }
+    });
+  }
+}
+
 test("advertises only indexable language pages to crawlers", async ({
   request,
 }) => {
@@ -144,7 +213,13 @@ test("advertises only indexable language pages to crawlers", async ({
     );
     expect(datedEntries).toHaveLength(supportedLocales.length);
     expect(urls.sort()).toEqual(
-      supportedLocales.map((locale) => origin + localePath(locale)).sort(),
+      supportedLocales
+        .flatMap((locale) =>
+          [undefined, ...tools].map(
+            (task) => origin + localePath(locale, task),
+          ),
+        )
+        .sort(),
     );
   } else {
     expect(rules).not.toContain("Sitemap:");
