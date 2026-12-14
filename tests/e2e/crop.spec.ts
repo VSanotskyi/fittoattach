@@ -100,11 +100,87 @@ test("only checks transparency inside the selected area", async ({ page }) => {
   await expect(button(page, "Use white background")).toBeVisible();
 });
 
+test("resizes from each corner and records one undo step per drag", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("input[type=file]").setInputFiles(await sample(page));
+  await button(page, "Crop").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await expect(dialog.getByRole("radio")).toHaveCount(6);
+  const area = dialog.getByRole("group", { name: "Crop area" });
+  const box = (await area.boundingBox())!;
+  for (const corner of ["nw", "ne", "sw", "se"]) {
+    const handle = dialog.locator('[data-corner="' + corner + '"]');
+    await handle.hover();
+    await expect(handle).toHaveCSS(
+      "cursor",
+      ["nw", "se"].includes(corner) ? "nwse-resize" : "nesw-resize",
+    );
+    const { x, y, width, height } = (await handle.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(
+      x + width / 2 + ((corner.endsWith("w") ? 1 : -1) * box.width) / 4,
+      y + height / 2 + ((corner.startsWith("n") ? 1 : -1) * box.height) / 6,
+      { steps: 4 },
+    );
+    await page.mouse.up();
+    await expect(dialog).toContainText("180 × 100 px");
+    await button(dialog, "Undo").click();
+    await expect(dialog).toContainText("240 × 120 px");
+  }
+  await button(dialog, "Redo").click();
+  await button(dialog, "Apply").click();
+  expect(await dimensions(page.locator("a[download]"))).toEqual([180, 100]);
+});
+
 test.describe("mobile crop", () => {
   test.use({
     viewport: { width: 320, height: 680 },
     hasTouch: true,
     isMobile: true,
+  });
+  test("resizes by touch and enters exact dimensions without changing the other axis", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.locator("input[type=file]").setInputFiles(await sample(page));
+    await button(page, "Crop").tap();
+    const dialog = page.getByRole("dialog");
+    const width = dialog.getByLabel("Width (px)"),
+      height = dialog.getByLabel("Height (px)");
+    const area = dialog.getByRole("group", { name: "Crop area" });
+    const box = (await area.boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    const x = box.x + box.width - 15,
+      y = box.y + box.height - 15;
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: x - box.width / 4, y: y - box.height / 4 }],
+    });
+    await expect(width).toHaveValue("180");
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect(height).toHaveValue("90");
+    await width.fill("99999");
+    await width.press("Enter");
+    await expect(width).toHaveValue("240");
+    await width.fill("137");
+    await height.fill("81");
+    await height.press("Enter");
+    await button(dialog, "Undo").tap();
+    await expect(height).toHaveValue("90");
+    await expect(width).toHaveValue("137");
+    await button(dialog, "Redo").tap();
+    await button(dialog, "Apply").tap();
+    expect(await dimensions(page.locator("a[download]"))).toEqual([137, 81]);
   });
   test("pinches, pans, and undoes each gesture in one step", async ({
     page,

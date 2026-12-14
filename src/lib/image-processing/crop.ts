@@ -81,3 +81,29 @@ export function scaleFrame(
   const width = Math.min(bounds.width, bounds.height * ratio) / zoom;
   return fit(crop, size, width, width / ratio);
 }
+
+export type Corner = "nw" | "ne" | "sw" | "se";
+
+// Keep the opposite corner fixed, even if the pointer crosses it.
+export function resizeCorner(
+  frame: Crop,
+  size: Size,
+  corner: Corner,
+  dx: number,
+  dy: number,
+): Crop {
+  const bounds = oriented(size, frame.turns);
+  const west = corner.endsWith("w"),
+    north = corner.startsWith("n");
+  const right = frame.x + frame.width,
+    bottom = frame.y + frame.height;
+  const x = west ? clamp(frame.x + dx, right - 1) : frame.x;
+  const y = north ? clamp(frame.y + dy, bottom - 1) : frame.y;
+  return {
+    x,
+    y,
+    turns: frame.turns,
+    width: west ? right - x : clamp(frame.width + dx, bounds.width - x, 1),
+    height: north ? bottom - y : clamp(frame.height + dy, bounds.height - y, 1),
+  };
+}
