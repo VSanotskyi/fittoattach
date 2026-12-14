@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
-import { supportedLocales, type Locale } from "./_localized/locales";
+import {
+  supportedLocales,
+  tools,
+  localePath,
+  type Locale,
+} from "./_localized/locales";
 import { siteSeo } from "./_localized/seo";
 
 export const dynamic = "force-static";
@@ -15,11 +20,12 @@ const contentDates: Record<Locale, string> = {
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const { indexable, languages } = siteSeo();
-  if (!indexable || !languages) return [];
+  const { indexable, origin } = siteSeo();
+  if (!indexable || !origin) return [];
 
-  return supportedLocales.map((locale) => ({
-    url: languages[locale],
-    lastModified: contentDates[locale],
-  }));
+  return supportedLocales.flatMap((locale) => [
+    { url: origin + localePath(locale), lastModified: contentDates[locale] },
+    // Add lastmod only once the new pages have a verified publication date.
+    ...tools.map((task) => ({ url: origin + localePath(locale, task) })),
+  ]);
 }

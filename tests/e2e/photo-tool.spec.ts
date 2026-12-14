@@ -593,6 +593,38 @@ async function chooseSizeLimit(page: Page, label: string) {
   await page.getByRole("option", { name: label, exact: true }).click();
 }
 
+test("compresses to 500 KB without changing the landing page preset", async ({
+  page,
+}) => {
+  await page.goto("/compress-image-to-500kb/");
+  await expect(
+    page.getByRole("combobox", { name: "Size limit per photo" }),
+  ).toHaveText("500 KB");
+  await select(
+    page,
+    "large.jpg",
+    "image/jpeg",
+    await fixture(page, "portrait"),
+  );
+  await save(page, "image/jpeg", 500_000);
+});
+
+test("converts HEIC to JPG with the conversion page defaults", async ({
+  page,
+}) => {
+  await page.goto("/heic-to-jpg/");
+  await expect(
+    page.getByRole("combobox", { name: "Size limit per photo" }),
+  ).toHaveText("5 MB");
+  await select(
+    page,
+    "photo.heic",
+    "image/heic",
+    await readFile("tests/fixtures/synthetic.heic"),
+  );
+  await save(page, "image/jpeg", 5_000_000);
+});
+
 test("keeps a large photo strictly below 2 MB with the 1.9 MB preset", async ({
   page,
 }) => {

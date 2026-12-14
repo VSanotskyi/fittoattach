@@ -48,7 +48,12 @@ describe("static SEO settings", () => {
         languages: { ...expected, "x-default": expected.en },
       });
     }
-    const entries = sitemap();
+    const all = sitemap();
+    expect(new Set(all.map(({ url }) => url)).size).toBe(18);
+    expect(all).toHaveLength(18);
+    const entries = all.filter(({ url }) =>
+      Object.values<string>(expected).includes(url),
+    );
     expect(entries.map(({ url }) => url)).toEqual(Object.values(expected));
     for (const { lastModified } of entries) {
       expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);

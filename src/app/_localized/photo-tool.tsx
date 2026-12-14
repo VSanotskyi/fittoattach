@@ -79,7 +79,9 @@ function BatchFilename({ name }: { name: string }) {
 export function PhotoTool({
   text,
   locale,
+  initialLimit = MAX_OUTPUT_BYTES,
 }: {
+  initialLimit?: number;
   text: Dictionary["photo"];
   locale: Locale;
 }) {
@@ -93,7 +95,7 @@ export function PhotoTool({
   const formatId = useId();
   const limitId = useId();
   const [sizeLimit, setSizeLimit] = useState<SizeLimit>({
-    preset: String(MAX_OUTPUT_BYTES),
+    preset: String(initialLimit),
     value: "",
     unit: "mb",
   });

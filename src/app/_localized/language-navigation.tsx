@@ -8,6 +8,7 @@ import {
   locales,
   supportedLocales,
   type Locale,
+  type Tool,
 } from "./locales";
 
 const preferenceKey = "fit-to-attach:language-prompt-handled";
@@ -81,9 +82,11 @@ export function LanguageSuggestion({ labels }: { labels: SuggestionLabels }) {
 export function LanguageNavigation({
   locale,
   label,
+  task,
 }: {
   locale: Locale;
   label: string;
+  task?: Tool;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
@@ -162,7 +165,7 @@ export function LanguageNavigation({
           {supportedLocales.map((language) => (
             <li key={language}>
               <a
-                href={localePath(language)}
+                href={localePath(language, task)}
                 hrefLang={language}
                 lang={language}
                 aria-current={locale === language ? "page" : undefined}

@@ -24,6 +24,25 @@ Public search results checked on 2026-12-11 show that tools already target a 2 M
 
 Target the exact-limit task on the localized home pages and mention HEIC-to-JPG naturally where it helps. A dedicated conversion page is only justified if it has a distinct workflow or useful guidance. Do not add near-duplicate routes or meta keywords. For prelaunch volume comparisons, use [Google Keyword Planner](https://support.google.com/google-ads/answer/7337243) with the same date window and explicit market per locale; do not treat [Google Trends](https://support.google.com/trends/answer/4365533) as monthly search counts.
 
+## Dedicated tool pages
+
+The home page keeps its 2 MB default. Each locale also has a 500 KB compression page and a HEIC conversion page with JPEG selected and a 5 MB starting limit. Keep language links within the same task. Related tool links switch tasks within the current language. Use the six home dates only for home pages until the tool pages have their own verified publication dates.
+
+Google Autocomplete samples on 2026-12-14 used language and country parameters. Examples below are suggested completions, not monthly search counts or site rankings. A regional parameter does not reproduce a local user's exact results.
+
+| Market and language | Size query                       | Conversion query              |
+| ------------------- | -------------------------------- | ----------------------------- |
+| US English          | compress image to 500kb          | heic to jpg converter         |
+| UK English          | reduce photo size to 500kb       | convert heic to jpg on iphone |
+| Germany             | bild auf 500kb verkleinern       | heic in jpg umwandeln         |
+| France              | compresser image 500 ko          | convertir heic en jpg         |
+| Italy               | comprimere foto a 500 kb         | convertire heic in jpg        |
+| Spain               | comprimir imagen a 500 kb        | convertir heic a jpg          |
+| Ukraine             | стиснути фото до 500 кб          | heic в jpg онлайн             |
+| US Spanish          | comprimir foto a menos de 500 kb | heic a jpg online             |
+
+The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. Do not target PDF, exact pixel resizing, or lossless JPEG claims.
+
 ## Measuring reach in Europe and the United States
 
 Prioritize Europe. Track Germany, Austria and Switzerland for German, France and Belgium for French, Italy for Italian, Spain for Spanish, Ukraine for Ukrainian, and the United Kingdom and Ireland for English. Check both French and German in Switzerland. Track the United States separately for English and Spanish. These are starting markets for analysis. Keep every language available worldwide.
@@ -42,8 +61,8 @@ Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant pu
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
-2. Verify the six localized HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing those six URLs only. Check that the production pages do not emit `noindex`.
+2. Verify all 18 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 18 canonical URLs. Check that the production pages do not emit `noindex`.
 3. At the DNS provider, remove any parking or forwarding service for `www` and route both hosts through Cloudflare with valid TLS certificates. In Cloudflare Single Redirects, match `(http.host eq "www.fittoattach.com") or (http.host eq "fittoattach.com" and not ssl)`. Return a 301 to `concat("https://fittoattach.com", http.request.uri.path)` with query preservation enabled. Check that both `http://fittoattach.com/uk/?ref=test` and `https://www.fittoattach.com/uk/?ref=test` redirect directly to `https://fittoattach.com/uk/?ref=test` and the destination responds with 200. These zone settings are independent of the static export.
-4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which dedicated conversion or limit preset to build.
+4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which workflows need refinement.
 
 References: [Google meta tags](https://developers.google.com/search/docs/crawling-indexing/special-tags), [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions), [useful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content), [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals).

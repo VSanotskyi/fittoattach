@@ -10,7 +10,7 @@ import { dictionaries } from "../../src/app/_localized/dictionaries";
 describe("locale routing", () => {
   it("uses English at the root and stable URLs for translations", () => {
     expect(defaultLocale).toBe("en");
-    expect(supportedLocales.map(localePath)).toEqual([
+    expect(supportedLocales.map((locale) => localePath(locale))).toEqual([
       "/",
       "/de/",
       "/fr/",

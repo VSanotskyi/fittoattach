@@ -1,8 +1,13 @@
-import { defaultLocale, localePath, supportedLocales } from "./locales";
+import {
+  defaultLocale,
+  localePath,
+  supportedLocales,
+  type Tool,
+} from "./locales";
 
 export const siteName = "Fit to Attach";
 
-export function siteSeo() {
+export function siteSeo(task?: Tool) {
   const raw = process.env.SITE_URL;
   let origin: string | undefined;
 
@@ -31,9 +36,9 @@ export function siteSeo() {
     ? Object.fromEntries([
         ...supportedLocales.map((locale) => [
           locale,
-          origin + localePath(locale),
+          origin + localePath(locale, task),
         ]),
-        ["x-default", origin + localePath(defaultLocale)],
+        ["x-default", origin + localePath(defaultLocale, task)],
       ])
     : undefined;
 
