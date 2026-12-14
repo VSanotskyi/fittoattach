@@ -7,7 +7,7 @@ import { siteName, siteSeo } from "./seo";
 export function localizedMetadata(locale: Locale, task?: Tool): Metadata {
   const text = task ? toolCopy[locale][task] : dictionaries[locale];
   const title = task
-    ? `${text.heading} | ${siteName}`
+    ? `${text.title} | ${siteName}`
     : dictionaries[locale].title;
   const { description } = text;
   const { origin, indexable, languages } = siteSeo(task);

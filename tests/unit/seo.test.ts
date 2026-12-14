@@ -1,11 +1,23 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
+import { supportedLocales, tools } from "../../src/app/_localized/locales";
 import robots from "../../src/app/robots";
 import sitemap from "../../src/app/sitemap";
 
 afterEach(() => vi.unstubAllEnvs());
 
 describe("static SEO settings", () => {
+  it("gives every localized page a distinct title and description", () => {
+    const pages = supportedLocales.flatMap((locale) =>
+      [undefined, ...tools].map((task) => localizedMetadata(locale, task)),
+    );
+    for (const field of ["title", "description"] as const) {
+      const values = pages.map((page) => page[field]);
+      expect(new Set(values).size).toBe(48);
+      for (const value of values) expect(value).toMatch(/\S/);
+    }
+  });
+
   it.each([
     undefined,
     "https://fit-to-attach.invalid",
@@ -55,7 +67,7 @@ describe("static SEO settings", () => {
       Object.values<string>(expected).includes(url),
     );
     expect(entries.map(({ url }) => url)).toEqual(Object.values(expected));
-    for (const { lastModified } of entries) {
+    for (const { lastModified } of all) {
       expect(lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(new Date(String(lastModified)).toISOString().slice(0, 10)).toBe(
         lastModified,

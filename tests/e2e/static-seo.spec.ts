@@ -13,6 +13,22 @@ import { siteSeo } from "../../src/app/_localized/seo";
 
 test.use({ javaScriptEnabled: false });
 
+async function checkExample(page: import("@playwright/test").Page) {
+  const example = page.locator("main figure");
+  await expect(example).toContainText("Chromium");
+  await expect(example).toContainText(/× \d+ px.*→ JPEG.*× \d+ px/);
+  const link = page.locator("main figure + p a");
+  await expect(link).toBeVisible();
+  const path = new URL(page.url()).pathname;
+  const locale =
+    supportedLocales.find((lang) => path.startsWith(`/${lang}/`)) ??
+    defaultLocale;
+  const destinations = tools
+    .map((task) => localePath(locale, task))
+    .filter((href) => href !== path);
+  expect(destinations).toContain(await link.getAttribute("href"));
+}
+
 test.beforeAll(() => {
   // Match the environment files loaded by the production build.
   const require = createRequire(join(process.cwd(), "package.json"));
@@ -28,10 +44,11 @@ for (const locale of supportedLocales) {
     const metadata = localizedMetadata(locale);
     const response = await page.goto(localePath(locale));
     expect(response?.status()).toBe(200);
+    await checkExample(page);
 
     for (const task of tools)
       await expect(
-        page.locator(`main a[href="${localePath(locale, task)}"]`),
+        page.locator(`main ul a[href="${localePath(locale, task)}"]`),
       ).toBeVisible();
     const { guide } = dictionaries[locale];
     await expect(
@@ -129,6 +146,7 @@ for (const locale of supportedLocales) {
       const { origin, indexable } = siteSeo();
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
+      await checkExample(page);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("h1")).toHaveText(
         {
@@ -185,7 +203,7 @@ for (const locale of supportedLocales) {
         (other) => other !== task,
       )) {
         await expect(
-          page.locator(`main a[href="${localePath(locale, other)}"]`),
+          page.locator(`main ul a[href="${localePath(locale, other)}"]`),
         ).toBeVisible();
       }
     });
@@ -219,7 +237,7 @@ test("advertises only indexable language pages to crawlers", async ({
     const datedEntries = xml.match(
       /<url>\s*<loc>[^<]+<\/loc>\s*<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>\s*<\/url>/g,
     );
-    expect(datedEntries).toHaveLength(supportedLocales.length);
+    expect(datedEntries).toHaveLength(urls.length);
     expect(urls.sort()).toEqual(
       supportedLocales
         .flatMap((locale) =>

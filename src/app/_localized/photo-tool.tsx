@@ -21,7 +21,8 @@ import {
 } from "../../lib/image-processing";
 import type { Dictionary } from "./dictionaries";
 import type { Locale } from "./locales";
-import { formatSize, PhotoPreview } from "./photo-preview";
+import { formatSize } from "./format-size";
+import { PhotoPreview } from "./photo-preview";
 
 import { usePhotoBatch } from "./use-photo-batch";
 

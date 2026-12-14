@@ -26,7 +26,7 @@ Target the exact-limit task on the localized home pages and mention HEIC-to-JPG 
 
 ## Dedicated tool pages
 
-The home page keeps its 2 MB default. Each locale also has compression pages for 100 KB, 200 KB, 500 KB and 1 MB and conversion pages for HEIC, PNG and WebP with JPEG selected and a 5 MB starting limit. Keep language links within the same task. Related tool links switch tasks within the current language. Use the six home dates only for home pages until the tool pages have their own verified publication dates.
+The home page keeps its 2 MB default. Each locale also has compression pages for 100 KB, 200 KB, 500 KB and 1 MB and conversion pages for HEIC, PNG and WebP with JPEG selected and a 5 MB starting limit. Keep language links within the same task. Related tool links switch tasks within the current language. Each guide includes a worked example and a contextual link to another task in the same language. All 48 URLs were live on 2026-12-14.
 
 Google Autocomplete samples on 2026-12-14 used language and country parameters. Examples below are suggested completions, not monthly search counts or site rankings. A regional parameter does not reproduce a local user's exact results.
 
@@ -53,6 +53,16 @@ In Search Console, filter Web Search by country and landing page separately. A l
 2. Review weekly impressions and clicks for each locale. Group local variants of each size limit and source format separately. Compare countries within the same device category.
 3. When enough data is available, compare equal 28-day periods before publication and after recrawl. Check CTR at similar average positions for the same queries. If impressions are sparse, keep collecting data before revising the snippet.
 4. Keep language-only hreflang and the English fallback until regional pages offer distinct value. Avoid country-specific copies of the same tool.
+
+## Measured examples
+
+The guides show one browser result per task. We used Chromium 159.0.8154.6 on 2026-12-14 with the default JPEG output and each page’s initial limit. To reproduce the measurements, use the fixtures in `tests/e2e/photo-tool.spec.ts` with the exported site.
+
+- Use `portrait` (an EXIF-oriented synthetic JPEG) for the home page and all four smaller size limits.
+- Use `png` with white background confirmation, `largeWebp` and `tests/fixtures/synthetic.heic` on the corresponding conversion pages.
+- Read the input and output byte counts from the files and the output dimensions from the decoded JPEG. The small PNG and HEIC samples grow after conversion. Browser versions, image content and output settings can change the results.
+
+Recheck the numbers in `guide-example.tsx` after encoder or preset changes. Keep the examples in static HTML and never include user files.
 
 ## Sitemap dates
 

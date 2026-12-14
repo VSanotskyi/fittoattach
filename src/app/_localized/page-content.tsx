@@ -1,3 +1,4 @@
+import { GuideExample } from "./guide-example";
 import { dictionaries } from "./dictionaries";
 import { LanguageSuggestion } from "./language-navigation";
 import { SiteHeader } from "./site-header";
@@ -67,6 +68,7 @@ export function PageContent({ locale, task }: { locale: Locale; task?: Tool }) {
               </li>
             ))}
           </ol>
+          <GuideExample locale={locale} task={task} nextStep={text.nextStep} />
           <div className="mt-6 divide-y border-y">
             {text.guide.questions.map(({ question, answer }, index) => (
               <details key={question} open={index === 0} className="py-4">
