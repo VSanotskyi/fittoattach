@@ -4,6 +4,7 @@ import {
   fit,
   scaleFrame,
   rotate,
+  resizeCorner,
   sourceRect,
   record,
 } from "../../src/lib/image-processing/crop";
@@ -46,4 +47,32 @@ it("can undo a reset and discards only the redo branch after an edit", () => {
   const branched = record({ ...reset, index: 1 }, turn);
   expect(branched.steps).toEqual([full, square, turn]);
   expect(reset.steps).toEqual([full, square, full]);
+});
+
+it("keeps the opposite corner fixed when dragging past it or outside rotated bounds", () => {
+  const frame = { x: 100, y: 200, width: 500, height: 800, turns: 1 };
+  expect(resizeCorner(frame, size, "nw", 999, 999)).toEqual({
+    turns: 1,
+    x: 599,
+    y: 999,
+    width: 1,
+    height: 1,
+  });
+  expect(resizeCorner(frame, size, "se", 999, 999)).toEqual({
+    ...frame,
+    width: 700,
+    height: 1000,
+  });
+  expect(resizeCorner(frame, size, "ne", 20, -30)).toEqual({
+    ...frame,
+    y: 170,
+    width: 520,
+    height: 830,
+  });
+  expect(resizeCorner(frame, size, "sw", -20, 30)).toEqual({
+    ...frame,
+    x: 80,
+    width: 520,
+    height: 830,
+  });
 });
