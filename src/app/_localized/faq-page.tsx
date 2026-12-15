@@ -1,0 +1,106 @@
+import { GuideExample } from "./guide-example";
+import { ArrowUpRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { dictionaries } from "./dictionaries";
+import { toolCopy } from "./tool-copy";
+import { localePath, tools, type Locale } from "./locales";
+import { SiteHeader } from "./site-header";
+import { navigationCopy } from "./navigation-copy";
+
+export function FaqPage({ locale }: { locale: Locale }) {
+  const copy = navigationCopy[locale];
+  const { kilobytes, megabytes } = dictionaries[locale].photo;
+  const topics = {
+    home: copy.photos,
+    pdf: "PDF",
+    kb100: "100 " + kilobytes,
+    kb200: "200 " + kilobytes,
+    compress: "500 " + kilobytes,
+    mb1: "1 " + megabytes,
+    heic: "HEIC",
+    webp: "WebP",
+    png: "PNG",
+  };
+  const groups = [undefined, ...tools].map((task) => {
+    const text = task ? toolCopy[locale][task] : dictionaries[locale];
+    return {
+      id: task ?? "home",
+      topic: topics[task ?? "home"],
+      title: text.heading,
+      href: localePath(locale, task),
+      questions: text.guide.questions,
+      example: (
+        <GuideExample locale={locale} task={task} nextStep={text.nextStep} />
+      ),
+    };
+  });
+  groups.splice(1, 0, {
+    id: "pdf",
+    example: <></>,
+    topic: topics.pdf,
+    title: "PDF → JPG / PNG",
+    href: localePath(locale) + "#pdf",
+    questions: [{ question: copy.question, answer: copy.answer }],
+  });
+  return (
+    <>
+      <SiteHeader locale={locale} task="faq" />
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-12 sm:py-16">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+          {copy.title}
+        </h1>
+        <p className="mt-4 leading-relaxed text-muted-foreground">
+          {copy.description}
+        </p>
+        <nav aria-label={copy.title} className="my-6 flex flex-wrap gap-2">
+          {groups.map((group) => (
+            <Button
+              asChild
+              key={group.id}
+              size="touch"
+              variant="outline"
+              className="max-w-full"
+            >
+              <a href={"#" + group.id}>{group.topic}</a>
+            </Button>
+          ))}
+        </nav>
+        <div className="grid gap-5">
+          {groups.map((group) => (
+            <section key={group.id} id={group.id} className="scroll-mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <h2>
+                      <a
+                        className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+                        href={group.href}
+                      >
+                        {group.title}
+                        <ArrowUpRight className="size-4 shrink-0" aria-hidden />
+                      </a>
+                    </h2>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <dl className="grid gap-5">
+                    {group.questions.map(({ question, answer }) => (
+                      <div key={question}>
+                        <dt className="font-semibold">{question}</dt>
+                        <dd className="mt-1 leading-relaxed text-muted-foreground">
+                          {answer}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {group.example}
+                </CardContent>
+              </Card>
+            </section>
+          ))}
+        </div>
+      </main>
+    </>
+  );
+}

@@ -358,3 +358,22 @@ test("mirrors and adjusts the exported PNG, and undoes a whole drag", async ({
     [255, 128, 128, 255],
   ]);
 });
+
+test("photo help opens separately without replacing the active photo", async ({
+  page,
+}) => {
+  await page.goto("/compress-image-to-500kb/");
+  await page.locator("input[type=file]").setInputFiles(await sample(page));
+  const link = page.locator("a[download]");
+  await expect(link).toBeVisible();
+  const url = await link.getAttribute("href");
+  await expect(
+    page.locator("main ol, main figure, main details, main section"),
+  ).toHaveCount(0);
+  const popup = page.waitForEvent("popup");
+  await page.locator('main a[href="/faq/#compress"]').click();
+  const help = await popup;
+  await expect(help.locator("#compress figure")).toContainText("Chromium");
+  await help.close();
+  await expect(link).toHaveAttribute("href", url!);
+});

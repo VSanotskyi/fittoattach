@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import {
   supportedLocales,
-  tools,
+  destinations,
   localePath,
   type Locale,
-  type Tool,
+  type Destination,
 } from "./_localized/locales";
 import { siteSeo } from "./_localized/seo";
 
@@ -13,16 +13,17 @@ export const dynamic = "force-static";
 // Keep publication dates independent of build time. Override individual
 // entries when only one translation or workflow changes.
 const published = {
+  faq: "2026-12-15",
   home: "2026-12-15",
   kb100: "2026-12-15",
-  kb200: "2026-12-14",
+  kb200: "2026-12-15",
   compress: "2026-12-15",
-  mb1: "2026-12-14",
-  heic: "2026-12-14",
-  png: "2026-12-14",
-  webp: "2026-12-14",
+  mb1: "2026-12-15",
+  heic: "2026-12-15",
+  png: "2026-12-15",
+  webp: "2026-12-15",
 };
-const contentDates: Record<Locale, Record<Tool | "home", string>> = {
+const contentDates: Record<Locale, Record<Destination | "home", string>> = {
   en: published,
   de: published,
   fr: published,
@@ -36,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (!indexable || !origin) return [];
 
   return supportedLocales.flatMap((locale) =>
-    [undefined, ...tools].map((task) => ({
+    destinations.map((task) => ({
       url: origin + localePath(locale, task),
       lastModified: contentDates[locale][task ?? "home"],
     })),

@@ -3,32 +3,18 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import {
   defaultLocale,
+  destinations,
   localePath,
   supportedLocales,
   tools,
 } from "../../src/app/_localized/locales";
 import { cropLabels } from "../../src/app/_localized/crop-labels";
+import { toolCopy } from "../../src/app/_localized/tool-copy";
 import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
 import { siteSeo } from "../../src/app/_localized/seo";
 
 test.use({ javaScriptEnabled: false });
-
-async function checkExample(page: import("@playwright/test").Page) {
-  const example = page.locator("main figure");
-  await expect(example).toContainText("Chromium");
-  await expect(example).toContainText(/× \d+ px.*→ JPEG.*× \d+ px/);
-  const link = page.locator("main figure + p a");
-  await expect(link).toBeVisible();
-  const path = new URL(page.url()).pathname;
-  const locale =
-    supportedLocales.find((lang) => path.startsWith(`/${lang}/`)) ??
-    defaultLocale;
-  const destinations = tools
-    .map((task) => localePath(locale, task))
-    .filter((href) => href !== path);
-  expect(destinations).toContain(await link.getAttribute("href"));
-}
 
 test.beforeAll(() => {
   // Match the environment files loaded by the production build.
@@ -45,7 +31,7 @@ for (const locale of supportedLocales) {
     const metadata = localizedMetadata(locale);
     const response = await page.goto(localePath(locale));
     expect(response?.status()).toBe(200);
-    await checkExample(page);
+    await expect(page.locator("main figure, main details")).toHaveCount(0);
 
     for (const task of tools)
       await expect(
@@ -64,17 +50,9 @@ for (const locale of supportedLocales) {
     ).toBeVisible();
     await expect(page.locator("main ol li")).toHaveText(guide.steps);
 
-    const questions = page.locator("main details");
-    await expect(questions.locator("summary")).toHaveText(
-      guide.questions.map((item) => item.question),
-    );
-    await expect(questions.first().locator("p")).toBeVisible();
-    for (const [index, item] of guide.questions.entries()) {
-      const detail = questions.nth(index);
-      if (index > 0) await detail.locator("summary").click();
-      await expect(detail.locator("p")).toBeVisible();
-      await expect(detail.locator("p")).toHaveText(item.answer);
-    }
+    await expect(
+      page.locator(`main a[href="${localePath(locale, "faq")}#home"]`),
+    ).toBeVisible();
 
     await expect(page).toHaveTitle(String(metadata.title));
     await expect(page.locator('head meta[name="description"]')).toHaveAttribute(
@@ -155,14 +133,17 @@ for (const locale of supportedLocales) {
       const { origin, indexable } = siteSeo();
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
-      await checkExample(page);
+      await expect(page.locator("main figure, main details")).toHaveCount(0);
       const { photo } = dictionaries[locale];
-      if (task === "kb100" || task === "compress") {
+      if (task === "kb100") {
         const guide = page
-          .locator(task === "kb100" ? "main ol" : "main details")
+          .locator("main ol")
           .filter({ hasText: cropLabels[locale].crop });
         await expect(guide).toContainText(cropLabels[locale].edit);
       }
+      await expect(
+        page.locator(`main a[href="${localePath(locale, "faq")}#${task}"]`),
+      ).toBeVisible();
       const limits = {
         kb100: "100 " + photo.kilobytes,
         kb200: "200 " + photo.kilobytes,
@@ -272,9 +253,7 @@ test("advertises only indexable language pages to crawlers", async ({
     expect(urls.sort()).toEqual(
       supportedLocales
         .flatMap((locale) =>
-          [undefined, ...tools].map(
-            (task) => origin + localePath(locale, task),
-          ),
+          destinations.map((task) => origin + localePath(locale, task)),
         )
         .sort(),
     );
@@ -284,3 +263,67 @@ test("advertises only indexable language pages to crawlers", async ({
     expect(xml).not.toContain("<lastmod>");
   }
 });
+
+for (const locale of supportedLocales) {
+  test("exports linked questions in " + locale, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    const path = localePath(locale, "faq");
+    expect((await page.goto(path))?.status()).toBe(200);
+    const metadata = localizedMetadata(locale, "faq");
+    await expect(page).toHaveTitle(String(metadata.title));
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    const { origin, indexable } = siteSeo("faq");
+    if (origin)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        origin + path,
+      );
+    if (!indexable)
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
+    for (const lang of supportedLocales) {
+      const href = localePath(lang, "faq");
+      await expect(
+        page.locator(`header a[hreflang="${lang}"]`),
+      ).toHaveAttribute("href", href);
+      if (origin)
+        await expect(page.locator(`link[hreflang="${lang}"]`)).toHaveAttribute(
+          "href",
+          origin + href,
+        );
+    }
+    for (const task of [undefined, ...tools]) {
+      const section = page.locator("#" + (task ?? "home"));
+      const example = section.locator("figure");
+      await expect(example).toContainText("Chromium");
+      await expect(example).toContainText(/× \d+ px.*→ JPEG.*× \d+ px/);
+      const link = section.locator("figure + p a");
+      await expect(link).toBeVisible();
+      expect(
+        tools
+          .filter((other) => other !== task)
+          .map((other) => localePath(locale, other)),
+      ).toContain(await link.getAttribute("href"));
+      const { questions } = (
+        task ? toolCopy[locale][task] : dictionaries[locale]
+      ).guide;
+      await expect(section.locator("dt")).toHaveText(
+        questions.map((item) => item.question),
+      );
+      await expect(section.locator("dd")).toHaveText(
+        questions.map((item) => item.answer),
+      );
+    }
+    await expect(
+      page.locator("#compress dd").filter({ hasText: cropLabels[locale].crop }),
+    ).toContainText(cropLabels[locale].edit);
+    await expect(page.locator("#pdf dd")).toContainText("ZIP");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}

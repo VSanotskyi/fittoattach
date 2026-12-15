@@ -8,7 +8,7 @@ import {
   locales,
   supportedLocales,
   type Locale,
-  type Tool,
+  type Destination,
 } from "./locales";
 
 const preferenceKey = "fit-to-attach:language-prompt-handled";
@@ -86,7 +86,7 @@ export function LanguageNavigation({
 }: {
   locale: Locale;
   label: string;
-  task?: Tool;
+  task?: Destination;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
