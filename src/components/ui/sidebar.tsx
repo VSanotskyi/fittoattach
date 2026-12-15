@@ -25,6 +25,14 @@ function useSidebar() {
 }
 
 const preference = "fit-to-attach:sidebar";
+// Static pages cannot read localStorage on the server. Set the layout attribute
+// as the browser parses the sidebar, before the first paint and React hydration.
+const restoreLayout = `try {
+  if (localStorage.getItem("${preference}") === "collapsed") {
+    document.currentScript.parentElement.dataset.collapsible = "icon";
+  }
+} catch {}`;
+
 function subscribe(listener: () => void) {
   window.addEventListener("storage", listener);
   return () => window.removeEventListener("storage", listener);
@@ -79,7 +87,8 @@ function SidebarTrigger({
       aria-expanded={open}
       onClick={toggleSidebar}
     >
-      {open ? <PanelLeftClose /> : <PanelLeftOpen />}
+      <PanelLeftClose className="group-data-[collapsible=icon]/sidebar:hidden" />
+      <PanelLeftOpen className="hidden group-data-[collapsible=icon]/sidebar:block" />
     </Button>
   );
 }
@@ -149,9 +158,11 @@ function Sidebar({
         id="desktop-sidebar"
         data-slot="sidebar"
         data-state={open ? "expanded" : "collapsed"}
+        suppressHydrationWarning
         data-collapsible={open ? "" : "icon"}
         className="group/sidebar fixed inset-y-0 left-0 hidden w-(--sidebar-width) flex-col overflow-y-auto border-r border-border/60 bg-background lg:flex"
       >
+        <script dangerouslySetInnerHTML={{ __html: restoreLayout }} />
         <div
           data-slot="sidebar-header"
           className="flex min-h-16 items-center justify-between gap-2 border-b border-border/60 px-3 group-data-[collapsible=icon]/sidebar:justify-center"
