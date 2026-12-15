@@ -79,7 +79,7 @@ Examples: `feat: add WebP output`, `fix: prevent stale download links`, `docs: d
 ## Tests and CI
 
 - Formatting: `pnpm format:check` to verify; `pnpm format` to fix.
-- Unit tests: `pnpm test`. Coverage: `pnpm test:coverage` (HTML report in `coverage/`). The baseline covers locale routing; add coverage with the photo-processing module.
+- Unit tests: `pnpm test`. Coverage: `pnpm test:coverage` (HTML report in `coverage/`). The V8 report includes every TypeScript and TSX file under `src/`. See `coverage/coverage-summary.json` for per-file totals. Playwright exercises the exported app separately and does not contribute to unit coverage.
 - Browser tests: install Chromium with `pnpm exec playwright install chromium`, then run `pnpm build` and `pnpm test:e2e`. Python 3 serves the local static export during the test.
 - Full suite: `pnpm test:all` runs unit tests with coverage, builds the static site, then runs browser tests. Install Chromium once as described above.
 - The local pre-commit hook runs formatting, lint, type checks, and the full suite. `pnpm install` enables the hook in a new checkout. If needed, run `pnpm hooks:install`. If Git already has custom hooks, keep them and call `.githooks/pre-commit` from your existing pre-commit hook.

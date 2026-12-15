@@ -3,6 +3,7 @@
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -231,11 +232,8 @@ function PhotoCard({
       ? confirmation[state.status]
       : undefined;
 
-  const action =
-    "h-auto min-h-11 rounded-md px-4 py-2.5 text-base whitespace-normal";
-
   return (
-    <Card className="mt-8 block min-w-0 border border-border p-4 text-base ring-0 sm:p-6">
+    <Card className="mt-8 block min-w-0 p-4 sm:p-6">
       {pdf ? (
         <PdfImport
           key={revision}
@@ -255,7 +253,7 @@ function PhotoCard({
         />
       ) : (
         <>
-          <input
+          <Input
             ref={input}
             type="file"
             multiple
@@ -275,9 +273,8 @@ function PhotoCard({
               id="photos"
               ref={picker}
               type="button"
-              variant="secondary"
+              variant={entries.length ? "secondary" : "default"}
               size="touch"
-              className="max-w-full"
               aria-describedby="photo-file-status photo-batch-limit photo-formats"
               onClick={() => input.current?.click()}
             >
@@ -286,7 +283,7 @@ function PhotoCard({
             <span
               id="photo-file-status"
               aria-live="polite"
-              className="min-w-0 text-sm wrap-anywhere text-stone-600"
+              className="min-w-0 text-sm wrap-anywhere text-muted-foreground"
             >
               {single ? (
                 <bdi>{single.file.name}</bdi>
@@ -308,9 +305,9 @@ function PhotoCard({
       )}
       {(!pdf || (entries.length > 0 && !pending)) && (
         <>
-          <div className="mt-3 flex flex-wrap items-end gap-3 text-sm">
-            <div className="grid gap-1">
-              <label htmlFor={limitId}>{text.sizeLimit}</label>
+          <FieldGroup className="mt-3 flex-row flex-wrap items-end gap-3">
+            <Field className="w-auto gap-1">
+              <FieldLabel htmlFor={limitId}>{text.sizeLimit}</FieldLabel>
               <Select
                 value={sizeLimit.preset}
                 onValueChange={(preset) =>
@@ -338,7 +335,7 @@ function PhotoCard({
                   </SelectGroup>
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
             {sizeLimit.preset === String(MAX_OUTPUT_BYTES) && (
               <Button
                 type="button"
@@ -358,8 +355,10 @@ function PhotoCard({
             )}
             {sizeLimit.preset === "custom" && (
               <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-1">
-                <div className="grid min-w-0 gap-1">
-                  <label htmlFor={`${limitId}-value`}>{text.customValue}</label>
+                <Field className="min-w-0 gap-1" data-invalid={invalidLimit}>
+                  <FieldLabel htmlFor={`${limitId}-value`}>
+                    {text.customValue}
+                  </FieldLabel>
                   <Input
                     id={`${limitId}-value`}
                     type="text"
@@ -376,7 +375,7 @@ function PhotoCard({
                       })
                     }
                   />
-                </div>
+                </Field>
                 <Select
                   value={sizeLimit.unit}
                   onValueChange={(unit) =>
@@ -387,13 +386,15 @@ function PhotoCard({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent position="popper" align="end">
-                    <SelectItem value="kb">{unitLabels.kb}</SelectItem>
-                    <SelectItem value="mb">{unitLabels.mb}</SelectItem>
+                    <SelectGroup>
+                      <SelectItem value="kb">{unitLabels.kb}</SelectItem>
+                      <SelectItem value="mb">{unitLabels.mb}</SelectItem>
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
             )}
-          </div>
+          </FieldGroup>
           {invalidLimit && (
             <p
               id={`${limitId}-error`}
@@ -427,10 +428,10 @@ function PhotoCard({
           {single && cropControls(single)}
           {entries.length > 0 && (
             <div className="mt-3 flex flex-wrap items-end gap-3">
-              <div className="grid gap-1 text-sm">
-                <label id={`${formatId}-label`} htmlFor={formatId}>
+              <Field className="w-auto gap-1">
+                <FieldLabel id={`${formatId}-label`} htmlFor={formatId}>
                   {text.outputFormat}
-                </label>
+                </FieldLabel>
                 <Select
                   value={output}
                   onValueChange={(value) => {
@@ -442,7 +443,7 @@ function PhotoCard({
                   <SelectTrigger
                     id={formatId}
                     aria-labelledby={`${formatId}-label`}
-                    className="w-full bg-background"
+                    className="w-full"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -453,14 +454,16 @@ function PhotoCard({
                     align="start"
                     className="min-w-[max(9rem,var(--radix-select-trigger-width))]"
                   >
-                    {Object.keys(outputExtensions).map((mime) => (
-                      <SelectItem key={mime} value={mime}>
-                        {imageFormats[mime as OutputMime]}
-                      </SelectItem>
-                    ))}
+                    <SelectGroup>
+                      {Object.keys(outputExtensions).map((mime) => (
+                        <SelectItem key={mime} value={mime}>
+                          {imageFormats[mime as OutputMime]}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
               {archive.length > 1 && archive.length === entries.length && (
                 <SavePages
                   key={entries
@@ -473,7 +476,7 @@ function PhotoCard({
                 />
               )}
               {state?.status === "ready" && (
-                <Button asChild className={`w-full sm:w-auto ${action}`}>
+                <Button asChild size="touch" className="w-full sm:w-auto">
                   <a
                     href={state.result.url}
                     download={`${single?.pdfPage ? single.file.name.slice(0, -4) : "fit-to-attach"}.${outputExtensions[output]}`}
@@ -498,7 +501,7 @@ function PhotoCard({
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 type="button"
-                className={action}
+                size="touch"
                 onClick={() => batch.confirm(single.id, output, limitBytes)}
               >
                 {prompt[1]}
@@ -506,7 +509,7 @@ function PhotoCard({
               <Button
                 type="button"
                 variant="outline"
-                className={`${action} border-stone-400`}
+                size="touch"
                 onClick={() => {
                   select([]);
                   picker.current?.focus();
@@ -578,7 +581,7 @@ function PhotoCard({
                     {result && (
                       <Button
                         asChild
-                        size="lg"
+                        size="touch"
                         className="col-start-2 justify-self-start sm:col-start-3"
                       >
                         <a
@@ -596,8 +599,7 @@ function PhotoCard({
                     {consent && (
                       <Button
                         type="button"
-                        size="lg"
-                        variant="outline"
+                        size="touch"
                         className="col-start-2 justify-self-start sm:col-start-3"
                         onClick={(event) => {
                           // Keep keyboard navigation in this row as its action changes.

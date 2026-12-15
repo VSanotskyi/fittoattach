@@ -93,4 +93,13 @@ function DialogDescription({
   );
 }
 
-export { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription };
+const DialogClose = DialogPrimitive.Close;
+
+export {
+  DialogClose,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+};

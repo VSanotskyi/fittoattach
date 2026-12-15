@@ -209,3 +209,47 @@ test("rejects a PDF one byte above the 32 MiB limit before loading PDF.js", asyn
   await input.setInputFiles(sample(1));
   await expect(page.getByRole("button", { name: "Import (1)" })).toBeEnabled();
 });
+
+test("rejects a password-protected document and allows a valid retry", async ({
+  page,
+}) => {
+  await page.goto("/pdf/");
+  const picker = await openPicker(page);
+  await picker.setInputFiles("tests/fixtures/password-protected.pdf");
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toContainText(pdfLabels.en.locked);
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await picker.setInputFiles(sample(1));
+  await expect(page.getByRole("button", { name: "Import (1)" })).toBeEnabled();
+  await expect(alert).toHaveCount(0);
+});
+
+test("retains individual page downloads and retries after a ZIP read fails", async ({
+  page,
+}) => {
+  await page.goto("/pdf/");
+  await (await openPicker(page)).setInputFiles(sample(2));
+  await page.getByRole("button", { name: "Import (2)" }).click();
+  const save = page.getByRole("button", { name: pdfLabels.en.zip });
+  await expect(save).toBeEnabled();
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      if (this.type !== "image/jpeg") return read.call(this);
+      Blob.prototype.arrayBuffer = read;
+      return Promise.reject(new Error("Simulated read failure"));
+    };
+  });
+  await save.click();
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toContainText(pdfLabels.en.zipError);
+  const links = page.locator("a[download]");
+  await expect(links).toHaveCount(2);
+  const first = page.waitForEvent("download");
+  await links.first().click();
+  expect((await first).suggestedFilename()).toBe("page-001.jpg");
+  const retry = page.waitForEvent("download");
+  await save.click();
+  expect((await retry).suggestedFilename()).toBe("fit-to-attach.zip");
+  await expect(alert).toHaveCount(0);
+});

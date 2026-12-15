@@ -54,11 +54,11 @@ export function PageContent({
       text={dictionaries[locale].photo}
       locale={locale}
       intro={
-        <div className="border-l-4 border-teal-700 pl-5 sm:pl-8">
+        <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {text?.heading ?? navigationCopy[locale].pdfHeading}
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
             {text?.introduction ?? navigationCopy[locale].pdfDescription}
           </p>
           {!task && locale === defaultLocale && (
@@ -74,7 +74,7 @@ export function PageContent({
             <h2 className="text-xl font-semibold tracking-tight">
               {text.guide.heading}
             </h2>
-            <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-stone-700 marker:font-semibold marker:text-teal-700">
+            <ol className="mt-4 list-decimal grid gap-3 pl-5 leading-relaxed text-foreground/80 marker:font-semibold marker:text-primary">
               {text.guide.steps.map((step) => (
                 <li key={step} className="pl-2">
                   {step}
@@ -86,13 +86,13 @@ export function PageContent({
             <h2 className="text-xl font-semibold tracking-tight">
               {copy.related}
             </h2>
-            <ul className="mt-3 divide-y divide-teal-900/10">
+            <ul className="mt-3 divide-y divide-border/60">
               {([undefined, ...tools, "pdf"] as const)
                 .filter((other) => other !== task)
                 .map((other) => (
                   <li key={other ?? "home"}>
                     <a
-                      className="flex min-h-11 items-center py-2 font-medium text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-teal-700"
+                      className="flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-ring"
                       href={localePath(locale, other)}
                     >
                       {other === "pdf"
