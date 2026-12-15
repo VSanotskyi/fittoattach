@@ -8,7 +8,7 @@ import { supportedLocales, localePath } from "../../src/app/_localized/locales";
 it.each(supportedLocales)(
   "renders the %s navigation and file controls without client scripts",
   (locale) => {
-    for (const task of [undefined, "pdf", "faq"] as const) {
+    for (const task of [undefined, "images-to-pdf", "pdf", "faq"] as const) {
       const html = renderToStaticMarkup(
         task === "faq"
           ? createElement(FaqPage, { locale })

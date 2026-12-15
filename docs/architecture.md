@@ -49,3 +49,7 @@ The dev and build scripts copy versioned PDF.js worker modules, fonts, character
 The picker owns an abort controller for the document. Closing it or replacing a file destroys the loading task. Thumbnails render sequentially in groups of 20. Selected pages render sequentially into PNG files, with a fresh canvas released after each page. The existing image pipeline checks the requested format and byte limit. Even an unchanged rendered PNG needs a download because the user started with a document.
 
 The ZIP action loads fflate on demand and stores the already encoded images without recompressing them. A change to the result set unmounts the action and cancels a pending download. Test a large scan and a text document on a real phone before increasing the caps.
+
+## Local PDF creation
+
+The images-to-PDF tool reuses the cancellable photo queue. It always re-encodes JPEGs so orientation is applied and source metadata and arbitrary input bytes are excluded. The PDF 1.4 writer in `src/lib/images-to-pdf.ts` embeds these JPEG streams without a second compression pass. It writes a fixed catalog and page tree, tracks byte offsets and enforces the final size limit. Each change discards the previous download URL. Opening the preview loads PDF.js on demand and renders one page at a time from the downloadable file.
