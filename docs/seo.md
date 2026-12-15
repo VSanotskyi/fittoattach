@@ -62,6 +62,12 @@ In Search Console, filter Web Search by country and landing page separately. A l
 
 Use “Fit to Attach” consistently in the header, page titles and Open Graph metadata. The indexable root page provides a single WebSite object with “FitToAttach” and the canonical hostname as alternative names. [Google’s site name guidance](https://developers.google.com/search/docs/appearance/site-names) covers the label shown above a result. Google chooses that label automatically. This markup cannot guarantee rankings.
 
+### Social previews
+
+The static build generates a 1200 × 630 PNG for every locale and destination under `out/social/`. Each card uses the localized H1, the brand mark and a tool label. A valid HTTPS `SITE_URL` enables absolute Open Graph and Twitter image URLs. Keep preview indexing disabled. The images are metadata only and do not need entries in the page sitemap.
+
+When changing headings or the card layout, review long translations and Cyrillic text. Run `pnpm exec playwright test tests/e2e/export-links.spec.ts` with the same environment as the build to verify image URLs, alternative text, format and decoded dimensions.
+
 After Google recrawls the root page, filter Search Console web queries using the custom regular expression `(?i)fit[ -]*to[ -]*attach`. Compare branded impressions and clicks by country with the previous period. Inspect the Pages tab for the landing URLs. Record an empty query table as insufficient evidence because [Search Console omits anonymized queries](https://support.google.com/webmasters/answer/7576553). A `site:` result alone cannot establish visibility for a brand query.
 
 ## Measured examples

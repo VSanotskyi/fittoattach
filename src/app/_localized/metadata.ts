@@ -1,3 +1,4 @@
+import { resizeCopy } from "./resize-copy";
 import { resizeGuide } from "./resize-guide";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
@@ -7,33 +8,51 @@ import { toolCopy } from "./tool-copy";
 import { type Locale, type Destination } from "./locales";
 import { siteName, siteSeo } from "./seo";
 
+export const cardSize = { width: 1200, height: 630 };
+
+function pageCopy(locale: Locale, task?: Destination) {
+  const nav = navigationCopy[locale];
+  switch (task) {
+    case "faq":
+      return {
+        heading: nav.faqTitle,
+        title: nav.faqTitle,
+        description: nav.description,
+      };
+    case "pdf":
+      return {
+        heading: nav.pdfHeading,
+        title: nav.pdfTitle,
+        description: nav.pdfDescription,
+      };
+    case "images-to-pdf":
+      return { ...imagesCopy[locale], heading: imagesCopy[locale].title };
+    case "resize-image":
+      return { ...resizeGuide[locale], heading: resizeCopy[locale].title };
+    default:
+      return task ? toolCopy[locale][task] : dictionaries[locale];
+  }
+}
+
+export function socialCard(locale: Locale, task?: Destination) {
+  const { heading, title, description } = pageCopy(locale, task);
+  return {
+    heading,
+    title: task ? `${title} | ${siteName}` : title,
+    description,
+    image: `${locale}-${task ?? "home"}.png`,
+  };
+}
+
 export function localizedMetadata(
   locale: Locale,
   task?: Destination,
 ): Metadata {
-  const text =
-    task === "resize-image"
-      ? resizeGuide[locale]
-      : task === "images-to-pdf"
-        ? imagesCopy[locale]
-        : task === "faq"
-          ? {
-              title: navigationCopy[locale].faqTitle,
-              description: navigationCopy[locale].description,
-            }
-          : task === "pdf"
-            ? {
-                title: navigationCopy[locale].pdfTitle,
-                description: navigationCopy[locale].pdfDescription,
-              }
-            : task
-              ? toolCopy[locale][task]
-              : dictionaries[locale];
-  const title = task
-    ? `${text.title} | ${siteName}`
-    : dictionaries[locale].title;
-  const { description } = text;
+  const { heading, title, description, image } = socialCard(locale, task);
   const { origin, indexable, languages } = siteSeo(task);
+  const preview = origin
+    ? { url: origin + "/social/" + image, alt: heading + " | " + siteName }
+    : undefined;
 
   return {
     metadataBase: origin ? new URL(origin) : undefined,
@@ -46,7 +65,13 @@ export function localizedMetadata(
       title,
       description,
       url: languages?.[locale],
+      images: preview
+        ? [{ ...preview, ...cardSize, type: "image/png" }]
+        : undefined,
     },
+    twitter: preview
+      ? { card: "summary_large_image", title, description, images: [preview] }
+      : undefined,
     robots: indexable ? undefined : { index: false, follow: true },
     alternates: languages
       ? { canonical: languages[locale], languages }

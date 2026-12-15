@@ -9,14 +9,17 @@ import {
 } from "../../src/app/_localized/locales";
 import { siteSeo } from "../../src/app/_localized/seo";
 
-test("sitemap, crawlable HTML and local help anchors agree across all languages", async ({
-  page,
-}) => {
+test.beforeAll(() => {
   const require = createRequire(join(process.cwd(), "package.json"));
   const { loadEnvConfig } = createRequire(require.resolve("next/package.json"))(
     "@next/env",
   ) as { loadEnvConfig: (dir: string, dev: boolean) => void };
   loadEnvConfig(process.cwd(), false);
+});
+
+test("sitemap, crawlable HTML and local help anchors agree across all languages", async ({
+  page,
+}) => {
   const { origin, indexable } = siteSeo();
   const routes = supportedLocales.flatMap((locale) =>
     destinations.map((task) => ({
@@ -112,3 +115,64 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     }
   }
 });
+
+for (const locale of supportedLocales) {
+  test(
+    "exports the correct Open Graph and Twitter images in " + locale,
+    async ({ page }) => {
+      const { origin } = siteSeo();
+      await page.goto("/robots.txt");
+      for (const task of destinations) {
+        const path = localePath(locale, task);
+        const asset = "/social/" + locale + "-" + (task ?? "home") + ".png";
+        const result = await page.evaluate(
+          async ({ path, asset }) => {
+            const html = await (await fetch(path)).text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const meta = (name: string) =>
+              doc.querySelector<HTMLMetaElement>(
+                `meta[property="${name}"],meta[name="${name}"]`,
+              )?.content;
+            const response = await fetch(asset, { redirect: "error" });
+            const file = await response.blob();
+            const bitmap = await createImageBitmap(file);
+            const size = [bitmap.width, bitmap.height];
+            bitmap.close();
+            return {
+              size,
+              type: file.type,
+              heading: doc.querySelector("h1")?.textContent,
+              og: meta("og:image"),
+              twitter: meta("twitter:image"),
+              card: meta("twitter:card"),
+              alt: meta("og:image:alt"),
+              twitterAlt: meta("twitter:image:alt"),
+              width: meta("og:image:width"),
+              height: meta("og:image:height"),
+              imageType: meta("og:image:type"),
+            };
+          },
+          { path, asset },
+        );
+        expect(result.size, path).toEqual([1200, 630]);
+        expect(result.type, path).toBe("image/png");
+        if (!origin) {
+          expect(result.og, path).toBeUndefined();
+          expect(result.twitter, path).toBeUndefined();
+          continue;
+        }
+        const alt = result.heading + " | Fit to Attach";
+        expect(result, path).toMatchObject({
+          og: origin + asset,
+          twitter: origin + asset,
+          card: "summary_large_image",
+          alt,
+          twitterAlt: alt,
+          width: "1200",
+          height: "630",
+          imageType: "image/png",
+        });
+      }
+    },
+  );
+}
