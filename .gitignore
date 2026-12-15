@@ -19,3 +19,6 @@
 # Local project roadmaps (EN and UK)
 /docs/local/
 /public/pdfjs/
+
+# Local production monitor report
+/production-monitor.json
