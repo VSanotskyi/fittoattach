@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+import { navigationCopy } from "../../src/app/_localized/navigation-copy";
+import { localePath, supportedLocales } from "../../src/app/_localized/locales";
+import { imagesCopy } from "../../src/app/_localized/images-copy";
+
+for (const locale of supportedLocales) {
+  test(
+    "opens the shadcn mobile sheet and collapses the desktop sidebar in " +
+      locale,
+    async ({ page }) => {
+      const t = navigationCopy[locale];
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(localePath(locale));
+      const menu = page.getByRole("button", { name: t.menu, exact: true });
+      const sheet = page.getByRole("dialog", { name: t.menu });
+      await menu.click();
+      await expect(sheet).toBeVisible();
+      await expect(sheet.getByRole("link")).toHaveCount(4);
+      await expect(
+        sheet.getByRole("link", { name: t.photos, exact: true }),
+      ).toHaveAttribute("aria-current", "page");
+      await expect(
+        sheet.getByRole("link", { name: imagesCopy[locale].menu }),
+      ).toHaveAttribute("href", localePath(locale, "images-to-pdf"));
+      expect(
+        await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeFocused();
+      await menu.click();
+      await sheet.getByRole("button", { name: t.closeMenu }).click();
+      await expect(sheet).toHaveCount(0);
+      await menu.click();
+      await page.setViewportSize({ width: 1280, height: 780 });
+      await expect(sheet).toHaveCount(0);
+      const sidebar = page.locator("#desktop-sidebar");
+      const link = sidebar.getByRole("link", { name: t.photos, exact: true });
+      await expect(sidebar).toBeVisible();
+      await expect(menu).toBeHidden();
+      const expanded = (await sidebar.boundingBox())!;
+      await sidebar.getByRole("button", { name: t.collapse }).click();
+      await expect(link).toHaveAttribute("title", t.photos);
+      await expect(link.locator("span")).toHaveCSS("position", "absolute");
+      expect((await sidebar.boundingBox())!.width).toBeLessThan(expanded.width);
+      expect((await link.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+      await page.reload();
+      await sidebar.getByRole("button", { name: t.expand }).click();
+      await expect(link.locator("span")).toHaveCSS("position", "static");
+      await page.setViewportSize({ width: 390, height: 740 });
+      await menu.click();
+      await sheet.getByRole("link", { name: "PDF", exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(localePath(locale, "pdf") + "$"));
+    },
+  );
+}
+test("mobile navigation preserves a locally converted document", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto("/images-to-pdf/");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("tests/fixtures/synthetic.bmp");
+  const link = page.locator("a[download]");
+  await expect(link).toBeVisible();
+  const url = await link.getAttribute("href");
+  await page.getByRole("button", { name: navigationCopy.en.menu }).click();
+  const popup = page.waitForEvent("popup");
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Photos", exact: true })
+    .click();
+  const tab = await popup;
+  await expect(tab.locator("input[type=file]")).toHaveCount(1);
+  await tab.close();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(link).toHaveAttribute("href", url!);
+});
