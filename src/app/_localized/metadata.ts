@@ -27,7 +27,11 @@ function pageCopy(locale: Locale, task?: Destination) {
         description: nav.pdfDescription,
       };
     case "compress-pdf":
-      return { ...compressCopy[locale], heading: compressCopy[locale].title };
+      return {
+        title: compressCopy[locale].searchTitle,
+        description: compressCopy[locale].description,
+        heading: compressCopy[locale].title,
+      };
     case "images-to-pdf":
       return { ...imagesCopy[locale], heading: imagesCopy[locale].title };
     case "resize-image":

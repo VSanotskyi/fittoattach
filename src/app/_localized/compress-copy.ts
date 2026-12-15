@@ -2,8 +2,14 @@ export const compressCopy = {
   en: {
     menu: "Compress PDF",
     title: "Compress a PDF in your browser",
+    searchTitle: "Compress PDF online without uploading your file",
     description:
-      "Reduce PDF size on your device. Choose how much to compress photos, compare file sizes and preview the smaller PDF before saving.",
+      "Reduce PDF size for email or upload forms in your browser. Try lossless compression or shrink JPEG photos, then preview and save a smaller PDF.",
+    savings: {
+      question: "Why didn’t my PDF get smaller?",
+      answer:
+        "A PDF with mostly text or already compressed images may have little room to shrink. Try Strong for JPEG scans, then zoom in to check small print. If the result is no smaller, keep the original.",
+    },
     hint: "Up to 20 pages and 32 MiB. Your file stays on this device.",
     mode: "Compression",
     lossless: "Lossless",
@@ -20,8 +26,14 @@ export const compressCopy = {
   de: {
     menu: "PDF verkleinern",
     title: "PDF im Browser komprimieren",
+    searchTitle: "PDF online verkleinern ohne Upload",
     description:
-      "Verkleinere deine PDF direkt auf deinem Gerät. Wähle die Bildkomprimierung, vergleiche die Dateigrößen und prüfe das Ergebnis in der Vorschau.",
+      "Komprimiere deine PDF für E-Mails oder Formulare im Browser. Wähle die verlustfreie Komprimierung oder verkleinere JPEG-Bilder und prüfe die Vorschau.",
+    savings: {
+      question: "Warum wird meine PDF nicht kleiner?",
+      answer:
+        "Text und bereits komprimierte Bilder lassen sich oft kaum weiter verkleinern. Wähle bei JPEG-Scans „Stark“ und prüfe kleine Schrift mit der Zoomfunktion. Bleibt die Datei gleich groß, behalte das Original.",
+    },
     hint: "Bis zu 20 Seiten und 32 MiB. Die Datei bleibt auf deinem Gerät.",
     mode: "Komprimierung",
     lossless: "Verlustfrei",
@@ -39,8 +51,14 @@ export const compressCopy = {
   fr: {
     menu: "Compresser un PDF",
     title: "Compresser un PDF dans le navigateur",
+    searchTitle: "Compresser un PDF en ligne sans envoyer le fichier",
     description:
-      "Réduisez la taille du PDF sur votre appareil. Choisissez la compression des photos, comparez les tailles et vérifiez le PDF avant de l’enregistrer.",
+      "Réduisez la taille d’un PDF pour un e-mail ou un formulaire. Choisissez la compression sans perte ou réduisez les images JPEG, puis vérifiez l’aperçu.",
+    savings: {
+      question: "Pourquoi mon PDF ne diminue-t-il pas de taille ?",
+      answer:
+        "Un PDF composé de texte ou d’images déjà compressées offre peu de marge. Pour les scans JPEG, essayez la compression forte et zoomez sur les petits caractères. Si le fichier ne diminue pas, gardez l’original.",
+    },
     hint: "Jusqu’à 20 pages et 32 Mio. Le fichier reste sur cet appareil.",
     mode: "Compression",
     lossless: "Sans perte",
@@ -58,8 +76,14 @@ export const compressCopy = {
   it: {
     menu: "Comprimi PDF",
     title: "Comprimi un PDF nel browser",
+    searchTitle: "Comprimere PDF online senza caricare il file",
     description:
-      "Riduci le dimensioni del PDF sul dispositivo. Scegli la compressione delle foto, confronta le dimensioni e controlla il risultato prima di salvarlo.",
+      "Riduci le dimensioni di un PDF per email o moduli online. Scegli la compressione senza perdita o riduci le immagini JPEG e verifica l’anteprima.",
+    savings: {
+      question: "Perché il PDF non diventa più piccolo?",
+      answer:
+        "I documenti di testo e le immagini già compresse spesso si riducono poco. Per le scansioni JPEG prova la compressione alta e ingrandisci i caratteri piccoli. Se il file non si riduce, conserva l’originale.",
+    },
     hint: "Fino a 20 pagine e 32 MiB. Il file rimane sul dispositivo.",
     mode: "Compressione",
     lossless: "Senza perdita",
@@ -76,8 +100,14 @@ export const compressCopy = {
   es: {
     menu: "Comprimir PDF",
     title: "Comprimir un PDF en el navegador",
+    searchTitle: "Comprimir PDF online sin subir el archivo",
     description:
-      "Reduce el tamaño del PDF en tu dispositivo. Elige la compresión de las fotos, compara los tamaños y revisa el PDF antes de guardarlo.",
+      "Reduce el tamaño de un PDF para un correo o formulario. Elige la compresión sin pérdida o reduce las imágenes JPEG y revisa el resultado antes de guardarlo.",
+    savings: {
+      question: "¿Por qué no se reduce mi PDF?",
+      answer:
+        "Un PDF con texto o imágenes ya comprimidas puede reducirse muy poco. Para escaneos JPEG, prueba la compresión alta y amplía la letra pequeña. Si el archivo no se reduce, conserva el original.",
+    },
     hint: "Hasta 20 páginas y 32 MiB. El archivo se queda en este dispositivo.",
     mode: "Compresión",
     lossless: "Sin pérdida",
@@ -94,8 +124,14 @@ export const compressCopy = {
   uk: {
     menu: "Стиснути PDF",
     title: "Стиснути PDF у браузері",
+    searchTitle: "Стиснути PDF онлайн без передавання на сервер",
     description:
-      "Зменш розмір PDF на своєму пристрої. Вибери рівень стиснення фото, порівняй розміри файлів і переглянь результат перед збереженням.",
+      "Зменш розмір PDF для електронного листа чи онлайн-форми у браузері. Вибери стиснення без втрат або зменш фото JPEG і перевір результат перед збереженням.",
+    savings: {
+      question: "Чому PDF не став меншим?",
+      answer:
+        "У документі з текстом або вже стиснутими зображеннями часто мало що можна зменшити. Для сканів JPEG спробуй сильне стиснення й збільш дрібний шрифт під час перегляду. Якщо розмір не зменшився, залиш оригінал.",
+    },
     hint: "До 20 сторінок і 32 МіБ. Файл залишається на цьому пристрої.",
     mode: "Стиснення",
     lossless: "Без втрат",
