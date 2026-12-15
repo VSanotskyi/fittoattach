@@ -1,3 +1,4 @@
+import { compressCopy } from "./compress-copy";
 import { CompressTool } from "./compress-tool";
 import { resizeGuide } from "./resize-guide";
 import { resizeCopy } from "./resize-copy";
@@ -54,7 +55,9 @@ export function PageContent({
         text={dictionaries[locale].photo}
         header={<SiteHeader locale={locale} task={task} />}
         help={<HelpLink locale={locale} topic={task} />}
-      />
+      >
+        <PdfLinks locale={locale} current={task} />
+      </CompressTool>
     );
   if (task === "images-to-pdf")
     return (
@@ -64,7 +67,7 @@ export function PageContent({
         header={<SiteHeader locale={locale} task={task} />}
         help={<HelpLink locale={locale} topic={task} />}
       >
-        <OtherConverter locale={locale} target="pdf" />
+        <PdfLinks locale={locale} current={task} />
       </ImagesTool>
     );
   if (task === "resize-image") {
@@ -118,7 +121,7 @@ export function PageContent({
       }
       help={<HelpLink locale={locale} topic={task ?? "home"} />}
     >
-      {pdf && <OtherConverter locale={locale} target="images-to-pdf" />}
+      {pdf && <PdfLinks locale={locale} current="pdf" />}
       {text && task !== "pdf" && (
         <PhotoGuide locale={locale} task={task} guide={text.guide} />
       )}
@@ -126,22 +129,33 @@ export function PageContent({
   );
 }
 
-function OtherConverter({
+function PdfLinks({
   locale,
-  target,
+  current,
 }: {
   locale: Locale;
-  target: "images-to-pdf" | "pdf";
+  current: "compress-pdf" | "pdf" | "images-to-pdf";
 }) {
+  const labels = {
+    pdf: navigationCopy[locale].pdfHeading,
+    "images-to-pdf": imagesCopy[locale].title,
+    "compress-pdf": compressCopy[locale].menu,
+  };
   return (
-    <Button asChild variant="link" size="touch" className="mt-4 max-w-full">
-      <a href={localePath(locale, target)}>
-        <ArrowRight data-icon="inline-start" />
-        {target === "pdf"
-          ? navigationCopy[locale].pdfHeading
-          : imagesCopy[locale].title}
-      </a>
-    </Button>
+    <ul className="mt-4 grid justify-items-start">
+      {(["compress-pdf", "pdf", "images-to-pdf"] as const)
+        .filter((target) => target !== current)
+        .map((target) => (
+          <li key={target} className="min-w-0 max-w-full">
+            <Button asChild variant="link" size="touch" className="max-w-full">
+              <a href={localePath(locale, target)}>
+                <ArrowRight data-icon="inline-start" />
+                {labels[target]}
+              </a>
+            </Button>
+          </li>
+        ))}
+    </ul>
   );
 }
 

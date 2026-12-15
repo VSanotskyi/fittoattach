@@ -22,11 +22,13 @@ export function CompressTool({
   text,
   header,
   help,
+  children,
 }: {
   locale: Locale;
   text: Dictionary["photo"];
   header: ReactNode;
   help: ReactNode;
+  children: ReactNode;
 }) {
   const t = compressCopy[locale],
     pdf = pdfLabels[locale],
@@ -203,6 +205,7 @@ export function CompressTool({
           </div>
         </Card>
         {help}
+        {!file && children}
       </main>
     </>
   );

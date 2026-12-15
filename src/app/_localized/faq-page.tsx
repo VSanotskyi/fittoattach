@@ -58,7 +58,10 @@ export function FaqPage({ locale }: { locale: Locale }) {
     topic: compress.menu,
     title: compress.title,
     href: localePath(locale, "compress-pdf"),
-    questions: [{ question: compress.question, answer: compress.answer }],
+    questions: [
+      { question: compress.question, answer: compress.answer },
+      compress.savings,
+    ],
   });
   const images = imagesCopy[locale];
   groups.splice(2, 0, {
