@@ -1,6 +1,12 @@
+import { channels, neutral, type Adjustments } from "./adjustments";
 export type Size = { width: number; height: number };
 export type Rect = Size & { x: number; y: number };
-export type Crop = Rect & { turns: number };
+export type Crop = Rect & {
+  turns: number;
+  flipX?: boolean;
+  flipY?: boolean;
+  adjustments?: Adjustments;
+};
 export type History = { steps: Crop[]; index: number };
 
 export function original({ width, height }: Size): Crop {
@@ -14,6 +20,9 @@ export function oriented(size: Size, turns: number): Size {
 export function rotate(crop: Crop, size: Size): Crop {
   const { height } = oriented(size, crop.turns);
   return {
+    ...crop,
+    flipX: crop.flipY,
+    flipY: crop.flipX,
     x: height - crop.y - crop.height,
     y: crop.x,
     width: crop.height,
@@ -22,9 +31,22 @@ export function rotate(crop: Crop, size: Size): Crop {
   };
 }
 
+// Mirrors operate in screen space, so rotating swaps the two mirror axes.
+export function flip(crop: Crop, size: Size, axis: "flipX" | "flipY"): Crop {
+  const bounds = oriented(size, crop.turns);
+  return {
+    ...crop,
+    [axis]: !crop[axis],
+    x: axis === "flipX" ? bounds.width - crop.width - crop.x : crop.x,
+    y: axis === "flipY" ? bounds.height - crop.height - crop.y : crop.y,
+  };
+}
+
 // Convert the visible frame back to pixels in the EXIF-oriented bitmap.
 export function sourceRect(crop: Crop, size: Size) {
   let rect = crop;
+  if (crop.flipX) rect = flip(rect, size, "flipX");
+  if (crop.flipY) rect = flip(rect, size, "flipY");
   for (let i = 0; i < 3 && rect.turns !== 0; i++) rect = rotate(rect, size);
   return rect;
 }
@@ -35,7 +57,13 @@ export function sameCrop(a: Crop, b: Crop) {
     a.y === b.y &&
     a.width === b.width &&
     a.height === b.height &&
-    a.turns === b.turns
+    a.turns === b.turns &&
+    !!a.flipX === !!b.flipX &&
+    !!a.flipY === !!b.flipY &&
+    channels.every(
+      (key) =>
+        (a.adjustments ?? neutral)[key] === (b.adjustments ?? neutral)[key],
+    )
   );
 }
 
@@ -63,7 +91,7 @@ export function fit(
   width = clamp(width, bounds.width, 1);
   height = clamp(height, bounds.height, 1);
   return {
-    turns: crop.turns,
+    ...crop,
     width,
     height,
     x: clamp(cx - width / 2, bounds.width - width),
@@ -100,9 +128,9 @@ export function resizeCorner(
   const x = west ? clamp(frame.x + dx, right - 1) : frame.x;
   const y = north ? clamp(frame.y + dy, bottom - 1) : frame.y;
   return {
+    ...frame,
     x,
     y,
-    turns: frame.turns,
     width: west ? right - x : clamp(frame.width + dx, bounds.width - x, 1),
     height: north ? bottom - y : clamp(frame.height + dy, bounds.height - y, 1),
   };

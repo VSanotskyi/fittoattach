@@ -1,3 +1,4 @@
+import { adjustColors } from "./adjustments";
 import { original, sourceRect, sameCrop, type Crop, type Rect } from "./crop";
 import { inspectImage } from "./inspect";
 import type { ImageInfo } from "./inspect-raster";
@@ -110,12 +111,14 @@ async function encodeImage(
     signal?.throwIfAborted();
     canvas.width = Math.max(1, Math.round((crop.width * edge) / longest));
     canvas.height = Math.max(1, Math.round((crop.height * edge) / longest));
-    if (output === "image/jpeg") {
+    if (output === "image/jpeg" && !crop.adjustments) {
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    if (crop.turns) {
+    if (crop.turns || crop.flipX || crop.flipY) {
       context.translate(canvas.width / 2, canvas.height / 2);
+      if (crop.flipX || crop.flipY)
+        context.scale(crop.flipX ? -1 : 1, crop.flipY ? -1 : 1);
       context.rotate((crop.turns * Math.PI) / 2);
       const w = crop.turns % 2 ? canvas.height : canvas.width;
       const h = crop.turns % 2 ? canvas.width : canvas.height;
@@ -144,6 +147,15 @@ async function encodeImage(
         canvas.width,
         canvas.height,
       );
+    }
+
+    adjustColors(context, crop.adjustments);
+    // Keep the confirmed white JPEG background neutral after color edits.
+    if (output === "image/jpeg" && crop.adjustments) {
+      context.resetTransform();
+      context.globalCompositeOperation = "destination-over";
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
     }
 
     for (const quality of qualities) {

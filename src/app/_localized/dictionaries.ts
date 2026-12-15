@@ -86,7 +86,7 @@ export const dictionaries = {
         {
           question: "How do I crop a photo to a square and keep it under 2 MB?",
           answer:
-            "Choose Crop, select 1:1 and drag the frame to position your subject. Select Apply, then choose 1.9 MB for a strict limit. Use Reset in the editor to restore the full photo.",
+            "Choose Edit, then Crop, select 1:1 and drag the frame to position your subject. Select Apply, then choose 1.9 MB for a strict limit. Use Reset in the editor to restore the full photo.",
         },
       ],
     },
@@ -188,7 +188,7 @@ export const dictionaries = {
           question:
             "Wie schneide ich ein Foto quadratisch zu und bleibe unter 2 MB?",
           answer:
-            "Wähle „Zuschneiden“ und dann 1:1. Verschiebe den Rahmen, bis der Ausschnitt passt. Wähle „Anwenden“ und stelle das Limit auf 1,9 MB. Mit „Zurücksetzen“ stellst du das ganze Bild wieder her.",
+            "Wähle „Bearbeiten“, dann „Zuschneiden“ und dann 1:1. Verschiebe den Rahmen, bis der Ausschnitt passt. Wähle „Anwenden“ und stelle das Limit auf 1,9 MB. Mit „Zurücksetzen“ stellst du das ganze Bild wieder her.",
         },
       ],
     },
@@ -295,7 +295,7 @@ export const dictionaries = {
           question:
             "Comment recadrer une photo au format carré et rester sous 2 Mo ?",
           answer:
-            "Choisissez « Recadrer », puis 1:1. Déplacez le cadre pour centrer le sujet. Sélectionnez « Appliquer » et fixez la limite à 1,9 Mo. Pour retrouver la photo entière, choisissez « Réinitialiser ».",
+            "Choisissez « Modifier », puis « Recadrer », puis 1:1. Déplacez le cadre pour centrer le sujet. Sélectionnez « Appliquer » et fixez la limite à 1,9 Mo. Pour retrouver la photo entière, choisissez « Réinitialiser ».",
         },
       ],
     },
@@ -396,7 +396,7 @@ export const dictionaries = {
         {
           question: "Come ritagliare una foto quadrata e restare sotto i 2 MB?",
           answer:
-            "Seleziona «Ritaglia» e scegli 1:1. Sposta il riquadro per centrare il soggetto, premi «Applica» e imposta il limite a 1,9 MB. Per tornare alla foto intera, premi «Ripristina».",
+            "Seleziona «Modifica», poi «Ritaglia» e scegli 1:1. Sposta il riquadro per centrare il soggetto, premi «Applica» e imposta il limite a 1,9 MB. Per tornare alla foto intera, premi «Ripristina».",
         },
       ],
     },
@@ -499,7 +499,7 @@ export const dictionaries = {
         {
           question: "¿Cómo recorto una foto cuadrada que pese menos de 2 MB?",
           answer:
-            "Pulsa «Recortar», elige 1:1 y mueve el marco para centrar el sujeto. Pulsa «Aplicar» y selecciona el límite de 1,9 MB. Para recuperar la foto completa, pulsa «Restablecer».",
+            "Pulsa «Editar» y luego «Recortar», elige 1:1 y mueve el marco para centrar el sujeto. Pulsa «Aplicar» y selecciona el límite de 1,9 MB. Para recuperar la foto completa, pulsa «Restablecer».",
         },
       ],
     },
@@ -602,7 +602,7 @@ export const dictionaries = {
           question:
             "Як обрізати фото до квадрата й зменшити файл до менш ніж 2 МБ?",
           answer:
-            "Натисни «Обрізати», вибери 1:1 і пересунь рамку, щоб у ній залишилася потрібна частина фото. Натисни «Застосувати» й вибери ліміт 1,9 МБ. Щоб повернути повний кадр, натисни «Скинути» в редакторі.",
+            "Натисни «Редагувати», потім «Обрізати», вибери 1:1 і пересунь рамку, щоб у ній залишилася потрібна частина фото. Натисни «Застосувати» й вибери ліміт 1,9 МБ. Щоб повернути повний кадр, натисни «Скинути» в редакторі.",
         },
       ],
     },

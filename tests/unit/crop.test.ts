@@ -1,6 +1,9 @@
+import { neutral } from "../../src/lib/image-processing/adjustments";
 import { it, expect } from "vitest";
 import {
   original,
+  flip,
+  sameCrop,
   fit,
   scaleFrame,
   rotate,
@@ -75,4 +78,22 @@ it("keeps the opposite corner fixed when dragging past it or outside rotated bou
     width: 520,
     height: 830,
   });
+});
+
+it("keeps the same source region through reflections, rotation and resizing", () => {
+  const region = fit(full, size, 220, 150, 150, 100);
+  const corrected = { ...region, adjustments: { ...neutral, contrast: 30 } };
+  for (const axis of ["flipX", "flipY"] as const) {
+    let frame = flip(corrected, size, axis);
+    expect(sameCrop(flip(frame, size, axis), corrected)).toBe(true);
+    for (let n = 0; n < 4; n++) {
+      frame = rotate(frame, size);
+      expect(sourceRect(frame, size)).toMatchObject(corrected);
+      expect(resizeCorner(frame, size, "nw", 1, 2).adjustments).toEqual(
+        corrected.adjustments,
+      );
+    }
+  }
+  expect(sameCrop(region, corrected)).toBe(false);
+  expect(sameCrop(region, { ...region, adjustments: neutral })).toBe(true);
 });
