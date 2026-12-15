@@ -5,12 +5,22 @@ type Copy = {
   photos: string;
   faq: string;
   title: string;
+  faqTitle: string;
+  pdfHeading: string;
+  cropPage: { question: string; answer: string };
   description: string;
   question: string;
   answer: string;
 };
 export const navigationCopy: Record<Locale, Copy> = {
   en: {
+    faqTitle: "Photo editing and PDF conversion FAQ",
+    pdfHeading: "Convert PDF pages to JPG or PNG",
+    cropPage: {
+      question: "How do I crop a PDF page before saving it as an image?",
+      answer:
+        "Import the page, choose Edit, then Crop. Drag the corners and choose Apply. Save the result as JPG or PNG. The original PDF stays unchanged.",
+    },
     menu: "Tools and help",
     photos: "Photos",
     faq: "FAQ",
@@ -22,6 +32,14 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Yes. Choose PDF → JPG / PNG and open a PDF without a password (up to 32 MiB). Select up to 20 pages, then import them. Save each image separately or download the finished batch as a ZIP. Your PDF stays on your device.",
   },
   de: {
+    faqTitle: "Häufige Fragen zu Fotos und PDF-Dateien",
+    pdfHeading: "PDF-Seiten in JPG oder PNG umwandeln",
+    cropPage: {
+      question:
+        "Wie schneide ich eine PDF-Seite vor dem Speichern als Bild zu?",
+      answer:
+        "Importiere die Seite und wähle „Bearbeiten“, dann „Zuschneiden“. Ziehe an den Ecken und wähle „Anwenden“. Speichere das Bild als JPG oder PNG. Die PDF bleibt unverändert.",
+    },
     menu: "Werkzeuge und Hilfe",
     photos: "Fotos",
     faq: "FAQ",
@@ -33,6 +51,14 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Ja. Wähle PDF → JPG / PNG und öffne eine PDF ohne Passwortschutz (bis zu 32 MiB). Wähle bis zu 20 Seiten aus und importiere sie. Speichere die Bilder einzeln oder zusammen als ZIP. Die PDF bleibt auf deinem Gerät.",
   },
   fr: {
+    faqTitle: "Questions sur les photos et les PDF",
+    pdfHeading: "Convertir des pages PDF en JPG ou PNG",
+    cropPage: {
+      question:
+        "Comment recadrer une page PDF avant de l’enregistrer en image ?",
+      answer:
+        "Importez la page, choisissez « Modifier », puis « Recadrer ». Faites glisser les coins et choisissez « Appliquer ». Enregistrez l’image en JPG ou PNG. Le PDF reste intact.",
+    },
     menu: "Outils et aide",
     photos: "Photos",
     faq: "FAQ",
@@ -44,6 +70,14 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Oui. Choisissez PDF → JPG / PNG et ouvrez un PDF sans mot de passe (32 Mio maximum). Sélectionnez jusqu’à 20 pages et importez-les. Enregistrez les images une par une ou dans une archive ZIP. Le PDF reste sur votre appareil.",
   },
   es: {
+    faqTitle: "Preguntas frecuentes sobre fotos y PDF",
+    pdfHeading: "Convertir páginas de PDF a JPG o PNG",
+    cropPage: {
+      question:
+        "¿Cómo recorto una página de PDF antes de guardarla como imagen?",
+      answer:
+        "Importa la página, elige «Editar» y luego «Recortar». Arrastra las esquinas y pulsa «Aplicar». Guarda la imagen en JPG o PNG. El PDF original queda intacto.",
+    },
     menu: "Herramientas y ayuda",
     photos: "Fotos",
     faq: "Ayuda",
@@ -55,6 +89,13 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Sí. Elige PDF → JPG / PNG y abre un PDF sin contraseña de hasta 32 MiB. Selecciona hasta 20 páginas e impórtalas. Guarda las imágenes por separado o descarga el lote completo en un ZIP. El PDF se queda en tu dispositivo.",
   },
   it: {
+    faqTitle: "Domande frequenti su foto e PDF",
+    pdfHeading: "Convertire pagine PDF in JPG o PNG",
+    cropPage: {
+      question: "Come ritaglio una pagina PDF prima di salvarla come immagine?",
+      answer:
+        "Importa la pagina, scegli «Modifica» e poi «Ritaglia». Trascina gli angoli e scegli «Applica». Salva l’immagine in JPG o PNG. Il PDF originale resta invariato.",
+    },
     menu: "Strumenti e assistenza",
     photos: "Foto",
     faq: "FAQ",
@@ -66,6 +107,13 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Sì. Scegli PDF → JPG / PNG e apri un PDF senza password fino a 32 MiB. Seleziona fino a 20 pagine e importale. Salva le immagini singolarmente o scaricale in un archivio ZIP. Il PDF rimane sul dispositivo.",
   },
   uk: {
+    faqTitle: "Запитання про фото й конвертацію PDF",
+    pdfHeading: "Як перетворити сторінки PDF на JPG чи PNG",
+    cropPage: {
+      question: "Як обрізати сторінку PDF перед збереженням як зображення?",
+      answer:
+        "Імпортуй сторінку, вибери «Редагувати», а потім «Обрізати». Перетягни кути рамки й натисни «Застосувати». Збережи зображення у форматі JPG чи PNG. Оригінал PDF залишиться без змін.",
+    },
     menu: "Інструменти й допомога",
     photos: "Фото",
     faq: "Питання",
