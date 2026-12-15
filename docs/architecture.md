@@ -21,11 +21,11 @@ Look in [src/components/ui/](../src/components/ui/) first for reusable UI. Add o
 
 The UI passes the original `File`, selected output type, and size limit in whole bytes to the browser module. The defaults are JPEG and 2,000,000 bytes. PNG and WebP use the same processing path. The module returns a verified `Blob`, a confirmation request, or a stable error code. The UI clears any previous download and cancels pending work when the file, format, or effective byte limit changes.
 
-### Crop history
+### Photo edit history
 
-Each selection entry owns a bounded preview (up to 1024 px on the long edge) and a history of integer rectangles and quarter turns in the oriented decode space. Duplicate filenames have independent entries. The editor keeps a draft until Apply. A new edit after Undo replaces the redo branch. No output bytes are stored in history.
+Each selection entry owns a bounded preview (up to 1024 px on the long edge) and a history of integer rectangles, quarter turns, mirror axes and color settings in the oriented decode space. Duplicate filenames have independent entries. The editor keeps a draft until Apply. A new edit after Undo replaces the redo branch. No output bytes are stored in history.
 
-An edit replaces the affected job and revokes its previous download URL. The queue ignores superseded jobs. Processing decodes the original file again, maps the rectangle back into the decoded bitmap, checks transparency in that area and renders the selected pixels at the requested rotation. Existing decode and byte limits apply.
+An edit replaces the affected job and revokes its previous download URL. The queue ignores superseded jobs. Processing decodes the original file again, maps the rectangle back into the decoded bitmap, checks transparency in that area and renders the selected pixels with the requested rotation and reflections. Preview and export share a color transform that processes strips of pixels while preserving alpha. JPEG background flattening follows color correction. Existing decode and byte limits apply.
 
 ### File flow
 

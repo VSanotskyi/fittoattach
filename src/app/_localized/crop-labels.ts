@@ -1,6 +1,15 @@
 import type { Locale } from "./locales";
 
 type Labels = {
+  edit: string;
+  adjust: string;
+  brightness: string;
+  contrast: string;
+  saturation: string;
+  warmth: string;
+  flipX: string;
+  flipY: string;
+  compare: string;
   crop: string;
   undo: string;
   redo: string;
@@ -17,6 +26,15 @@ type Labels = {
 };
 export const cropLabels: Record<Locale, Labels> = {
   en: {
+    edit: "Edit",
+    adjust: "Adjust",
+    brightness: "Brightness",
+    contrast: "Contrast",
+    saturation: "Saturation",
+    warmth: "Warmth",
+    flipX: "Flip horizontally",
+    flipY: "Flip vertically",
+    compare: "Hold to see the original",
     crop: "Crop",
     undo: "Undo",
     redo: "Redo",
@@ -32,6 +50,15 @@ export const cropLabels: Record<Locale, Labels> = {
     cancel: "Cancel",
   },
   de: {
+    edit: "Bearbeiten",
+    adjust: "Anpassen",
+    brightness: "Helligkeit",
+    contrast: "Kontrast",
+    saturation: "Sättigung",
+    warmth: "Wärme",
+    flipX: "Horizontal spiegeln",
+    flipY: "Vertikal spiegeln",
+    compare: "Gedrückt halten für das Original",
     crop: "Zuschneiden",
     undo: "Rückgängig",
     redo: "Wiederholen",
@@ -47,6 +74,15 @@ export const cropLabels: Record<Locale, Labels> = {
     cancel: "Abbrechen",
   },
   fr: {
+    edit: "Modifier",
+    adjust: "Réglages",
+    brightness: "Luminosité",
+    contrast: "Contraste",
+    saturation: "Saturation",
+    warmth: "Chaleur",
+    flipX: "Retourner horizontalement",
+    flipY: "Retourner verticalement",
+    compare: "Maintenir pour voir l’original",
     crop: "Recadrer",
     undo: "Annuler la modification",
     redo: "Rétablir",
@@ -62,6 +98,15 @@ export const cropLabels: Record<Locale, Labels> = {
     cancel: "Annuler",
   },
   it: {
+    edit: "Modifica",
+    adjust: "Regola",
+    brightness: "Luminosità",
+    contrast: "Contrasto",
+    saturation: "Saturazione",
+    warmth: "Calore",
+    flipX: "Rifletti in orizzontale",
+    flipY: "Rifletti in verticale",
+    compare: "Tieni premuto per vedere l’originale",
     crop: "Ritaglia",
     undo: "Annulla modifica",
     redo: "Ripeti",
@@ -77,6 +122,15 @@ export const cropLabels: Record<Locale, Labels> = {
     cancel: "Annulla",
   },
   es: {
+    edit: "Editar",
+    adjust: "Ajustes",
+    brightness: "Brillo",
+    contrast: "Contraste",
+    saturation: "Saturación",
+    warmth: "Calidez",
+    flipX: "Voltear horizontalmente",
+    flipY: "Voltear verticalmente",
+    compare: "Mantén pulsado para ver el original",
     crop: "Recortar",
     undo: "Deshacer",
     redo: "Rehacer",
@@ -92,6 +146,15 @@ export const cropLabels: Record<Locale, Labels> = {
     cancel: "Cancelar",
   },
   uk: {
+    edit: "Редагувати",
+    adjust: "Корекція",
+    brightness: "Яскравість",
+    contrast: "Контраст",
+    saturation: "Насиченість",
+    warmth: "Теплота",
+    flipX: "Віддзеркалити горизонтально",
+    flipY: "Віддзеркалити вертикально",
+    compare: "Утримуй, щоб побачити оригінал",
     crop: "Обрізати",
     undo: "Назад",
     redo: "Повторити",

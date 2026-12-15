@@ -19,9 +19,11 @@ Organic search comes first: intent, localized content, indexing, and measurement
 
 Photos are processed on the device. English is the default. German, French, Italian, Spanish, and Ukrainian each have a dedicated URL.
 
-## Cropping a photo
+## Editing a photo
 
-Select Crop on a photo to rotate it, pick an aspect ratio or drag any corner to adjust width and height independently. The opposite corner stays fixed. On small screens and touch devices you can also enter the width and height in pixels. Drag the frame or use the arrow keys (Shift moves ten pixels). With the frame focused, use Alt + arrow keys to resize from the bottom right. Pinch or use the zoom slider to change the frame size. The pixel readout describes the selection before compression.
+Select Edit on a photo. In Crop, rotate or mirror the photo, pick an aspect ratio or drag any corner to adjust width and height independently. The opposite corner stays fixed. On small screens and touch devices you can also enter the width and height in pixels. Drag the frame or use the arrow keys (Shift moves ten pixels). With the frame focused, use Alt + arrow keys to resize from the bottom right. Pinch or use the zoom slider to change the frame size. The pixel readout describes the selection before compression.
+
+Choose Adjust to change brightness, contrast, saturation and warmth on the selected region. Hold the eye button to see the original. Each slider drag adds one history step.
 
 Apply updates only that photo. Cancel or Escape discards the edits made since opening the editor. Undo and Redo work inside the editor and after applying. Reset restores the entire photo and can itself be undone. Each photo keeps its history across output format and size limit changes. Replacing the selection or leaving the page clears history.
 

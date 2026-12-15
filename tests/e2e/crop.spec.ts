@@ -48,12 +48,12 @@ test("keeps independent histories and original pixels for duplicate filenames", 
   await expect(rows).toHaveCount(2);
   const first = page
     .locator("li")
-    .filter({ has: button(page, "Crop") })
+    .filter({ has: button(page, "Edit") })
     .first();
   const links = page.locator("a[download]");
   const untouched = await links.last().getAttribute("href");
   const dialog = page.getByRole("dialog");
-  await button(first, "Crop").click();
+  await button(first, "Edit").click();
   await dialog.getByRole("radio", { name: "1:1", exact: true }).click();
   await button(dialog, "Rotate 90°").click();
   await button(dialog, "Apply").click();
@@ -67,7 +67,7 @@ test("keeps independent histories and original pixels for duplicate filenames", 
   await button(first, "Redo").click();
   await expect(links).toHaveCount(2);
   expect(await dimensions(links.first())).toEqual([120, 120]);
-  await button(rows.last(), "Crop").click();
+  await button(rows.last(), "Edit").click();
   await button(dialog, "Rotate 90°").click();
   await button(dialog, "Apply").click();
   await expect(links).toHaveCount(2);
@@ -88,7 +88,7 @@ test("only checks transparency inside the selected area", async ({ page }) => {
     .locator("input[type=file]")
     .setInputFiles(await sample(page, true));
   await expect(button(page, "Use white background")).toBeVisible();
-  await button(page, "Crop").click();
+  await button(page, "Edit").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("radio", { name: "1:1", exact: true }).click();
   const area = dialog.getByRole("group", { name: "Crop area" });
@@ -105,16 +105,12 @@ test("resizes from each corner and records one undo step per drag", async ({
 }) => {
   await page.goto("/");
   await page.locator("input[type=file]").setInputFiles(await sample(page));
-  await button(page, "Crop").click();
+  await button(page, "Edit").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
-  await expect(dialog.getByRole("radio")).toHaveText([
-    "1:1",
-    "4:5",
-    "3:4",
-    "4:3",
-    "16:9",
-  ]);
+  await expect(
+    dialog.locator('[data-slot="toggle-group"]').last().getByRole("radio"),
+  ).toHaveText(["1:1", "4:5", "3:4", "4:3", "16:9"]);
   await dialog.getByRole("radio", { name: "1:1", exact: true }).click();
   await expect(dialog).toContainText("120 × 120 px");
   await button(dialog, "Reset").click();
@@ -156,7 +152,7 @@ test.describe("mobile crop", () => {
   }) => {
     await page.goto("/");
     await page.locator("input[type=file]").setInputFiles(await sample(page));
-    await button(page, "Crop").tap();
+    await button(page, "Edit").tap();
     const dialog = page.getByRole("dialog");
     const width = dialog.getByLabel("Width (px)"),
       height = dialog.getByLabel("Height (px)");
@@ -197,7 +193,7 @@ test.describe("mobile crop", () => {
   }) => {
     await page.goto("/");
     await page.locator("input[type=file]").setInputFiles(await sample(page));
-    await button(page, "Crop").tap();
+    await button(page, "Edit").tap();
     const dialog = page.getByRole("dialog");
     const area = dialog.getByRole("group", { name: "Crop area" });
     const box = await area.boundingBox();
@@ -231,13 +227,13 @@ test.describe("mobile crop", () => {
     await button(dialog, "Apply").tap();
     expect(await dimensions(page.locator("a[download]"))).toEqual([120, 60]);
   });
-  for (const [path, crop, apply] of [
-    ["/", "Crop", "Apply"],
-    ["/uk/", "Обрізати", "Застосувати"],
-    ["/fr/", "Recadrer", "Appliquer"],
-    ["/it/", "Ritaglia", "Applica"],
-    ["/de/", "Zuschneiden", "Anwenden"],
-    ["/es/", "Recortar", "Aplicar"],
+  for (const [path, edit, apply, adjust] of [
+    ["/", "Edit", "Apply", "Adjust"],
+    ["/uk/", "Редагувати", "Застосувати", "Корекція"],
+    ["/fr/", "Modifier", "Appliquer", "Réglages"],
+    ["/it/", "Modifica", "Applica", "Regola"],
+    ["/de/", "Bearbeiten", "Anwenden", "Anpassen"],
+    ["/es/", "Editar", "Aplicar", "Ajustes"],
   ]) {
     test(`applies a crop and cancels the next edit at ${path}`, async ({
       page,
@@ -246,8 +242,11 @@ test.describe("mobile crop", () => {
       await page.locator("input[type=file]").setInputFiles(await sample(page));
       const dialog = page.getByRole("dialog"),
         download = page.locator("a[download]");
-      await button(page, crop).tap();
-      const ratios = dialog.getByRole("radio");
+      await button(page, edit).tap();
+      const ratios = dialog
+        .locator('[data-slot="toggle-group"]')
+        .last()
+        .getByRole("radio");
       await expect(ratios).toHaveCount(5);
       expect(
         await ratios.evaluateAll(
@@ -263,8 +262,41 @@ test.describe("mobile crop", () => {
       await button(dialog, apply).tap();
       expect(await dimensions(download)).toEqual([120, 120]);
       const url = await download.getAttribute("href");
-      await button(page, crop).tap();
+      await button(page, edit).tap();
       await dialog.getByRole("radio", { name: "3:4", exact: true }).tap();
+      await dialog.getByRole("radio", { name: adjust }).tap();
+      await expect(dialog.getByRole("slider")).toHaveCount(4);
+      await dialog.getByRole("slider").last().press("End");
+      await expect(dialog.locator("canvas")).toBeVisible();
+      const checkLayout = async () => {
+        await expect(dialog.getByRole("heading")).toHaveText(edit);
+        expect(
+          await dialog
+            .getByRole("heading")
+            .evaluate(
+              (el) =>
+                el.clientHeight <=
+                parseFloat(getComputedStyle(el).lineHeight) + 1,
+            ),
+        ).toBe(true);
+        const sliders = await dialog
+          .getByRole("slider")
+          .evaluateAll((items) =>
+            items.map(
+              (el) =>
+                el.closest('[data-slot="slider"]')!.getBoundingClientRect()
+                  .left,
+            ),
+          );
+        expect(new Set(sliders).size).toBe(1);
+        expect(
+          await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth),
+        ).toBe(true);
+      };
+      await checkLayout();
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await checkLayout();
+      await page.setViewportSize({ width: 320, height: 680 });
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
       await expect(download).toHaveAttribute("href", url!);
@@ -275,4 +307,54 @@ test.describe("mobile crop", () => {
       ).toBe(true);
     });
   }
+});
+
+test("mirrors and adjusts the exported PNG, and undoes a whole drag", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(await sample(page, true));
+  await page.getByRole("combobox", { name: "Output format" }).click();
+  await page.getByRole("option", { name: "PNG", exact: true }).click();
+  await button(page, "Edit").click();
+  const dialog = page.getByRole("dialog");
+  await button(dialog, "Flip horizontally").click();
+
+  await dialog.getByRole("radio", { name: "Adjust" }).click();
+  const slider = dialog.getByRole("slider", { name: "Brightness" });
+  const box = (await slider.boundingBox())!;
+  await slider.hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 45, box.y + box.height / 2, {
+    steps: 6,
+  });
+  await page.mouse.up();
+  await expect(slider).not.toHaveAttribute("aria-valuenow", "0");
+  await button(dialog, "Undo").click();
+  await expect(slider).toHaveAttribute("aria-valuenow", "0");
+  await button(dialog, "Redo").click();
+  await slider.press("End");
+  const compare = button(dialog, "Hold to see the original");
+  await compare.hover();
+  await page.mouse.down();
+  await expect(dialog.locator("img")).toBeVisible();
+  await page.mouse.up();
+  await expect(dialog.locator("canvas")).toBeVisible();
+  await button(dialog, "Apply").click();
+  const link = page.locator("a[download]");
+  await expect(link).toBeVisible();
+  const pixels = await link.evaluate(async (el) => {
+    const blob = await (await fetch((el as HTMLAnchorElement).href)).blob();
+    const bitmap = await createImageBitmap(blob);
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return [10, 210].map((x) => Array.from(ctx.getImageData(x, 10, 1, 1).data));
+  });
+  expect(pixels).toEqual([
+    [0, 0, 0, 0],
+    [255, 128, 128, 255],
+  ]);
 });
