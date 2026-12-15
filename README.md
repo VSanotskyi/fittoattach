@@ -1,6 +1,26 @@
 # Fit to Attach
 
-A browser tool that compresses and converts photos to meet online form requirements. Photos are processed on the device.
+[Fit to Attach](https://fittoattach.com/) compresses photos for online forms and converts [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/) and [WebP](https://fittoattach.com/webp-to-jpg/) to JPEG. Photos stay on your device. You can crop, rotate and adjust each photo before saving.
+
+**Use the app in your language**
+
+[English](https://fittoattach.com/) · [Deutsch](https://fittoattach.com/de/) · [Français](https://fittoattach.com/fr/) · [Italiano](https://fittoattach.com/it/) · [Español](https://fittoattach.com/es/) · [Українська](https://fittoattach.com/uk/)
+
+## Which file size should I choose?
+
+Use the largest file size the form accepts to preserve detail. If the form says **less than 2 MB**, use the 1.9 MB shortcut. For a batch of up to 20 photos the limit applies to each file separately.
+
+A file can meet a byte limit and still be too small in pixels. Here is what happened when we compressed the same 10,498,543-byte synthetic JPEG (1,600 × 2,400 px) at five limits.
+
+| Maximum file size                                          | Saved JPEG (bytes) | Dimensions (px) |
+| ---------------------------------------------------------- | -----------------: | --------------: |
+| [100 KB](https://fittoattach.com/compress-image-to-100kb/) |             91,085 |       379 × 569 |
+| [200 KB](https://fittoattach.com/compress-image-to-200kb/) |            159,992 |       506 × 759 |
+| [500 KB](https://fittoattach.com/compress-image-to-500kb/) |            498,654 |     900 × 1,350 |
+| [1 MB](https://fittoattach.com/compress-image-to-1mb/)     |            882,419 |   1,200 × 1,800 |
+| [2 MB](https://fittoattach.com/)                           |          1,963,983 |   1,600 × 2,400 |
+
+For a form requiring at least 600 pixels in height, the 100 KB version of this example falls short. The 200 KB version meets that requirement if the form allows it. Check the actual dimensions of your saved photo. Results depend on the image and browser. See the [test method and browser version](docs/seo.md#measured-examples).
 
 ## Development
 
