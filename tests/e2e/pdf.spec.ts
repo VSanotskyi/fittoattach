@@ -1,3 +1,4 @@
+import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { unzipSync } from "fflate";
@@ -48,7 +49,7 @@ test("imports selected pages locally, edits a page and archives the latest PNG f
   expect(requests.some((url) => url.includes("/pdfjs/"))).toBe(false);
   await (await openPicker(page)).setInputFiles(sample(3));
   const dialog = page.getByRole("dialog");
-  await page.getByRole("button", { name: "Page 2" }).click();
+  await page.getByRole("button", { name: "Page 2", exact: true }).click();
   await page.getByRole("radio", { name: "PNG" }).click();
   await page.getByRole("button", { name: "Import (2)" }).click();
   const links = page.locator("a[download]");
@@ -85,9 +86,13 @@ for (const locale of supportedLocales) {
       const input = await openPicker(page);
       await input.setInputFiles(sample(5));
       const picker = page.locator("main");
-      await picker.getByRole("button", { name: t.page + " 5" }).click();
+      await picker
+        .getByRole("button", { name: t.page + " 5", exact: true })
+        .click();
       await picker.getByRole("button", { name: t.none, exact: true }).click();
-      await picker.getByRole("button", { name: t.page + " 2" }).click();
+      await picker
+        .getByRole("button", { name: t.page + " 2", exact: true })
+        .click();
       expect(
         await picker.locator("button[aria-pressed]").evaluateAll((items) => {
           const boxes = items.map((item) => item.getBoundingClientRect());
@@ -99,6 +104,23 @@ for (const locale of supportedLocales) {
       expect(
         await picker.evaluate((el) => el.scrollWidth <= el.clientWidth),
       ).toBe(true);
+      const photo = dictionaries[locale].photo;
+      await picker
+        .getByRole("button", {
+          name: photo.openPreview.replace("{photo}", t.page + " 2"),
+          exact: true,
+        })
+        .click();
+      const preview = page.getByRole("dialog");
+      await expect(
+        preview.getByRole("button", { name: t.zoomIn, exact: true }),
+      ).toBeEnabled();
+      expect(
+        await preview.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await preview
+        .getByRole("button", { name: photo.closePreview, exact: true })
+        .click();
       await picker.getByRole("button", { name: t.apply + " (1)" }).click();
       const link = page.locator('a[download="page-002.jpg"]');
       await expect(link).toBeVisible();
@@ -148,7 +170,7 @@ test("rejects invalid PDF and keeps existing result on cancel", async ({
   );
   await input.setInputFiles(sample(21));
   await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("button", { name: "Page 21" }).click();
+  await page.getByRole("button", { name: "Page 21", exact: true }).click();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(link).toHaveAttribute("href", url!);
   const popup = page.waitForEvent("popup");
@@ -252,4 +274,106 @@ test("retains individual page downloads and retries after a ZIP read fails", asy
   await save.click();
   expect((await retry).suggestedFilename()).toBe("fit-to-attach.zip");
   await expect(alert).toHaveCount(0);
+});
+
+test.describe("full-screen PDF reading", () => {
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true });
+  test("pinches and pans an unselected page without changing the document or format", async ({
+    page,
+  }) => {
+    await page.goto("/pdf/");
+    await (await openPicker(page)).setInputFiles(sample(2));
+    const toggle = page.getByRole("button", { name: "Page 2", exact: true });
+    await toggle.tap();
+    await page.getByRole("radio", { name: "PNG" }).tap();
+    const trigger = page.getByRole("button", { name: "Open preview: Page 2" });
+    await trigger.tap();
+    const dialog = page.getByRole("dialog", { name: "Page 2" });
+    await expect(dialog).toBeVisible();
+    expect(await dialog.boundingBox()).toMatchObject({
+      x: 0,
+      y: 0,
+      width: 375,
+      height: 667,
+    });
+    const image = dialog.getByRole("img");
+    await expect(image).toHaveJSProperty("naturalWidth", 2048);
+    const src = await image.getAttribute("src");
+    const session = await page.context().newCDPSession(page);
+    async function touch(
+      type: "touchStart" | "touchMove" | "touchEnd",
+      ...xs: number[]
+    ) {
+      await session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: xs.map((x, id) => ({ x, y: 320, id })),
+      });
+    }
+    await touch("touchStart", 140, 240);
+    await touch("touchMove", 90, 290);
+    await touch("touchEnd");
+    await expect(dialog.locator("output")).toHaveText("200%");
+    const zoomed = await image.boundingBox();
+    expect(zoomed!.width).toBeCloseTo(750);
+    await touch("touchStart", 200);
+    await touch("touchMove", 120);
+    await touch("touchEnd");
+    await expect
+      .poll(async () => (await image.boundingBox())!.x)
+      .toBeLessThan(zoomed!.x - 50);
+    await dialog.getByRole("button", { name: "Fit page" }).tap();
+    await expect(dialog.locator("output")).toHaveText("100%");
+    await dialog.getByRole("button", { name: "Close preview" }).tap();
+    await expect(trigger).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByRole("radio", { name: "PNG" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(
+      page.getByRole("button", { name: "Import (1)" }),
+    ).toBeEnabled();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async (url) =>
+            fetch(url).then(
+              () => true,
+              () => false,
+            ),
+          src!,
+        ),
+      )
+      .toBe(false);
+  });
+
+  test("shows the actual converted files for a single page and a batch", async ({
+    page,
+  }) => {
+    await page.goto("/pdf/");
+    for (const count of [1, 2]) {
+      await (await openPicker(page)).setInputFiles(sample(count));
+      await page.getByRole("button", { name: "Import (" + count + ")" }).tap();
+      const link = page.locator('a[download="page-001.jpg"]');
+      await expect(link).toBeVisible();
+      const url = await link.getAttribute("href");
+      await page
+        .getByRole("button", {
+          name:
+            "Open preview: " + (count === 1 ? "Ready JPEG" : "page-001.jpg"),
+        })
+        .tap();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByRole("img")).toHaveAttribute("src", url!);
+      await dialog.getByRole("button", { name: "Zoom in" }).tap();
+      await expect(dialog.locator("output")).toHaveText("150%");
+      await dialog.getByRole("button", { name: "Zoom out" }).tap();
+      await expect(dialog.locator("output")).toHaveText("100%");
+      await page.keyboard.press("Escape");
+      await expect(link).toBeVisible();
+      expect(
+        await page.evaluate(async (src) => (await fetch(src)).ok, url!),
+      ).toBe(true);
+    }
+  });
 });

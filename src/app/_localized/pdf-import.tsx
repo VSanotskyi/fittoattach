@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { FileText, Check } from "lucide-react";
+import { PdfPreview } from "./pdf-preview";
+import type { Dictionary } from "./dictionaries";
+import { FileText, Check, Fullscreen } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
@@ -17,7 +19,7 @@ import type { Locale } from "./locales";
 
 type ImportProps = {
   locale: Locale;
-  cancel: string;
+  text: Dictionary["photo"];
   replacing: boolean;
   pending: boolean;
   onStart: () => void;
@@ -29,7 +31,7 @@ export function PdfImport({
   pending,
   onStart,
   locale,
-  cancel,
+  text,
   replacing,
   onImport,
   close,
@@ -241,26 +243,47 @@ export function PdfImport({
               const value = String(start + i);
               const checked = selection.includes(value);
               return (
-                <ToggleGroupItem
-                  key={value}
-                  value={value}
-                  disabled={
-                    !!busy || (!checked && selection.length >= pageLimit)
-                  }
-                  className="min-w-0 flex-col"
-                  aria-label={t.page + " " + value}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element -- Local page preview */}
-                  <img
-                    src={src}
-                    alt=""
-                    className="h-24 w-full object-contain"
-                  />
-                  <span className="flex items-center gap-1">
-                    {checked && <Check />}
-                    {value}
-                  </span>
-                </ToggleGroupItem>
+                <div className="relative min-w-0" key={value}>
+                  <ToggleGroupItem
+                    value={value}
+                    disabled={
+                      !!busy || (!checked && selection.length >= pageLimit)
+                    }
+                    className="w-full min-w-0 flex-col"
+                    aria-label={t.page + " " + value}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- Local page preview */}
+                    <img
+                      src={src}
+                      alt=""
+                      className="h-24 w-full object-contain"
+                    />
+                    <span className="flex min-h-9 w-full items-center gap-1">
+                      {checked && <Check />}
+                      {value}
+                    </span>
+                  </ToggleGroupItem>
+                  <PdfPreview
+                    source={{ pdf, number: start + i }}
+                    label={t.page + " " + value}
+                    text={text}
+                    locale={locale}
+                  >
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-touch"
+                      disabled={!!busy}
+                      className="absolute bottom-1 right-1"
+                      aria-label={text.openPreview.replace(
+                        "{photo}",
+                        t.page + " " + value,
+                      )}
+                    >
+                      <Fullscreen aria-hidden />
+                    </Button>
+                  </PdfPreview>
+                </div>
               );
             })}
           </ToggleGroup>
@@ -277,7 +300,7 @@ export function PdfImport({
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" size="touch" onClick={close}>
-              {cancel}
+              {text.cancel}
             </Button>
             {pdf && !error && (
               <Button
