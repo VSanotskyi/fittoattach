@@ -1,3 +1,4 @@
+import { PdfPreview } from "./pdf-preview";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Fullscreen, LoaderCircle, X } from "lucide-react";
@@ -25,6 +26,7 @@ type PreviewState =
   | { status: "ready"; result: PreviewPhoto };
 
 export function PhotoPreview({
+  pdf,
   original,
   state,
   outputFormat,
@@ -32,6 +34,7 @@ export function PhotoPreview({
   text,
   locale,
 }: {
+  pdf: boolean;
   original: PreviewPhoto;
   state: PreviewState;
   outputFormat: string;
@@ -40,59 +43,71 @@ export function PhotoPreview({
   locale: Locale;
 }) {
   function photoCard(label: string, photo?: PreviewPhoto, format?: string) {
+    const trigger = photo?.thumbnail && (
+      <Button
+        type="button"
+        variant="preview"
+        size="preview"
+        aria-label={text.openPreview.replace("{photo}", label)}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- Local image URL */}
+        <img
+          src={photo.thumbnail}
+          alt=""
+          decoding="async"
+          className="size-full object-contain"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute top-2 right-2 grid size-7 place-items-center rounded-md bg-background text-foreground"
+        >
+          <Fullscreen className="size-4" aria-hidden="true" />
+        </span>
+      </Button>
+    );
     return (
       <Card size="sm" className="min-w-0 gap-1.5 p-2 [overflow-wrap:anywhere]">
         <h3 className="font-semibold">{label}</h3>
-        {photo?.thumbnail ? (
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                type="button"
-                variant="preview"
-                size="preview"
-                aria-label={text.openPreview.replace("{photo}", label)}
+        {photo && trigger ? (
+          pdf ? (
+            <PdfPreview
+              source={{ url: photo.previewUrl ?? photo.url }}
+              label={label}
+              text={text}
+              locale={locale}
+            >
+              {trigger}
+            </PdfPreview>
+          ) : (
+            <Dialog>
+              <DialogTrigger asChild>{trigger}</DialogTrigger>
+              <DialogContent
+                aria-describedby={undefined}
+                className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-auto sm:max-w-3xl"
               >
+                <div className="flex items-center justify-between gap-2">
+                  <DialogTitle className="wrap-anywhere">{label}</DialogTitle>
+                  <DialogClose asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-touch"
+                      aria-label={text.closePreview}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  </DialogClose>
+                </div>
                 {/* eslint-disable-next-line @next/next/no-img-element -- Local image URL */}
                 <img
-                  src={photo.thumbnail}
-                  alt=""
+                  src={photo.previewUrl ?? photo.url}
+                  alt={label}
                   decoding="async"
-                  className="size-full object-contain"
+                  className="mx-auto max-h-[70dvh] max-w-full object-contain"
                 />
-                <span
-                  aria-hidden="true"
-                  className="absolute top-2 right-2 grid size-7 place-items-center rounded-md bg-background text-foreground"
-                >
-                  <Fullscreen className="size-4" aria-hidden="true" />
-                </span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent
-              aria-describedby={undefined}
-              className="max-h-[calc(100dvh-2rem)] grid-cols-[minmax(0,1fr)] overflow-auto sm:max-w-3xl"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <DialogTitle className="wrap-anywhere">{label}</DialogTitle>
-                <DialogClose asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-touch"
-                    aria-label={text.closePreview}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </DialogClose>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element -- Local image URL */}
-              <img
-                src={photo.previewUrl ?? photo.url}
-                alt={label}
-                decoding="async"
-                className="mx-auto max-h-[70dvh] max-w-full object-contain"
-              />
-            </DialogContent>
-          </Dialog>
+              </DialogContent>
+            </Dialog>
+          )
         ) : (
           <div className="grid h-24 place-items-center rounded-lg bg-muted p-1 text-center text-xs text-muted-foreground sm:h-32">
             {state.status === "processing" && !photo && (

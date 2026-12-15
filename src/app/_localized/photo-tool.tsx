@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Image as ImageIcon } from "lucide-react";
+import { Fullscreen, Image as ImageIcon } from "lucide-react";
 import { HasLocalFiles } from "./workspace-link";
 import { localePath } from "./locales";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
@@ -28,6 +28,7 @@ import type { Locale } from "./locales";
 import { formatSize } from "./format-size";
 import { PhotoPreview } from "./photo-preview";
 
+import { PdfPreview } from "./pdf-preview";
 import { PdfImport } from "./pdf-import";
 import { SavePages } from "./save-pages";
 import { CropControls } from "./crop-editor";
@@ -238,7 +239,7 @@ function PhotoCard({
         <PdfImport
           key={revision}
           locale={locale}
-          cancel={text.cancel}
+          text={text}
           replacing={entries.length > 0}
           pending={pending}
           onStart={() => setPending(true)}
@@ -406,6 +407,7 @@ function PhotoCard({
           )}
           {original && state && (
             <PhotoPreview
+              pdf={pdf}
               key={original.url}
               original={original}
               state={
@@ -525,6 +527,23 @@ function PhotoCard({
                 const status = entry.state;
                 const result =
                   status.status === "ready" ? status.result : undefined;
+                const thumbnail = entry.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- Bounded local thumbnail
+                  <img
+                    src={entry.thumbnail}
+                    alt=""
+                    decoding="async"
+                    className="size-full object-contain"
+                  />
+                ) : (
+                  <ImageIcon
+                    aria-hidden="true"
+                    className="size-5 text-muted-foreground"
+                  />
+                );
+                const filename =
+                  entry.file.name.replace(/\.[^.]+$/, "") || "fit-to-attach";
+                const download = filename + "." + outputExtensions[output];
                 const originalSize =
                   status.status === "unchanged" ? entry.file.size : undefined;
                 const size = result?.size ?? originalSize;
@@ -539,22 +558,33 @@ function PhotoCard({
                     key={entry.id}
                     className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center"
                   >
-                    <div className="grid size-12 grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-md bg-muted">
-                      {entry.thumbnail ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- Bounded local thumbnail
-                        <img
-                          src={entry.thumbnail}
-                          alt=""
-                          decoding="async"
-                          className="size-full object-contain"
-                        />
-                      ) : (
-                        <ImageIcon
-                          aria-hidden="true"
-                          className="size-5 text-muted-foreground"
-                        />
-                      )}
-                    </div>
+                    {entry.pdfPage && result ? (
+                      <PdfPreview
+                        source={{ url: result.url }}
+                        label={download}
+                        text={text}
+                        locale={locale}
+                      >
+                        <Button
+                          variant="preview"
+                          className="relative size-12 overflow-hidden"
+                          size="icon-touch"
+                          aria-label={text.openPreview.replace(
+                            "{photo}",
+                            download,
+                          )}
+                        >
+                          {thumbnail}
+                          <span className="absolute right-0 bottom-0 rounded-sm bg-background p-0.5">
+                            <Fullscreen aria-hidden />
+                          </span>
+                        </Button>
+                      </PdfPreview>
+                    ) : (
+                      <div className="grid size-12 grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-md bg-muted">
+                        {thumbnail}
+                      </div>
+                    )}
                     <div className="min-w-0 text-sm wrap-anywhere">
                       <BatchFilename name={entry.file.name} />
                       <p
@@ -590,7 +620,7 @@ function PhotoCard({
                             "{file}",
                             entry.file.name,
                           )}
-                          download={`${entry.file.name.replace(/\.[^.]+$/, "") || "fit-to-attach"}.${outputExtensions[output]}`}
+                          download={download}
                         >
                           {text.batchSave}
                         </a>

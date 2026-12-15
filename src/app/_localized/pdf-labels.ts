@@ -2,6 +2,9 @@ import type { Locale } from "./locales";
 
 const en = {
   choose: "Choose PDF",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  fit: "Fit page",
   hint: "Up to 32 MiB. Pick up to 20 pages. The PDF stays on this device.",
   replace: "Importing will replace your current images and edits.",
   page: "Page",
@@ -22,6 +25,9 @@ export const pdfLabels: Record<Locale, typeof en> = {
   en,
   de: {
     choose: "PDF auswählen",
+    zoomIn: "Vergrößern",
+    zoomOut: "Verkleinern",
+    fit: "Ganze Seite anzeigen",
     hint: "Bis zu 32 MiB. Wähle bis zu 20 Seiten aus. Die PDF bleibt auf diesem Gerät.",
     replace: "Der Import ersetzt die aktuellen Bilder und Änderungen.",
     page: "Seite",
@@ -40,6 +46,9 @@ export const pdfLabels: Record<Locale, typeof en> = {
   },
   es: {
     choose: "Elegir PDF",
+    zoomIn: "Acercar",
+    zoomOut: "Alejar",
+    fit: "Ajustar a la página",
     hint: "Hasta 32 MiB. Elige hasta 20 páginas. El PDF se queda en este dispositivo.",
     replace: "La importación sustituirá las imágenes y los cambios actuales.",
     page: "Página",
@@ -58,6 +67,9 @@ export const pdfLabels: Record<Locale, typeof en> = {
   },
   fr: {
     choose: "Choisir un PDF",
+    zoomIn: "Zoom avant",
+    zoomOut: "Zoom arrière",
+    fit: "Afficher la page entière",
     hint: "32 Mio maximum. Sélectionnez jusqu’à 20 pages. Le PDF reste sur cet appareil.",
     replace: "L’importation remplacera vos images et modifications actuelles.",
     page: "Page",
@@ -77,6 +89,9 @@ export const pdfLabels: Record<Locale, typeof en> = {
   },
   it: {
     choose: "Scegli PDF",
+    zoomIn: "Aumenta zoom",
+    zoomOut: "Riduci zoom",
+    fit: "Adatta alla pagina",
     hint: "Massimo 32 MiB. Seleziona fino a 20 pagine. Il PDF rimane sul dispositivo.",
     replace: "L’importazione sostituirà le immagini e le modifiche attuali.",
     page: "Pagina",
@@ -95,6 +110,9 @@ export const pdfLabels: Record<Locale, typeof en> = {
   },
   uk: {
     choose: "Вибрати PDF",
+    zoomIn: "Збільшити",
+    zoomOut: "Зменшити",
+    fit: "Показати всю сторінку",
     hint: "До 32 МіБ. Вибери до 20 сторінок. PDF залишається на цьому пристрої.",
     replace: "Імпорт замінить поточні зображення та їхні зміни.",
     page: "Сторінка",
