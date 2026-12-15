@@ -1,3 +1,4 @@
+import { compressCopy } from "./compress-copy";
 import {
   Sidebar,
   SidebarProvider,
@@ -7,7 +8,14 @@ import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
 
-import { Scaling, Images, FilePlus2, FileText, CircleHelp } from "lucide-react";
+import {
+  FileDown,
+  Scaling,
+  Images,
+  FilePlus2,
+  FileText,
+  CircleHelp,
+} from "lucide-react";
 import { navigationCopy } from "./navigation-copy";
 import { dictionaries } from "./dictionaries";
 import { LanguageNavigation } from "./language-navigation";
@@ -26,7 +34,8 @@ export function SiteHeader({
   const pdf = task === "pdf";
   const create = task === "images-to-pdf";
   const resize = task === "resize-image";
-  const photos = !resize && !create && !pdf && !faq;
+  const compress = task === "compress-pdf";
+  const photos = !compress && !resize && !create && !pdf && !faq;
   return (
     <SidebarProvider>
       <header className="relative z-10 border-b border-border/60 bg-background">
@@ -78,6 +87,16 @@ export function SiteHeader({
                 >
                   <FilePlus2 data-icon="inline-start" />
                   <span>{imagesCopy[locale].menu}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={compress}>
+                <WorkspaceLink
+                  href={localePath(locale, "compress-pdf")}
+                  title={compressCopy[locale].menu}
+                  aria-current={compress ? "page" : undefined}
+                >
+                  <FileDown data-icon="inline-start" />
+                  <span>{compressCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={faq}>

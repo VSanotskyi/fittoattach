@@ -12,16 +12,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectGroup,
-  SelectValue,
-} from "@/components/ui/select";
+import { Choice } from "./choice";
 import { imagesToPdf, pageBudget, type Layout } from "@/lib/images-to-pdf";
 import { pageLimit } from "@/lib/pdf-pages";
 import { HasLocalFiles } from "./workspace-link";
@@ -36,38 +28,6 @@ import type { Locale } from "./locales";
 
 type Labels = { locale: Locale; text: Dictionary["photo"] };
 type Entries = ReturnType<typeof usePhotoBatch>["entries"];
-
-function Choice<T extends string>({
-  label,
-  value,
-  options,
-  change,
-}: {
-  label: string;
-  value: T;
-  options: Record<T, string>;
-  change: (v: T) => void;
-}) {
-  return (
-    <Field>
-      <FieldLabel>{label}</FieldLabel>
-      <Select value={value} onValueChange={(v) => change(v as T)}>
-        <SelectTrigger aria-label={label} className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {Object.entries<string>(options).map(([key, name]) => (
-              <SelectItem key={key} value={key}>
-                {name}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-    </Field>
-  );
-}
 
 function Result({
   entries,

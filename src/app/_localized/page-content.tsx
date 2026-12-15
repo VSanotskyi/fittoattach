@@ -1,3 +1,4 @@
+import { CompressTool } from "./compress-tool";
 import { resizeGuide } from "./resize-guide";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
@@ -44,8 +45,17 @@ export function PageContent({
   task,
 }: {
   locale: Locale;
-  task?: Tool | "resize-image" | "pdf" | "images-to-pdf";
+  task?: Tool | "compress-pdf" | "resize-image" | "pdf" | "images-to-pdf";
 }) {
+  if (task === "compress-pdf")
+    return (
+      <CompressTool
+        locale={locale}
+        text={dictionaries[locale].photo}
+        header={<SiteHeader locale={locale} task={task} />}
+        help={<HelpLink locale={locale} topic={task} />}
+      />
+    );
   if (task === "images-to-pdf")
     return (
       <ImagesTool
@@ -140,7 +150,8 @@ function HelpLink({
   topic,
 }: {
   locale: Locale;
-  topic: Tool | "resize-image" | "images-to-pdf" | "home" | "pdf";
+  topic:
+    Tool | "compress-pdf" | "resize-image" | "images-to-pdf" | "home" | "pdf";
 }) {
   return (
     <Button asChild variant="link" size="touch" className="mt-4 max-w-full">

@@ -1,3 +1,4 @@
+import { compressCopy } from "./compress-copy";
 import { resizeCopy } from "./resize-copy";
 import { resizeGuide } from "./resize-guide";
 import { imagesCopy } from "./images-copy";
@@ -25,6 +26,8 @@ function pageCopy(locale: Locale, task?: Destination) {
         title: nav.pdfTitle,
         description: nav.pdfDescription,
       };
+    case "compress-pdf":
+      return { ...compressCopy[locale], heading: compressCopy[locale].title };
     case "images-to-pdf":
       return { ...imagesCopy[locale], heading: imagesCopy[locale].title };
     case "resize-image":

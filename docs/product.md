@@ -64,3 +64,9 @@ ZIP for ordinary photo batches, per-file output settings, SVG, RAW, portal-speci
 - On a real iPhone, complete the full flow: choose a photo, process and save it, then find and attach the result in a test form. Repeat the basic flow in a desktop browser.
 - The output has the requested MIME type, the matching extension, and a size no greater than the limit. A large portrait stays upright, small text remains readable, and the page stays responsive.
 - Unsupported, unreadable, and over-limit files produce clear errors. Neither the file nor its name is sent over the network.
+
+## Compress PDF
+
+Choose a local PDF of up to 32 MiB and 20 pages at /compress-pdf/. Lossless keeps the embedded images intact. Balanced and Strong also try to recompress eligible RGB JPEGs and may soften small print. Switch modes to retry with the original. The result includes the before and after sizes, savings and a full-screen preview with zoom. Inspect important details before saving. An already optimized PDF may not shrink.
+
+The tool checks page count and extracted text before offering a smaller file. This check cannot guarantee identical rendering or interactive behavior. Keep the original. Password-protected and digitally signed documents are unsupported.

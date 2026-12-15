@@ -53,3 +53,7 @@ The ZIP action loads fflate on demand and stores the already encoded images with
 ## Local PDF creation
 
 The images-to-PDF tool reuses the cancellable photo queue. It always re-encodes JPEGs so orientation is applied and source metadata and arbitrary input bytes are excluded. The PDF 1.4 writer in `src/lib/images-to-pdf.ts` embeds these JPEG streams without a second compression pass. It writes a fixed catalog and page tree, tracks byte offsets and enforces the final size limit. Each change discards the previous download URL. Opening the preview loads PDF.js on demand and renders one page at a time from the downloadable file.
+
+## Local PDF compression
+
+The compression action dynamically imports pdf-lib. PDF.js extracts page text before and after the rewrite. The optimizer packs objects, deflates plain content streams and optionally re-encodes unmasked 8-bit DeviceRGB JPEGs sequentially on canvas. Balanced caps the long edge at 2400 px with quality 0.8. Strong uses 1500 px and 0.55. Replace an image only if it shrinks. Skip oversized images and complex decoding. Never rasterize whole pages. Reject recognized signatures, encryption, changed page counts, changed extracted text and files that do not shrink. Cancellation drops stale results between operations. Synchronous compression and library calls may finish before cancellation takes effect.

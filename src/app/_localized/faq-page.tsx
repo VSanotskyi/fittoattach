@@ -1,3 +1,4 @@
+import { compressCopy } from "./compress-copy";
 import { resizeGuide } from "./resize-guide";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
@@ -49,6 +50,15 @@ export function FaqPage({ locale }: { locale: Locale }) {
       copy.cropPage,
       copy.formatChoice,
     ],
+  });
+  const compress = compressCopy[locale];
+  groups.splice(2, 0, {
+    id: "compress-pdf",
+    example: <></>,
+    topic: compress.menu,
+    title: compress.title,
+    href: localePath(locale, "compress-pdf"),
+    questions: [{ question: compress.question, answer: compress.answer }],
   });
   const images = imagesCopy[locale];
   groups.splice(2, 0, {
