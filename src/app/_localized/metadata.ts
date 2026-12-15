@@ -1,4 +1,4 @@
-import { resizeCopy } from "./resize-copy";
+import { resizeGuide } from "./resize-guide";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
 import type { Metadata } from "next";
@@ -13,7 +13,7 @@ export function localizedMetadata(
 ): Metadata {
   const text =
     task === "resize-image"
-      ? resizeCopy[locale]
+      ? resizeGuide[locale]
       : task === "images-to-pdf"
         ? imagesCopy[locale]
         : task === "faq"

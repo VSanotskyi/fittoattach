@@ -43,7 +43,7 @@ export const navigationCopy: Record<Locale, Copy> = {
     faq: "FAQ",
     title: "Frequently asked questions",
     description:
-      "Learn how to resize photos for an upload limit, combine JPG or HEIC photos into one PDF and save PDF pages as JPG or PNG images.",
+      "Learn how to resize a photo in pixels, meet a KB limit, combine images into a PDF and save PDF pages as JPG or PNG.",
     question: "Can I save just a few pages of a PDF?",
     answer:
       "Yes. Choose PDF and open a PDF without a password (up to 32 MiB). Select up to 20 pages, then import them. Save each image separately or download the finished batch as a ZIP. Your PDF stays on your device.",
@@ -73,7 +73,7 @@ export const navigationCopy: Record<Locale, Copy> = {
     faq: "FAQ",
     title: "Häufige Fragen",
     description:
-      "So verkleinerst du Fotos für ein Upload-Limit, erstellst aus JPG oder HEIC eine PDF und speicherst PDF-Seiten als JPG oder PNG.",
+      "So änderst du die Bildgröße in Pixeln, hältst ein KB-Limit ein, erstellst eine PDF aus Fotos und speicherst PDF-Seiten als JPG oder PNG.",
     question: "Kann ich einzelne PDF-Seiten speichern?",
     answer:
       "Ja. Wähle PDF und öffne eine PDF ohne Passwortschutz (bis zu 32 MiB). Wähle bis zu 20 Seiten aus und importiere sie. Speichere die Bilder einzeln oder zusammen als ZIP. Die PDF bleibt auf deinem Gerät.",
@@ -103,7 +103,7 @@ export const navigationCopy: Record<Locale, Copy> = {
     faq: "FAQ",
     title: "Questions fréquentes",
     description:
-      "Découvrez comment réduire la taille des photos, réunir plusieurs JPG ou HEIC dans un PDF et convertir des pages PDF en JPG ou PNG.",
+      "Apprenez à redimensionner une photo en pixels, à respecter une limite en Ko, à réunir des images en PDF et à convertir un PDF en JPG ou PNG.",
     question: "Puis-je enregistrer certaines pages d’un PDF ?",
     answer:
       "Oui. Choisissez PDF et ouvrez un PDF sans mot de passe (32 Mio maximum). Sélectionnez jusqu’à 20 pages et importez-les. Enregistrez les images une par une ou dans une archive ZIP. Le PDF reste sur votre appareil.",
@@ -133,7 +133,7 @@ export const navigationCopy: Record<Locale, Copy> = {
     faq: "Ayuda",
     title: "Preguntas frecuentes",
     description:
-      "Aprende a reducir el tamaño de las fotos, unir imágenes JPG o HEIC en un PDF y convertir páginas de PDF a JPG o PNG.",
+      "Aprende a cambiar el tamaño de una foto en píxeles, respetar un límite en KB, unir imágenes en un PDF y convertir páginas de PDF a JPG o PNG.",
     question: "¿Puedo guardar solo algunas páginas de un PDF?",
     answer:
       "Sí. Elige PDF y abre un PDF sin contraseña de hasta 32 MiB. Selecciona hasta 20 páginas e impórtalas. Guarda las imágenes por separado o descarga el lote completo en un ZIP. El PDF se queda en tu dispositivo.",
@@ -162,7 +162,7 @@ export const navigationCopy: Record<Locale, Copy> = {
     faq: "FAQ",
     title: "Domande frequenti",
     description:
-      "Scopri come ridurre le dimensioni delle foto, unire più immagini JPG o HEIC in un PDF e convertire le pagine PDF in JPG o PNG.",
+      "Scopri come ridimensionare una foto in pixel, rispettare un limite in KB, unire immagini in un PDF e salvare pagine PDF in JPG o PNG.",
     question: "Posso salvare solo alcune pagine di un PDF?",
     answer:
       "Sì. Scegli PDF e apri un PDF senza password fino a 32 MiB. Seleziona fino a 20 pagine e importale. Salva le immagini singolarmente o scaricale in un archivio ZIP. Il PDF rimane sul dispositivo.",
@@ -191,7 +191,7 @@ export const navigationCopy: Record<Locale, Copy> = {
     faq: "Питання",
     title: "Питання та відповіді",
     description:
-      "Дізнайся, як зменшити розмір фото, об’єднати знімки JPG або HEIC в один PDF і зберегти сторінки PDF як зображення JPG чи PNG.",
+      "Дізнайся, як змінити розмір фото в пікселях, вкластися в ліміт КБ, об’єднати фото в PDF і зберегти сторінки PDF у JPG чи PNG.",
     question: "Як зберегти лише кілька сторінок PDF?",
     answer:
       "Вибери PDF і відкрий PDF без пароля розміром до 32 МіБ. Познач до 20 сторінок та імпортуй їх. Збережи зображення окремо або завантаж усі готові файли в ZIP-архіві. PDF залишається на твоєму пристрої.",
