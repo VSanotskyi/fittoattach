@@ -1,3 +1,4 @@
+import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
 import { Button } from "@/components/ui/button";
@@ -42,7 +43,7 @@ export function PageContent({
   task,
 }: {
   locale: Locale;
-  task?: Tool | "pdf" | "images-to-pdf";
+  task?: Tool | "resize-image" | "pdf" | "images-to-pdf";
 }) {
   if (task === "images-to-pdf")
     return (
@@ -55,6 +56,31 @@ export function PageContent({
         <OtherConverter locale={locale} target="pdf" />
       </ImagesTool>
     );
+  if (task === "resize-image") {
+    const { title, description } = resizeCopy[locale];
+    return (
+      <PhotoTool
+        header={<SiteHeader locale={locale} task={task} />}
+        resizing
+        pdf={false}
+        text={dictionaries[locale].photo}
+        locale={locale}
+        intro={
+          <div className="border-l-4 border-primary pl-5 sm:pl-8">
+            <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+              {title}
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
+              {description}
+            </p>
+          </div>
+        }
+        help={<HelpLink locale={locale} topic="home" />}
+      >
+        {null}
+      </PhotoTool>
+    );
+  }
   const copy = toolCopy[locale];
   const pdf = task === "pdf";
   const text = pdf ? null : task ? copy[task] : dictionaries[locale];

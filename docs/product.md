@@ -31,6 +31,12 @@ Apply updates only that photo. Cancel or Escape discards the edits made since op
 
 The home page starts at 2 MB. The shortcut beside the 2 MB preset switches the whole selection to 1.9 MB and returns focus to the limit selector. Compression pages start at 100 KB, 200 KB, 500 KB or 1 MB. HEIC, PNG and WebP conversion pages start at 5 MB with JPEG selected. All pages allow changes to the limit. For forms requiring less than 2 MB, choose 1.9 MB (1,900,000 bytes). You can also choose 100 KB, 200 KB, 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
 
+## Resize image
+
+Open **Resize image** to scale up to 20 photos locally. The default is 50% with a 2 MB limit per file. Choose a width or height to calculate the other side for each edited photo, or set both dimensions. Exact size preserves the whole frame with white JPEG margins or transparent PNG/WebP margins by default. Stretch changes the aspect ratio. Crop first to fill a frame without margins or distortion.
+
+Resize undo and redo apply to the batch. Each photo keeps its own edit history. Whole percentage values range from 1 to 400. Output is limited to 8192 px per side and 16 million pixels. Large JPEGs may use a reduced decoding buffer. Upscaling cannot recover missing detail. If no encode fits the limit, the app blocks the download and keeps the requested dimensions.
+
 ## Photos to PDF
 
 Open **Photos to PDF** to add up to 20 images, including JPEG, PNG and HEIC. Drag a handle or use the arrows to reorder pages. Each page has its own editor and undo history. Choose A4, A5, Letter or image size (96 pixels per inch for the processed image), orientation and margins. Auto orientation follows each photo.

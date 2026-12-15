@@ -493,3 +493,44 @@ it("re-encodes even a small JPEG for PDF export rather than embedding original m
   expect(drawImage).toHaveBeenCalledOnce();
   expect(bitmap.close).toHaveBeenCalledOnce();
 });
+
+it("rejects a resized output whose encoded dimensions differ from the canvas", async () => {
+  mockBrowser([], "image/jpeg", jpeg(200, 99, 80));
+  await expect(
+    prepareImage(jpeg(400), {
+      resize: { mode: "stretch", width: 100, height: 80 },
+    }),
+  ).resolves.toEqual({ status: "error", code: "encodingFailed" });
+});
+it("keeps requested pixel dimensions even when no JPEG quality fits", async () => {
+  const { canvas } = mockBrowser([], "image/jpeg", jpeg(500, 100, 80));
+  const sizes: number[][] = [];
+  canvas.toBlob.mockImplementation((callback) => {
+    sizes.push([canvas.width, canvas.height]);
+    callback(jpeg(500, 100, 80));
+  });
+  await expect(
+    prepareImage(jpeg(400), {
+      resize: { mode: "stretch", width: 100, height: 80 },
+      maxOutputBytes: 499,
+    }),
+  ).resolves.toEqual({ status: "error", code: "limitUnreachable" });
+  expect(sizes.length).toBeGreaterThan(1);
+  expect(sizes.every(([w, h]) => w === 100 && h === 80)).toBe(true);
+});
+it("bases percentages on a large JPEG's original dimensions after bounded decoding", async () => {
+  const { decode, bitmap } = mockBrowser(
+    [],
+    "image/jpeg",
+    jpeg(200, 4000, 3000),
+  );
+  decode.mockResolvedValueOnce({ ...bitmap, width: 4096, height: 3072 });
+  await expect(
+    prepareImage(jpeg(500, 8000, 6000), {
+      resize: { mode: "percent", value: 50 },
+    }),
+  ).resolves.toMatchObject({
+    status: "ready",
+    dimensions: { width: 4000, height: 3000 },
+  });
+});

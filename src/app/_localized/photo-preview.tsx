@@ -16,6 +16,7 @@ import type { Locale } from "./locales";
 export type PreviewPhoto = {
   url: string;
   size: number;
+  dimensions?: { width: number; height: number };
   thumbnail?: string;
   format?: string;
   previewUrl?: string;
@@ -26,7 +27,7 @@ type PreviewState =
   | { status: "ready"; result: PreviewPhoto };
 
 export function PhotoPreview({
-  pdf,
+  fullscreen,
   original,
   state,
   outputFormat,
@@ -34,7 +35,7 @@ export function PhotoPreview({
   text,
   locale,
 }: {
-  pdf: boolean;
+  fullscreen: boolean;
   original: PreviewPhoto;
   state: PreviewState;
   outputFormat: string;
@@ -69,7 +70,7 @@ export function PhotoPreview({
       <Card size="sm" className="min-w-0 gap-1.5 p-2 [overflow-wrap:anywhere]">
         <h3 className="font-semibold">{label}</h3>
         {photo && trigger ? (
-          pdf ? (
+          fullscreen ? (
             <PdfPreview
               source={{ url: photo.previewUrl ?? photo.url }}
               label={label}
@@ -124,6 +125,11 @@ export function PhotoPreview({
             <>
               {format && `${format} · `}
               {formatSize(photo.size, locale)}
+              {photo.dimensions && (
+                <span className="block">
+                  {photo.dimensions.width} × {photo.dimensions.height} px
+                </span>
+              )}
             </>
           )}
         </p>

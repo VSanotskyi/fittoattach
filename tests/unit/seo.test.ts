@@ -16,7 +16,7 @@ describe("static SEO settings", () => {
     );
     for (const field of ["title", "description"] as const) {
       const values = pages.map((page) => page[field]);
-      expect(new Set(values).size).toBe(66);
+      expect(new Set(values).size).toBe(72);
       for (const value of values) expect(value).toMatch(/\S/);
     }
   });
@@ -45,7 +45,7 @@ describe("static SEO settings", () => {
     expect(sitemap()).toEqual([]);
   });
 
-  it("lists 66 unique URLs and reciprocal home alternates", () => {
+  it("lists 72 unique URLs and reciprocal home alternates", () => {
     vi.stubEnv("SITE_URL", "https://fittoattach.com/");
     vi.stubEnv("SITE_INDEXABLE", "true");
     const expected = {
@@ -64,8 +64,8 @@ describe("static SEO settings", () => {
       });
     }
     const all = sitemap();
-    expect(new Set(all.map(({ url }) => url)).size).toBe(66);
-    expect(all).toHaveLength(66);
+    expect(new Set(all.map(({ url }) => url)).size).toBe(72);
+    expect(all).toHaveLength(72);
     const entries = all.filter(({ url }) =>
       Object.values<string>(expected).includes(url),
     );
