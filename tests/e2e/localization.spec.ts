@@ -57,3 +57,18 @@ test.describe("browser locale", () => {
     await expect(suggestion).toHaveCount(0);
   });
 });
+
+test("opens PDF from the menu repeatedly and from help", async ({ page }) => {
+  await page.goto("/uk/");
+  for (let i = 0; i < 2; i++) {
+    await page.locator('header a[href="#pdf"]').click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  const popup = page.waitForEvent("popup");
+  await page.locator('header a[href="/uk/faq/"]').click();
+  const faq = await popup;
+  await faq.locator('header a[href="/uk/#pdf"]').click();
+  await expect(faq.getByRole("dialog")).toBeVisible();
+});

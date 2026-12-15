@@ -2,12 +2,12 @@ import {
   defaultLocale,
   localePath,
   supportedLocales,
-  type Tool,
+  type Destination,
 } from "./locales";
 
 export const siteName = "Fit to Attach";
 
-export function siteSeo(task?: Tool) {
+export function siteSeo(task?: Destination) {
   const raw = process.env.SITE_URL;
   let origin: string | undefined;
 

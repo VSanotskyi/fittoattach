@@ -30,10 +30,20 @@ type ImportProps = {
 
 export function PdfImport(props: ImportProps) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    function openFromMenu() {
+      if (window.location.hash !== "#pdf") return;
+      setOpen(true);
+      window.history.replaceState(window.history.state, "", "#photos");
+    }
+    openFromMenu();
+    window.addEventListener("hashchange", openFromMenu);
+    return () => window.removeEventListener("hashchange", openFromMenu);
+  }, []);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="touch">
+        <Button id="pdf" type="button" variant="outline" size="touch">
           <FileText data-icon="inline-start" />
           PDF → JPG / PNG
         </Button>
