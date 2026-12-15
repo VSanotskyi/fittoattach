@@ -150,3 +150,53 @@ test("rejects invalid PDF and keeps existing result on cancel", async ({
   await page.keyboard.press("Escape");
   await expect(link).toHaveAttribute("href", url!);
 });
+
+test("follows the FAQ to crop a PDF page and save a square JPEG", async ({
+  page,
+}) => {
+  await page.goto("/faq/#pdf");
+  await page.locator("#pdf h2 a").click();
+  const dialog = page.getByRole("dialog");
+  const input = dialog.locator("input[type=file]");
+  await input.setInputFiles(sample(1));
+  await dialog.getByRole("button", { name: "Import (1)" }).click();
+  const result = page.locator('a[download="page-001.jpg"]');
+  await expect(result).toBeVisible();
+  const original = await result.getAttribute("href");
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await dialog.getByRole("radio", { name: "1:1", exact: true }).click();
+  await dialog.getByRole("button", { name: "Apply", exact: true }).click();
+  await expect(result).toBeVisible();
+  await expect(result).not.toHaveAttribute("href", original!);
+  const output = await result.evaluate(async (a) => {
+    const blob = await (await fetch((a as HTMLAnchorElement).href)).blob();
+    const image = await createImageBitmap(blob);
+    const size = [image.width, image.height];
+    image.close();
+    return { type: blob.type, size };
+  });
+  expect(output).toEqual({ type: "image/jpeg", size: [1024, 1024] });
+});
+
+test("rejects a PDF one byte above the 32 MiB limit before loading PDF.js", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("/");
+  const input = await openPicker(page);
+  await input.evaluate((el) => {
+    const data = new DataTransfer();
+    data.items.add(
+      new File([new Uint8Array(32 * 1024 * 1024 + 1)], "large.pdf", {
+        type: "application/pdf",
+      }),
+    );
+    (el as HTMLInputElement).files = data.files;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.getByRole("alert")).toContainText(pdfLabels.en.large);
+  expect(requests.some((url) => url.includes("/pdfjs/"))).toBe(false);
+  await input.setInputFiles(sample(1));
+  await expect(page.getByRole("button", { name: "Import (1)" })).toBeEnabled();
+});

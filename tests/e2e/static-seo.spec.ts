@@ -38,6 +38,8 @@ for (const locale of supportedLocales) {
         page.locator(`main ul a[href="${localePath(locale, task)}"]`),
       ).toBeVisible();
     await expect(page.locator("main h1 + p")).toContainText("Fit to Attach");
+    await expect(page.locator("main h1 + p")).toContainText(/PDF.*JPG.*PNG/);
+    expect(metadata.description).toMatch(/2 [MМ][BБo].*PDF.*JPG.*PNG/);
     const { guide, photo } = dictionaries[locale];
     await expect(
       page.getByRole("combobox", { name: photo.sizeLimit }),
@@ -319,7 +321,16 @@ for (const locale of supportedLocales) {
     await expect(
       page.locator("#compress dd").filter({ hasText: cropLabels[locale].crop }),
     ).toContainText(cropLabels[locale].edit);
-    await expect(page.locator("#pdf dd")).toContainText("ZIP");
+    await expect(page.locator("main h1")).toContainText("PDF");
+    const pdfLink = page.locator("#pdf h2 a");
+    await expect(pdfLink).toHaveText(/PDF.*JPG.*PNG/);
+    await expect(pdfLink).toHaveAttribute("href", localePath(locale) + "#pdf");
+    const answers = page.locator("#pdf dd");
+    await expect(answers).toHaveCount(2);
+    await expect(answers.first()).toContainText("ZIP");
+    const { edit, crop, apply } = cropLabels[locale];
+    for (const label of [edit, crop, apply])
+      await expect(answers.last()).toContainText(label);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

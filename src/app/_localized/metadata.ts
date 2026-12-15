@@ -11,7 +11,10 @@ export function localizedMetadata(
 ): Metadata {
   const text =
     task === "faq"
-      ? navigationCopy[locale]
+      ? {
+          title: navigationCopy[locale].faqTitle,
+          description: navigationCopy[locale].description,
+        }
       : task
         ? toolCopy[locale][task]
         : dictionaries[locale];

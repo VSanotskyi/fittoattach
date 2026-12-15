@@ -111,4 +111,6 @@ Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing th
 
 Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows its short instructions and related links. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. Technical examples live only in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
 
+The localized home titles and H1s target the 2 MB limit. The introduction and meta description also describe cropping and PDF-to-image conversion. The FAQ links directly to the importer and explains how to crop an imported page. The exported file is an image. The original PDF stays unchanged.
+
 The header links to the photo picker and PDF importer on the current tool. From the FAQ those links return to the same language's home page. Help opens separately from the editor so navigating to it keeps the current batch in memory.

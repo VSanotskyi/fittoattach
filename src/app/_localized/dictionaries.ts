@@ -56,11 +56,11 @@ export const dictionaries = {
   en: {
     title: "Compress Images to 2 MB or Less Online | Fit to Attach",
     description:
-      "Compress up to 20 photos to 2 MB each in your browser. For forms requiring less than 2 MB, choose 1.9 MB. Your images stay on your device.",
+      "Crop and compress up to 20 photos to 2 MB each, or convert selected PDF pages to JPG or PNG. Edit images in your browser without uploading your files.",
     heading: "Compress an image to 2 MB or less",
     nextStep: "Does the form allow only half as much per photo?",
     introduction:
-      "Fit to Attach prepares photos for online forms right on your device.",
+      "Crop photos for online forms or turn PDF pages into JPG or PNG images. Fit to Attach processes files on your device.",
     guide: {
       heading: "How to compress a photo to 2 MB",
       steps: [
@@ -163,11 +163,11 @@ export const dictionaries = {
   de: {
     title: "Bild auf maximal 2 MB verkleinern – ohne Upload | Fit to Attach",
     description:
-      "Verkleinere bis zu 20 Fotos im Browser auf jeweils 2 MB. Verlangt das Formular weniger als 2 MB, wähle 1,9 MB. Die Bilder bleiben auf deinem Gerät.",
+      "Schneide bis zu 20 Fotos zu und verkleinere sie auf je 2 MB oder wandle einzelne PDF-Seiten in JPG oder PNG um. Alles läuft im Browser ohne Upload.",
     heading: "Bild auf 2 MB oder weniger verkleinern",
     nextStep: "Erlaubt das Formular pro Foto nur die Hälfte?",
     introduction:
-      "Fit to Attach verkleinert Fotos für Onlineformulare direkt auf deinem Gerät.",
+      "Schneide Fotos für Formulare zu oder wandle PDF-Seiten in JPG oder PNG um. Fit to Attach verarbeitet die Dateien auf deinem Gerät.",
     guide: {
       heading: "So verkleinerst du ein Foto auf 2 MB",
       steps: [
@@ -274,12 +274,12 @@ export const dictionaries = {
   fr: {
     title: "Compresser une image à 2 Mo ou moins en ligne | Fit to Attach",
     description:
-      "Réduisez jusqu’à 20 photos à 2 Mo chacune dans votre navigateur. Pour une limite stricte de moins de 2 Mo, choisissez 1,9 Mo. Les photos restent sur votre appareil.",
+      "Recadrez et compressez jusqu’à 20 photos à 2 Mo chacune ou convertissez des pages PDF en JPG ou PNG dans votre navigateur, sans envoyer vos fichiers.",
     heading: "Compresser une image à 2 Mo maximum",
     nextStep:
       "Le formulaire accepte seulement la moitié de ce poids par photo ?",
     introduction:
-      "Fit to Attach prépare vos photos pour les formulaires en ligne directement sur votre appareil.",
+      "Recadrez vos photos pour un formulaire ou convertissez des pages PDF en JPG ou PNG. Fit to Attach traite les fichiers sur votre appareil.",
     guide: {
       heading: "Comment compresser une photo à 2 Mo",
       steps: [
@@ -384,11 +384,11 @@ export const dictionaries = {
   it: {
     title: "Comprimere foto fino a 2 MB nel browser | Fit to Attach",
     description:
-      "Riduci fino a 20 foto a un massimo di 2 MB ciascuna sul tuo dispositivo. Se il modulo richiede meno di 2 MB, scegli 1,9 MB.",
+      "Ritaglia e comprimi fino a 20 foto a 2 MB ciascuna o converti pagine PDF in JPG o PNG nel browser, senza caricare i file su un server.",
     heading: "Comprimere una foto fino a 2 MB",
     nextStep: "Il modulo accetta solo la metà di questo peso per foto?",
     introduction:
-      "Fit to Attach prepara le foto per i moduli online direttamente sul tuo dispositivo.",
+      "Ritaglia foto per i moduli online o converti pagine PDF in JPG o PNG. Fit to Attach elabora i file sul tuo dispositivo.",
     guide: {
       heading: "Come comprimere una foto a 2 MB",
       steps: [
@@ -492,11 +492,11 @@ export const dictionaries = {
   es: {
     title: "Comprimir fotos a 2 MB o menos en línea | Fit to Attach",
     description:
-      "Reduce hasta 20 fotos a un máximo de 2 MB cada una en tu dispositivo. Si el formulario exige menos de 2 MB, elige 1,9 MB.",
+      "Recorta y comprime hasta 20 fotos a 2 MB cada una o convierte páginas de PDF a JPG o PNG en tu navegador sin subir archivos a un servidor.",
     heading: "Comprimir una imagen a 2 MB o menos",
     nextStep: "¿El formulario solo permite la mitad de ese tamaño por foto?",
     introduction:
-      "Fit to Attach prepara tus fotos para formularios en línea en tu dispositivo.",
+      "Recorta fotos para formularios o convierte páginas de PDF a JPG o PNG. Fit to Attach procesa los archivos en tu dispositivo.",
     guide: {
       heading: "Cómo comprimir una foto a 2 MB",
       steps: [
@@ -600,11 +600,11 @@ export const dictionaries = {
   uk: {
     title: "Стиснути фото до 2 МБ онлайн без завантаження | Fit to Attach",
     description:
-      "Стисни до 20 фото за раз у браузері. Ліміт 2 МБ діє для кожного файлу. Якщо анкета вимагає менше ніж 2 МБ, обери 1,9 МБ. Фото залишаються на пристрої.",
+      "Обріж і стисни фото до 2 МБ кожне (до 20 за раз) або перетвори вибрані сторінки PDF на JPG чи PNG. Редагуй у браузері без надсилання файлів на сервер.",
     heading: "Стиснути фото до 2 МБ",
     nextStep: "Форма дозволяє вдвічі менший файл для кожного фото?",
     introduction:
-      "Fit to Attach готує фото для онлайн-форм прямо на твоєму пристрої.",
+      "Обріж фото для анкети або перетвори сторінки PDF на JPG чи PNG. Fit to Attach обробляє файли на твоєму пристрої.",
     guide: {
       heading: "Як стиснути фото до 2 МБ",
       steps: [

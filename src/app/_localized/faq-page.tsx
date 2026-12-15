@@ -39,16 +39,19 @@ export function FaqPage({ locale }: { locale: Locale }) {
     id: "pdf",
     example: <></>,
     topic: topics.pdf,
-    title: "PDF → JPG / PNG",
+    title: copy.pdfHeading,
     href: localePath(locale) + "#pdf",
-    questions: [{ question: copy.question, answer: copy.answer }],
+    questions: [
+      { question: copy.question, answer: copy.answer },
+      copy.cropPage,
+    ],
   });
   return (
     <>
       <SiteHeader locale={locale} task="faq" />
       <main className="mx-auto max-w-3xl px-5 py-10 sm:px-12 sm:py-16">
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-          {copy.title}
+          {copy.faqTitle}
         </h1>
         <p className="mt-4 leading-relaxed text-muted-foreground">
           {copy.description}
