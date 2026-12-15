@@ -146,3 +146,62 @@ test("cancel keeps the original ready for another attempt", async ({
   await run.click();
   await expect(page.locator("a[download]")).toBeVisible();
 });
+
+test("rejects a rewrite without savings and clears the previous download on replacement", async ({
+  page,
+}) => {
+  await page.goto("/compress-pdf/");
+  const picker = page.locator("input[type=file]");
+  const run = page.getByRole("button", { name: "Compress PDF", exact: true });
+  const download = page.locator("a[download]");
+  await picker.setInputFiles(await sample());
+  await run.click();
+  await expect(download).toBeVisible();
+  const previous = await download.getAttribute("href");
+  const compact = await PDFDocument.create();
+  compact.addPage();
+  await picker.setInputFiles({
+    name: "compact.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await compact.save()),
+  });
+  await expect(download).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(async (url) => {
+        try {
+          return (await fetch(url!)).ok;
+        } catch {
+          return false;
+        }
+      }, previous),
+    )
+    .toBe(false);
+  await run.click();
+  await expect(page.locator("main [role=alert]")).toHaveText(
+    compressCopy.en.unchanged,
+  );
+  await expect(download).toHaveCount(0);
+});
+
+test("the inclusive page limit allows all 20 pages and preserves their order", async ({
+  page,
+}) => {
+  await page.goto("/compress-pdf/");
+  const data = await PDFDocument.create();
+  for (let i = 0; i < 20; i++) data.addPage([400 + i, 600]);
+  await page.locator("input[type=file]").setInputFiles({
+    name: "twenty.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await data.save({ useObjectStreams: false })),
+  });
+  await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
+  const event = page.waitForEvent("download");
+  await page.locator("a[download]").click();
+  const pdf = await PDFDocument.load(
+    await readFile(await (await event).path()),
+  );
+  expect(pdf.getPages().map((p) => p.getWidth())).toEqual(
+    data.getPages().map((p) => p.getWidth()),
+  );
+});

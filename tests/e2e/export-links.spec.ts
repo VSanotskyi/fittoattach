@@ -7,6 +7,7 @@ import {
   localePath,
   supportedLocales,
 } from "../../src/app/_localized/locales";
+import { socialCard } from "../../src/app/_localized/metadata";
 import { siteSeo } from "../../src/app/_localized/seo";
 
 test.beforeAll(() => {
@@ -65,6 +66,24 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
         pages.push({
           path,
           lang: doc.documentElement.lang,
+          titles: Array.from(
+            doc.querySelectorAll("title"),
+            (node) => node.textContent,
+          ),
+          headings: Array.from(
+            doc.querySelectorAll("h1"),
+            (node) => node.textContent,
+          ),
+          descriptions: Array.from(
+            doc.querySelectorAll<HTMLMetaElement>('meta[name="description"]'),
+            (node) => node.content,
+          ),
+          socialUrl: doc.querySelector<HTMLMetaElement>(
+            'meta[property="og:url"]',
+          )?.content,
+          help: doc
+            .querySelector('main a[href*="/faq/#"]')
+            ?.getAttribute("href"),
           canonical: Array.from(
             doc.querySelectorAll('link[rel="canonical"]'),
             (el) => el.getAttribute("href"),
@@ -91,6 +110,13 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
   const targets = new Map(pages.map((item) => [item.path, item.ids]));
   for (const [i, { path, locale, task }] of routes.entries()) {
     const item = pages[i];
+    const card = socialCard(locale, task);
+    expect(item.titles, path).toEqual([card.title]);
+    expect(item.headings, path).toEqual([card.heading]);
+    expect(item.descriptions, path).toEqual([card.description]);
+    expect(item.socialUrl, path).toBe(origin ? origin + path : undefined);
+    if (task === "compress-pdf")
+      expect(item.help, path).toBe(localePath(locale, "faq") + "#compress-pdf");
     expect(item.lang, path).toBe(locale);
     expect(item.noindex, path).toBe(!indexable);
     expect(item.canonical, path).toEqual(origin ? [origin + path] : []);
