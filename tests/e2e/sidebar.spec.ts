@@ -109,3 +109,48 @@ test("sidebar works when storage is blocked and closes on backdrop tap", async (
     "true",
   );
 });
+
+test("the saved desktop layout is visible before the React bundles load", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/uk/");
+  const sidebar = page.locator("#desktop-sidebar");
+  const t = navigationCopy.uk;
+  const layout = () =>
+    sidebar.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      padding: getComputedStyle(document.body).paddingInlineStart,
+      label: getComputedStyle(el.querySelector("a span")!).position,
+      icons: Array.from(
+        el.querySelectorAll("button svg"),
+        (svg) => getComputedStyle(svg).display,
+      ),
+    }));
+  const expanded = await layout();
+  await sidebar.getByRole("button", { name: t.collapse }).click();
+  const collapsed = await layout();
+  expect(collapsed.width).toBeLessThan(expanded.width);
+
+  // Delay hydration so waiting for the final button label can't hide a layout shift.
+  const bundles = "**/_next/static/**/*.js";
+  let resume!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route(bundles, async (route) => {
+    await ready;
+    await route.continue();
+  });
+  try {
+    await page.reload({ waitUntil: "commit" });
+    await expect(sidebar).toHaveCSS("position", "fixed");
+    expect(await layout()).toEqual(collapsed);
+  } finally {
+    resume();
+  }
+  await expect(sidebar.getByRole("button", { name: t.expand })).toBeVisible();
+  expect(await layout()).toEqual(collapsed);
+  await sidebar.getByRole("button", { name: t.expand }).click();
+  expect(await layout()).toEqual(expanded);
+});
