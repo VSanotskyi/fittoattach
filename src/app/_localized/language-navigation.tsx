@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceLink } from "./workspace-link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   defaultLocale,
@@ -60,14 +61,14 @@ export function LanguageSuggestion({ labels }: { labels: SuggestionLabels }) {
       lang={locale}
       className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
     >
-      <a
+      <WorkspaceLink
         href={localePath(locale)}
         hrefLang={locale}
         className="font-semibold text-teal-800 underline underline-offset-4"
         onClick={dismiss}
       >
         {text.suggestion}
-      </a>
+      </WorkspaceLink>
       <button
         type="button"
         className="cursor-pointer text-stone-700 underline underline-offset-4"
@@ -164,7 +165,7 @@ export function LanguageNavigation({
         <ul className="absolute top-full right-0 mt-2 max-h-[calc(100svh-5rem)] w-44 overflow-y-auto rounded-xl border border-teal-900/15 bg-white p-1.5 shadow-lg">
           {supportedLocales.map((language) => (
             <li key={language}>
-              <a
+              <WorkspaceLink
                 href={localePath(language, task)}
                 hrefLang={language}
                 lang={language}
@@ -178,7 +179,7 @@ export function LanguageNavigation({
                     ✓
                   </span>
                 )}
-              </a>
+              </WorkspaceLink>
             </li>
           ))}
         </ul>

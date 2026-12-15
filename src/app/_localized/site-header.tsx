@@ -1,3 +1,4 @@
+import { WorkspaceLink } from "./workspace-link";
 import { Button } from "@/components/ui/button";
 import { Images, FileText, CircleHelp } from "lucide-react";
 import { navigationCopy } from "./navigation-copy";
@@ -15,11 +16,12 @@ export function SiteHeader({
 }) {
   const copy = navigationCopy[locale];
   const faq = task === "faq";
-  const base = faq ? localePath(locale) : "";
+  const pdf = task === "pdf";
+  const photos = !pdf && !faq;
   return (
     <header className="relative z-10 border-b border-teal-900/10 bg-white">
       <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-2 px-3 pt-2 sm:gap-5 sm:px-8 sm:pt-0">
-        <a
+        <WorkspaceLink
           href={localePath(locale)}
           className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:text-lg"
         >
@@ -28,22 +30,28 @@ export function SiteHeader({
             className="size-7 shrink-0 bg-[url('/brand.svg')] bg-contain bg-no-repeat sm:size-8"
           />
           <span className="whitespace-nowrap">{siteName}</span>
-        </a>
+        </WorkspaceLink>
         <nav
           aria-label={copy.menu}
           className="order-last flex w-full items-center justify-center gap-1 pb-2 sm:order-none sm:w-auto sm:pb-0"
         >
-          <Button variant="ghost" size="touch" asChild>
-            <a href={base + "#photos"}>
+          <Button variant={photos ? "secondary" : "ghost"} size="touch" asChild>
+            <WorkspaceLink
+              href={localePath(locale)}
+              aria-current={photos ? (task ? "location" : "page") : undefined}
+            >
               <Images data-icon="inline-start" />
               {copy.photos}
-            </a>
+            </WorkspaceLink>
           </Button>
-          <Button variant="ghost" size="touch" asChild>
-            <a href={base + "#pdf"}>
+          <Button variant={pdf ? "secondary" : "ghost"} size="touch" asChild>
+            <WorkspaceLink
+              href={localePath(locale, "pdf")}
+              aria-current={pdf ? "page" : undefined}
+            >
               <FileText data-icon="inline-start" />
               PDF
-            </a>
+            </WorkspaceLink>
           </Button>
           <Button variant={faq ? "secondary" : "ghost"} size="touch" asChild>
             <a

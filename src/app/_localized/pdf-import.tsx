@@ -3,13 +3,6 @@ import { FileText, Check } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   openPdf,
@@ -25,41 +18,21 @@ type ImportProps = {
   locale: Locale;
   cancel: string;
   replacing: boolean;
+  pending: boolean;
+  onStart: () => void;
+  close: () => void;
   onImport: (files: File[], format: "image/jpeg" | "image/png") => void;
 };
 
-export function PdfImport(props: ImportProps) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    function openFromMenu() {
-      if (window.location.hash !== "#pdf") return;
-      setOpen(true);
-      window.history.replaceState(window.history.state, "", "#photos");
-    }
-    openFromMenu();
-    window.addEventListener("hashchange", openFromMenu);
-    return () => window.removeEventListener("hashchange", openFromMenu);
-  }, []);
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button id="pdf" type="button" variant="outline" size="touch">
-          <FileText data-icon="inline-start" />
-          PDF → JPG / PNG
-        </Button>
-      </DialogTrigger>
-      {open && <PdfPicker {...props} close={() => setOpen(false)} />}
-    </Dialog>
-  );
-}
-
-function PdfPicker({
+export function PdfImport({
+  pending,
+  onStart,
   locale,
   cancel,
   replacing,
   onImport,
   close,
-}: ImportProps & { close: () => void }) {
+}: ImportProps) {
   const t = pdfLabels[locale];
   const picker = useRef<HTMLInputElement>(null);
   const active = useRef<AbortController | null>(null);
@@ -102,6 +75,7 @@ function PdfPicker({
   }
 
   async function load(file: File) {
+    onStart();
     active.current?.abort();
     setError(undefined);
     setPdf(undefined);
@@ -163,11 +137,12 @@ function PdfPicker({
   }
 
   return (
-    <DialogContent className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-xl">
-      <DialogTitle>PDF → JPG / PNG</DialogTitle>
-      <DialogDescription>
-        {t.hint} {replacing && t.replace}
-      </DialogDescription>
+    <div className="grid min-w-0 gap-4">
+      {(!replacing || pending) && (
+        <p className="text-sm text-muted-foreground">
+          {t.hint} {replacing && t.replace}
+        </p>
+      )}
       <input
         hidden
         ref={picker}
@@ -182,27 +157,29 @@ function PdfPicker({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           size="touch"
-          variant={pdf ? "outline" : "default"}
+          variant={replacing ? "secondary" : pdf ? "outline" : "default"}
           disabled={!!busy}
           onClick={() => picker.current?.click()}
         >
           <FileText data-icon="inline-start" />
           {t.choose}
         </Button>
-        <ToggleGroup
-          type="single"
-          size="touch"
-          variant="outline"
-          aria-label="JPG / PNG"
-          disabled={!!busy}
-          value={format}
-          onValueChange={(v) => {
-            if (v === "image/jpeg" || v === "image/png") setFormat(v);
-          }}
-        >
-          <ToggleGroupItem value="image/jpeg">JPG</ToggleGroupItem>
-          <ToggleGroupItem value="image/png">PNG</ToggleGroupItem>
-        </ToggleGroup>
+        {(!replacing || pending) && (
+          <ToggleGroup
+            type="single"
+            size="touch"
+            variant="outline"
+            aria-label="JPG / PNG"
+            disabled={!!busy}
+            value={format}
+            onValueChange={(v) => {
+              if (v === "image/jpeg" || v === "image/png") setFormat(v);
+            }}
+          >
+            <ToggleGroupItem value="image/jpeg">JPG</ToggleGroupItem>
+            <ToggleGroupItem value="image/png">PNG</ToggleGroupItem>
+          </ToggleGroup>
+        )}
       </div>
       {error && <Alert variant="destructive">{error}</Alert>}
       {pdf && !error && (
@@ -251,7 +228,7 @@ function PdfPicker({
             type="multiple"
             variant="outline"
             size="touch"
-            className="grid max-h-[36dvh] auto-rows-max grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-4"
+            className="grid auto-rows-max grid-cols-2 gap-2 p-1 sm:grid-cols-4"
             aria-label={t.page}
             value={selection}
             onValueChange={(values) => {
@@ -288,27 +265,31 @@ function PdfPicker({
           </ToggleGroup>
         </>
       )}
-      <div role="status">
-        {busy === "loading"
-          ? t.loading
-          : busy === "rendering"
-            ? `${t.rendering} ${progress}/${selection.length}`
-            : null}
-      </div>
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" size="touch" onClick={close}>
-          {cancel}
-        </Button>
-        {pdf && !error && (
-          <Button
-            size="touch"
-            disabled={!!busy || !selection.length}
-            onClick={convert}
-          >
-            {t.apply} ({selection.length})
-          </Button>
-        )}
-      </div>
-    </DialogContent>
+      {pending && (
+        <>
+          <div role="status">
+            {busy === "loading"
+              ? t.loading
+              : busy === "rendering"
+                ? `${t.rendering} ${progress}/${selection.length}`
+                : null}
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" size="touch" onClick={close}>
+              {cancel}
+            </Button>
+            {pdf && !error && (
+              <Button
+                size="touch"
+                disabled={!!busy || !selection.length}
+                onClick={convert}
+              >
+                {t.apply} ({selection.length})
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+    </div>
   );
 }

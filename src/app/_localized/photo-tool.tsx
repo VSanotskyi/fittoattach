@@ -13,7 +13,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Image as ImageIcon } from "lucide-react";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { HasLocalFiles } from "./workspace-link";
+import { localePath } from "./locales";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import {
   MAX_OUTPUT_BYTES,
   outputExtensions,
@@ -93,29 +95,40 @@ type ToolProps = {
 export function PhotoTool({
   intro,
   children,
-  photoHelp,
-  pdfHelp,
+  header,
+  help,
+  pdf,
   ...props
 }: ToolProps & {
   intro: ReactNode;
   children: ReactNode;
-  photoHelp: ReactNode;
-  pdfHelp: ReactNode;
+  header: ReactNode;
+  help: ReactNode;
+  pdf: boolean;
 }) {
   const batch = usePhotoBatch();
-  const pdf = batch.entries[0]?.pdfPage;
+  const [pending, setPending] = useState(false);
+  const hasFiles = pending || batch.entries.length > 0;
+  const { locale } = props;
+  useEffect(() => {
+    if (!pdf && window.location.hash === "#pdf")
+      window.location.replace(localePath(locale, "pdf"));
+  }, [locale, pdf]);
   return (
     <>
-      {pdf ? (
-        <h1 className="text-3xl font-semibold tracking-tight">
-          PDF → JPG / PNG
-        </h1>
-      ) : (
-        intro
-      )}
-      <PhotoCard {...props} batch={batch} />
-      {pdf ? pdfHelp : photoHelp}
-      {batch.entries.length === 0 && children}
+      <HasLocalFiles value={hasFiles}>{header}</HasLocalFiles>
+      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+        {intro}
+        <PhotoCard
+          {...props}
+          batch={batch}
+          pdf={pdf}
+          pending={pending}
+          setPending={setPending}
+        />
+        {help}
+        {!hasFiles && children}
+      </main>
     </>
   );
 }
@@ -125,7 +138,16 @@ function PhotoCard({
   locale,
   initialLimit = MAX_OUTPUT_BYTES,
   batch,
-}: ToolProps & { batch: ReturnType<typeof usePhotoBatch> }) {
+  pdf,
+  pending,
+  setPending,
+}: ToolProps & {
+  batch: ReturnType<typeof usePhotoBatch>;
+  pdf: boolean;
+  pending: boolean;
+  setPending: (pending: boolean) => void;
+}) {
+  const [revision, setRevision] = useState(0);
   const { entries } = batch;
   function cropControls(entry: (typeof entries)[number]) {
     if (!entry.editor || limitBytes === undefined) return null;
@@ -214,357 +236,392 @@ function PhotoCard({
 
   return (
     <Card className="mt-8 block min-w-0 border border-border p-4 text-base ring-0 sm:p-6">
-      <input
-        ref={input}
-        type="file"
-        multiple
-        accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.heic,.heif,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif"
-        hidden
-        onChange={(event) => {
-          const files = Array.from(event.currentTarget.files ?? []).slice(
-            0,
-            maxPhotos,
-          );
-          event.currentTarget.value = "";
-          if (files.length) select(files);
-        }}
-      />
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <Button
-          id="photos"
-          ref={picker}
-          type="button"
-          variant="secondary"
-          className="h-auto min-h-10 max-w-full rounded-md px-3 py-2.5 whitespace-normal"
-          aria-describedby="photo-file-status photo-batch-limit photo-formats"
-          onClick={() => input.current?.click()}
-        >
-          {text.choose}
-        </Button>
+      {pdf ? (
         <PdfImport
+          key={revision}
           locale={locale}
           cancel={text.cancel}
           replacing={entries.length > 0}
+          pending={pending}
+          onStart={() => setPending(true)}
+          close={() => {
+            setPending(false);
+            setRevision((value) => value + 1);
+          }}
           onImport={(files, target) => {
             setOutput(target);
             batch.replace(files, target, limitBytes, true);
           }}
         />
-        <span
-          id="photo-file-status"
-          aria-live="polite"
-          className="min-w-0 text-sm wrap-anywhere text-stone-600"
-        >
-          {single ? (
-            <bdi>{single.file.name}</bdi>
-          ) : entries.length === 0 ? (
-            text.noFile
-          ) : null}
-        </span>
-      </div>
-      <p id="photo-batch-limit" className="mt-2 text-sm text-muted-foreground">
-        {text.batchLimit}
-      </p>
-      <p id="photo-formats" className="mt-2 text-sm text-muted-foreground">
-        {text.supportedFormats}
-      </p>
-      <div className="mt-3 flex flex-wrap items-end gap-3 text-sm">
-        <div className="grid gap-1">
-          <label htmlFor={limitId}>{text.sizeLimit}</label>
-          <Select
-            value={sizeLimit.preset}
-            onValueChange={(preset) => changeLimit({ ...sizeLimit, preset })}
-          >
-            <SelectTrigger ref={limitTrigger} id={limitId}>
-              <SelectValue>
-                {sizeLimit.preset === "custom" ? text.customLimit : limitLabel}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent position="popper" align="start">
-              <SelectGroup>
-                {limitPresets.map((bytes) => (
-                  <SelectItem key={bytes} value={String(bytes)}>
-                    {formatLimit(bytes, bytes < bytesPerUnit.mb ? "kb" : "mb")}
-                  </SelectItem>
-                ))}
-                <SelectItem value="custom">{text.customLimit}</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        {sizeLimit.preset === String(MAX_OUTPUT_BYTES) && (
-          <Button
-            type="button"
-            size="touch"
-            variant="outline"
-            className="max-w-full"
-            onClick={() => {
-              changeLimit({ ...sizeLimit, preset: String(strictLimitBytes) });
-              limitTrigger.current?.focus();
+      ) : (
+        <>
+          <input
+            ref={input}
+            type="file"
+            multiple
+            accept=".jpg,.jpeg,.png,.webp,.avif,.gif,.bmp,.heic,.heif,image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/heic,image/heif"
+            hidden
+            onChange={(event) => {
+              const files = Array.from(event.currentTarget.files ?? []).slice(
+                0,
+                maxPhotos,
+              );
+              event.currentTarget.value = "";
+              if (files.length) select(files);
             }}
+          />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+            <Button
+              id="photos"
+              ref={picker}
+              type="button"
+              variant="secondary"
+              size="touch"
+              className="max-w-full"
+              aria-describedby="photo-file-status photo-batch-limit photo-formats"
+              onClick={() => input.current?.click()}
+            >
+              {text.choose}
+            </Button>
+            <span
+              id="photo-file-status"
+              aria-live="polite"
+              className="min-w-0 text-sm wrap-anywhere text-stone-600"
+            >
+              {single ? (
+                <bdi>{single.file.name}</bdi>
+              ) : entries.length === 0 ? (
+                text.noFile
+              ) : null}
+            </span>
+          </div>
+          <p
+            id="photo-batch-limit"
+            className="mt-2 text-sm text-muted-foreground"
           >
-            {text.strictLimit}
-          </Button>
-        )}
-        {sizeLimit.preset === "custom" && (
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-1">
-            <div className="grid min-w-0 gap-1">
-              <label htmlFor={`${limitId}-value`}>{text.customValue}</label>
-              <Input
-                id={`${limitId}-value`}
-                type="text"
-                inputMode={sizeLimit.unit === "mb" ? "decimal" : "numeric"}
-                aria-invalid={invalidLimit}
-                aria-describedby={invalidLimit ? `${limitId}-error` : undefined}
-                value={sizeLimit.value}
-                onChange={(event) =>
+            {text.batchLimit}
+          </p>
+          <p id="photo-formats" className="mt-2 text-sm text-muted-foreground">
+            {text.supportedFormats}
+          </p>
+        </>
+      )}
+      {(!pdf || (entries.length > 0 && !pending)) && (
+        <>
+          <div className="mt-3 flex flex-wrap items-end gap-3 text-sm">
+            <div className="grid gap-1">
+              <label htmlFor={limitId}>{text.sizeLimit}</label>
+              <Select
+                value={sizeLimit.preset}
+                onValueChange={(preset) =>
+                  changeLimit({ ...sizeLimit, preset })
+                }
+              >
+                <SelectTrigger ref={limitTrigger} id={limitId}>
+                  <SelectValue>
+                    {sizeLimit.preset === "custom"
+                      ? text.customLimit
+                      : limitLabel}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent position="popper" align="start">
+                  <SelectGroup>
+                    {limitPresets.map((bytes) => (
+                      <SelectItem key={bytes} value={String(bytes)}>
+                        {formatLimit(
+                          bytes,
+                          bytes < bytesPerUnit.mb ? "kb" : "mb",
+                        )}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="custom">{text.customLimit}</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+            {sizeLimit.preset === String(MAX_OUTPUT_BYTES) && (
+              <Button
+                type="button"
+                size="touch"
+                variant="outline"
+                className="max-w-full"
+                onClick={() => {
                   changeLimit({
                     ...sizeLimit,
-                    value: event.currentTarget.value,
-                  })
-                }
-              />
-            </div>
-            <Select
-              value={sizeLimit.unit}
-              onValueChange={(unit) =>
-                changeLimit({ ...sizeLimit, unit: unit as LimitUnit })
+                    preset: String(strictLimitBytes),
+                  });
+                  limitTrigger.current?.focus();
+                }}
+              >
+                {text.strictLimit}
+              </Button>
+            )}
+            {sizeLimit.preset === "custom" && (
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-1">
+                <div className="grid min-w-0 gap-1">
+                  <label htmlFor={`${limitId}-value`}>{text.customValue}</label>
+                  <Input
+                    id={`${limitId}-value`}
+                    type="text"
+                    inputMode={sizeLimit.unit === "mb" ? "decimal" : "numeric"}
+                    aria-invalid={invalidLimit}
+                    aria-describedby={
+                      invalidLimit ? `${limitId}-error` : undefined
+                    }
+                    value={sizeLimit.value}
+                    onChange={(event) =>
+                      changeLimit({
+                        ...sizeLimit,
+                        value: event.currentTarget.value,
+                      })
+                    }
+                  />
+                </div>
+                <Select
+                  value={sizeLimit.unit}
+                  onValueChange={(unit) =>
+                    changeLimit({ ...sizeLimit, unit: unit as LimitUnit })
+                  }
+                >
+                  <SelectTrigger aria-label={text.limitUnit}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="popper" align="end">
+                    <SelectItem value="kb">{unitLabels.kb}</SelectItem>
+                    <SelectItem value="mb">{unitLabels.mb}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+          {invalidLimit && (
+            <p
+              id={`${limitId}-error`}
+              role="status"
+              className="mt-2 text-sm text-destructive"
+            >
+              {text.invalidLimit}
+            </p>
+          )}
+          {original && state && (
+            <PhotoPreview
+              key={original.url}
+              original={original}
+              state={
+                state.status === "ready" ||
+                state.status === "unchanged" ||
+                state.status === "processing" ||
+                state.status === "error"
+                  ? state
+                  : {
+                      status:
+                        state.status === "queued" ? "processing" : "waiting",
+                    }
               }
-            >
-              <SelectTrigger aria-label={text.limitUnit}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent position="popper" align="end">
-                <SelectItem value="kb">{unitLabels.kb}</SelectItem>
-                <SelectItem value="mb">{unitLabels.mb}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-      </div>
-      {invalidLimit && (
-        <p
-          id={`${limitId}-error`}
-          role="status"
-          className="mt-2 text-sm text-destructive"
-        >
-          {text.invalidLimit}
-        </p>
-      )}
-      {original && state && (
-        <PhotoPreview
-          key={original.url}
-          original={original}
-          state={
-            state.status === "ready" ||
-            state.status === "unchanged" ||
-            state.status === "processing" ||
-            state.status === "error"
-              ? state
-              : { status: state.status === "queued" ? "processing" : "waiting" }
-          }
-          outputFormat={format}
-          limitLabel={limitLabel}
-          text={text}
-          locale={locale}
-        />
-      )}
-      {single && cropControls(single)}
-      {entries.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-end gap-3">
-          <div className="grid gap-1 text-sm">
-            <label id={`${formatId}-label`} htmlFor={formatId}>
-              {text.outputFormat}
-            </label>
-            <Select
-              value={output}
-              onValueChange={(value) => {
-                const target = value as OutputMime;
-                setOutput(target);
-                batch.reprocess(target, limitBytes);
-              }}
-            >
-              <SelectTrigger
-                id={formatId}
-                aria-labelledby={`${formatId}-label`}
-                className="w-full bg-background"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent
-                position="popper"
-                side="bottom"
-                sideOffset={4}
-                align="start"
-                className="min-w-[max(9rem,var(--radix-select-trigger-width))]"
-              >
-                {Object.keys(outputExtensions).map((mime) => (
-                  <SelectItem key={mime} value={mime}>
-                    {imageFormats[mime as OutputMime]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {archive.length > 1 && archive.length === entries.length && (
-            <SavePages
-              key={entries
-                .map(({ state }) =>
-                  state.status === "ready" ? state.result.url : "",
-                )
-                .join()}
-              files={archive}
+              outputFormat={format}
+              limitLabel={limitLabel}
+              text={text}
               locale={locale}
             />
           )}
-          {state?.status === "ready" && (
-            <Button asChild className={`w-full sm:w-auto ${action}`}>
-              <a
-                href={state.result.url}
-                download={`${single?.pdfPage ? single.file.name.slice(0, -4) : "fit-to-attach"}.${outputExtensions[output]}`}
-              >
-                {text.save.replace("{format}", format)}
-              </a>
-            </Button>
+          {single && cropControls(single)}
+          {entries.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-end gap-3">
+              <div className="grid gap-1 text-sm">
+                <label id={`${formatId}-label`} htmlFor={formatId}>
+                  {text.outputFormat}
+                </label>
+                <Select
+                  value={output}
+                  onValueChange={(value) => {
+                    const target = value as OutputMime;
+                    setOutput(target);
+                    batch.reprocess(target, limitBytes);
+                  }}
+                >
+                  <SelectTrigger
+                    id={formatId}
+                    aria-labelledby={`${formatId}-label`}
+                    className="w-full bg-background"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent
+                    position="popper"
+                    side="bottom"
+                    sideOffset={4}
+                    align="start"
+                    className="min-w-[max(9rem,var(--radix-select-trigger-width))]"
+                  >
+                    {Object.keys(outputExtensions).map((mime) => (
+                      <SelectItem key={mime} value={mime}>
+                        {imageFormats[mime as OutputMime]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {archive.length > 1 && archive.length === entries.length && (
+                <SavePages
+                  key={entries
+                    .map(({ state }) =>
+                      state.status === "ready" ? state.result.url : "",
+                    )
+                    .join()}
+                  files={archive}
+                  locale={locale}
+                />
+              )}
+              {state?.status === "ready" && (
+                <Button asChild className={`w-full sm:w-auto ${action}`}>
+                  <a
+                    href={state.result.url}
+                    download={`${single?.pdfPage ? single.file.name.slice(0, -4) : "fit-to-attach"}.${outputExtensions[output]}`}
+                  >
+                    {text.save.replace("{format}", format)}
+                  </a>
+                </Button>
+              )}
+            </div>
           )}
-        </div>
-      )}
-      <div role="status" aria-live="polite">
-        {prompt && <p className="mt-4">{prompt[0]}</p>}
-      </div>
-      {state?.status === "error" && (
-        <Alert variant="destructive" className="mt-4">
-          {text.errors[state.code]
-            .replace("{format}", format)
-            .replace("{limit}", limitLabel)}
-        </Alert>
-      )}
-      {prompt && single && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            className={action}
-            onClick={() => batch.confirm(single.id, output, limitBytes)}
-          >
-            {prompt[1]}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className={`${action} border-stone-400`}
-            onClick={() => {
-              select([]);
-              picker.current?.focus();
-            }}
-          >
-            {text.cancel}
-          </Button>
-        </div>
-      )}
-      {entries.length > 1 && (
-        <ul className="mt-4 divide-y divide-border border-y border-border">
-          {entries.map((entry) => {
-            const status = entry.state;
-            const result =
-              status.status === "ready" ? status.result : undefined;
-            const originalSize =
-              status.status === "unchanged" ? entry.file.size : undefined;
-            const size = result?.size ?? originalSize;
-            const consent =
-              status.status === "confirmAnimation" ||
-              status.status === "confirmTransparency"
-                ? confirmation[status.status]
-                : undefined;
-
-            return (
-              <li
-                key={entry.id}
-                className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center"
+          <div role="status" aria-live="polite">
+            {prompt && <p className="mt-4">{prompt[0]}</p>}
+          </div>
+          {state?.status === "error" && (
+            <Alert variant="destructive" className="mt-4">
+              {text.errors[state.code]
+                .replace("{format}", format)
+                .replace("{limit}", limitLabel)}
+            </Alert>
+          )}
+          {prompt && single && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                className={action}
+                onClick={() => batch.confirm(single.id, output, limitBytes)}
               >
-                <div className="grid size-12 grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-md bg-muted">
-                  {entry.thumbnail ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- Bounded local thumbnail
-                    <img
-                      src={entry.thumbnail}
-                      alt=""
-                      decoding="async"
-                      className="size-full object-contain"
-                    />
-                  ) : (
-                    <ImageIcon
-                      aria-hidden="true"
-                      className="size-5 text-muted-foreground"
-                    />
-                  )}
-                </div>
-                <div className="min-w-0 text-sm wrap-anywhere">
-                  <BatchFilename name={entry.file.name} />
-                  <p
-                    role="status"
-                    tabIndex={-1}
-                    className={
-                      status.status === "error"
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }
+                {prompt[1]}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className={`${action} border-stone-400`}
+                onClick={() => {
+                  select([]);
+                  picker.current?.focus();
+                }}
+              >
+                {text.cancel}
+              </Button>
+            </div>
+          )}
+          {entries.length > 1 && (
+            <ul className="mt-4 divide-y divide-border border-y border-border">
+              {entries.map((entry) => {
+                const status = entry.state;
+                const result =
+                  status.status === "ready" ? status.result : undefined;
+                const originalSize =
+                  status.status === "unchanged" ? entry.file.size : undefined;
+                const size = result?.size ?? originalSize;
+                const consent =
+                  status.status === "confirmAnimation" ||
+                  status.status === "confirmTransparency"
+                    ? confirmation[status.status]
+                    : undefined;
+
+                return (
+                  <li
+                    key={entry.id}
+                    className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center"
                   >
-                    {status.status === "queued" && text.batchQueued}
-                    {status.status === "processing" && text.processing}
-                    {status.status === "unchanged" && text.batchOriginal}
-                    {result && text.readyOutput.replace("{format}", format)}
-                    {size !== undefined && ` · ${formatSize(size, locale)}`}
-                    {consent?.[0]}
-                    {status.status === "error" &&
-                      text.errors[status.code]
-                        .replace("{format}", format)
-                        .replace("{limit}", limitLabel)}
-                  </p>
-                </div>
-                {result && (
-                  <Button
-                    asChild
-                    size="lg"
-                    className="col-start-2 justify-self-start sm:col-start-3"
-                  >
-                    <a
-                      href={result.url}
-                      aria-label={text.batchSaveFile.replace(
-                        "{file}",
-                        entry.file.name,
+                    <div className="grid size-12 grid-cols-1 grid-rows-1 place-items-center overflow-hidden rounded-md bg-muted">
+                      {entry.thumbnail ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- Bounded local thumbnail
+                        <img
+                          src={entry.thumbnail}
+                          alt=""
+                          decoding="async"
+                          className="size-full object-contain"
+                        />
+                      ) : (
+                        <ImageIcon
+                          aria-hidden="true"
+                          className="size-5 text-muted-foreground"
+                        />
                       )}
-                      download={`${entry.file.name.replace(/\.[^.]+$/, "") || "fit-to-attach"}.${outputExtensions[output]}`}
-                    >
-                      {text.batchSave}
-                    </a>
-                  </Button>
-                )}
-                {consent && (
-                  <Button
-                    type="button"
-                    size="lg"
-                    variant="outline"
-                    className="col-start-2 justify-self-start sm:col-start-3"
-                    onClick={(event) => {
-                      // Keep keyboard navigation in this row as its action changes.
-                      event.currentTarget
-                        .closest("li")
-                        ?.querySelector<HTMLElement>('[role="status"]')
-                        ?.focus();
-                      batch.confirm(entry.id, output, limitBytes);
-                    }}
-                  >
-                    {consent[1]}
-                  </Button>
-                )}
-                {entry.editor && (
-                  <div className="col-start-2 sm:col-span-2">
-                    {cropControls(entry)}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                    </div>
+                    <div className="min-w-0 text-sm wrap-anywhere">
+                      <BatchFilename name={entry.file.name} />
+                      <p
+                        role="status"
+                        tabIndex={-1}
+                        className={
+                          status.status === "error"
+                            ? "text-destructive"
+                            : "text-muted-foreground"
+                        }
+                      >
+                        {status.status === "queued" && text.batchQueued}
+                        {status.status === "processing" && text.processing}
+                        {status.status === "unchanged" && text.batchOriginal}
+                        {result && text.readyOutput.replace("{format}", format)}
+                        {size !== undefined && ` · ${formatSize(size, locale)}`}
+                        {consent?.[0]}
+                        {status.status === "error" &&
+                          text.errors[status.code]
+                            .replace("{format}", format)
+                            .replace("{limit}", limitLabel)}
+                      </p>
+                    </div>
+                    {result && (
+                      <Button
+                        asChild
+                        size="lg"
+                        className="col-start-2 justify-self-start sm:col-start-3"
+                      >
+                        <a
+                          href={result.url}
+                          aria-label={text.batchSaveFile.replace(
+                            "{file}",
+                            entry.file.name,
+                          )}
+                          download={`${entry.file.name.replace(/\.[^.]+$/, "") || "fit-to-attach"}.${outputExtensions[output]}`}
+                        >
+                          {text.batchSave}
+                        </a>
+                      </Button>
+                    )}
+                    {consent && (
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="outline"
+                        className="col-start-2 justify-self-start sm:col-start-3"
+                        onClick={(event) => {
+                          // Keep keyboard navigation in this row as its action changes.
+                          event.currentTarget
+                            .closest("li")
+                            ?.querySelector<HTMLElement>('[role="status"]')
+                            ?.focus();
+                          batch.confirm(entry.id, output, limitBytes);
+                        }}
+                      >
+                        {consent[1]}
+                      </Button>
+                    )}
+                    {entry.editor && (
+                      <div className="col-start-2 sm:col-span-2">
+                        {cropControls(entry)}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
       )}
     </Card>
   );

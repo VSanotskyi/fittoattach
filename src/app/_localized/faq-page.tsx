@@ -40,7 +40,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
     example: <></>,
     topic: topics.pdf,
     title: copy.pdfHeading,
-    href: localePath(locale) + "#pdf",
+    href: localePath(locale, "pdf"),
     questions: [
       { question: copy.question, answer: copy.answer },
       copy.cropPage,
