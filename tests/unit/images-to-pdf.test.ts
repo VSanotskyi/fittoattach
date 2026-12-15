@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import {
   placement,
   imagesToPdf,
@@ -62,4 +62,35 @@ it("rejects invalid inputs, oversized output and cancellation", async () => {
   await expect(
     imagesToPdf([image], layout, 100000, controller.signal),
   ).rejects.toMatchObject({ name: "AbortError" });
+});
+
+it("accepts the exact final size but rejects a budget one byte smaller", async () => {
+  const signal = new AbortController().signal;
+  const file = await imagesToPdf([image, image], layout, 100000, signal);
+  const exact = await imagesToPdf([image, image], layout, file.size, signal);
+  expect(exact.size).toBe(file.size);
+  await expect(
+    imagesToPdf([image, image], layout, file.size - 1, signal),
+  ).rejects.toThrow(/exceeds/);
+});
+
+it("rejects margins larger than the printable area", () => {
+  expect(() => placement(500, 800, { ...layout, margin: 120 })).toThrow(
+    "Invalid layout",
+  );
+});
+
+it("stops a cancelled export before reading the next photo", async () => {
+  const controller = new AbortController();
+  const first = new Blob([image]);
+  const second = new Blob([image]);
+  const read = vi.spyOn(second, "arrayBuffer");
+  vi.spyOn(first, "arrayBuffer").mockImplementation(async () => {
+    controller.abort();
+    return image.arrayBuffer();
+  });
+  await expect(
+    imagesToPdf([first, second], layout, 100000, controller.signal),
+  ).rejects.toBe(controller.signal.reason);
+  expect(read).not.toHaveBeenCalled();
 });

@@ -76,3 +76,36 @@ test("mobile navigation preserves a locally converted document", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(link).toHaveAttribute("href", url!);
 });
+
+test("sidebar works when storage is blocked and closes on backdrop tap", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await page.goto("/de/");
+  const t = navigationCopy.de;
+  await page.getByRole("button", { name: t.collapse }).click();
+  await expect(page.getByRole("button", { name: t.expand })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await page.setViewportSize({ width: 320, height: 700 });
+  const menu = page.getByRole("button", { name: t.menu });
+  await menu.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.mouse.click(310, 350);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(menu).toBeFocused();
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await page.getByRole("button", { name: t.expand }).click();
+  await expect(page.getByRole("button", { name: t.collapse })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+});

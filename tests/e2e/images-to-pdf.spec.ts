@@ -177,3 +177,102 @@ test("requires consent for a transparent page and releases the old PDF", async (
   await link.click();
   expect((await download).suggestedFilename()).toBe("fit-to-attach.pdf");
 });
+
+test("rejects a twenty-first photo without losing the existing document", async ({
+  page,
+}) => {
+  await page.goto("/images-to-pdf/");
+  const input = page.locator("input[type=file]");
+  const red = await photo(page, "red");
+  const images = Array.from({ length: 20 }, (_, index) => ({
+    ...red,
+    name: "photo-" + index + ".png",
+  }));
+  await input.setInputFiles(images.slice(0, 19));
+  const download = page.locator("a[download]");
+  await expect(download).toBeVisible({ timeout: 15000 });
+  const previous = await download.getAttribute("href");
+  await input.setInputFiles(images.slice(0, 2));
+  await expect(page.locator("main").getByRole("alert")).toHaveText(
+    dictionaries.en.photo.batchLimit,
+  );
+  await expect(download).toHaveAttribute("href", previous!);
+  await expect(page.locator("main ol li")).toHaveCount(19);
+  await input.setInputFiles(images[19]);
+  await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: imagesCopy.en.add }),
+  ).toBeDisabled();
+  await expect(download).toBeVisible({ timeout: 15000 });
+  await expect(download).not.toHaveAttribute("href", previous!);
+  expect(
+    await download.evaluate(async (el) => {
+      const file = await (await fetch((el as HTMLAnchorElement).href)).blob();
+      return (await file.text()).match(/\/Type \/Page\b/g)?.length;
+    }),
+  ).toBe(20);
+});
+
+test("a failed PDF preview can be closed and retried without losing the download", async ({
+  page,
+}) => {
+  await page.goto("/images-to-pdf/");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(await photo(page, "red"));
+  const link = page.locator("a[download]");
+  await expect(link).toBeVisible();
+  const url = await link.getAttribute("href");
+  await page.evaluate(() => {
+    const read = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function () {
+      if (this.type === "application/pdf") {
+        File.prototype.arrayBuffer = read;
+        return Promise.reject(new Error("Failed to read local PDF"));
+      }
+      return read.call(this);
+    };
+  });
+  const preview = page.getByRole("button", { name: imagesCopy.en.preview });
+  await preview.click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(
+    dictionaries.en.photo.previewUnavailable,
+  );
+  await page.keyboard.press("Escape");
+  await expect(link).toHaveAttribute("href", url!);
+  await preview.click();
+  expect(await previewColor(page)).toBe("red");
+});
+
+test("uses native photo dimensions without margins and forces landscape on A5", async ({
+  page,
+}) => {
+  await page.goto("/images-to-pdf/");
+  const t = imagesCopy.en;
+  async function choose(label: string, value: string) {
+    await page.getByRole("combobox", { name: label }).click();
+    await page.getByRole("option", { name: value, exact: true }).click();
+  }
+  await choose(t.paper, t.original);
+  await choose(t.margin, "0");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(await photo(page, "blue"));
+  const download = page.locator("a[download]");
+  async function dimensions() {
+    await expect(download).toBeVisible();
+    return download.evaluate(async (el) => {
+      const pdf = await (await fetch((el as HTMLAnchorElement).href)).text();
+      return pdf
+        .match(/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/)
+        ?.slice(1)
+        .map(Number);
+    });
+  }
+  expect(await dimensions()).toEqual([240, 135]);
+  await choose(t.paper, "A5");
+  await choose(t.orientation, t.landscape);
+  const size = await dimensions();
+  expect(size?.[0]).toBeCloseTo((210 * 72) / 25.4);
+  expect(size?.[1]).toBeCloseTo((148 * 72) / 25.4);
+});

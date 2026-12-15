@@ -480,3 +480,16 @@ describe("prepareImage", () => {
     },
   );
 });
+
+it("re-encodes even a small JPEG for PDF export rather than embedding original metadata", async () => {
+  const source = jpeg(500);
+  const { bitmap, drawImage } = mockBrowser([320]);
+  const result = await prepareImage(source, { forceEncode: true });
+  expect(result).toMatchObject({
+    status: "ready",
+    unchanged: false,
+    blob: { type: "image/jpeg", size: 320 },
+  });
+  expect(drawImage).toHaveBeenCalledOnce();
+  expect(bitmap.close).toHaveBeenCalledOnce();
+});

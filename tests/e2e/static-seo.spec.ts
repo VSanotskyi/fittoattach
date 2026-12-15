@@ -398,3 +398,53 @@ for (const locale of supportedLocales) {
     }
   });
 }
+
+for (const locale of supportedLocales) {
+  test(
+    "keeps the images-to-PDF metadata and FAQ crawlable in " + locale,
+    async ({ page }) => {
+      const path = localePath(locale, "images-to-pdf");
+      const faq = localePath(locale, "faq");
+      const { origin, indexable, languages } = siteSeo("images-to-pdf");
+      const meta = localizedMetadata(locale, "images-to-pdf");
+      expect((await page.goto(path))?.status()).toBe(200);
+      await expect(page).toHaveTitle(String(meta.title));
+      await expect(page.locator("main h1")).toHaveText(/JPG.*PNG.*HEIC.*PDF/);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        "content",
+        meta.description!,
+      );
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+        "content",
+        String(meta.title),
+      );
+      await expect(
+        page.locator('main a[href="' + faq + '#images-to-pdf"]'),
+      ).toBeVisible();
+      if (languages) {
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          origin + path,
+        );
+        for (const [lang, url] of Object.entries(languages)) {
+          await expect(
+            page.locator('link[hreflang="' + lang + '"]'),
+          ).toHaveAttribute("href", String(url));
+        }
+      } else {
+        await expect(
+          page.locator('link[rel="canonical"],link[hreflang]'),
+        ).toHaveCount(0);
+      }
+      const robots = page.locator('meta[name="robots"]');
+      if (indexable) await expect(robots).toHaveCount(0);
+      else await expect(robots).toHaveAttribute("content", /noindex/);
+      await page.goto(faq);
+      await expect(page.locator("#images-to-pdf h2 a")).toHaveAttribute(
+        "href",
+        path,
+      );
+      await expect(page.locator("#images-to-pdf dd").first()).toBeVisible();
+    },
+  );
+}
