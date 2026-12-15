@@ -132,7 +132,8 @@ export function ImagesTool({
   text,
   header,
   help,
-}: Labels & { header: ReactNode; help: ReactNode }) {
+  children,
+}: Labels & { header: ReactNode; help: ReactNode; children: ReactNode }) {
   const batch = usePhotoBatch(true);
   const { entries } = batch;
   const t = imagesCopy[locale];
@@ -406,6 +407,7 @@ export function ImagesTool({
           )}
         </Card>
         {help}
+        {count === 0 && children}
       </main>
     </>
   );

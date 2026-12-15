@@ -7,7 +7,7 @@ import { dictionaries } from "./dictionaries";
 import { toolCopy } from "./tool-copy";
 import { localePath, tools, type Locale } from "./locales";
 import { SiteHeader } from "./site-header";
-import { navigationCopy } from "./navigation-copy";
+import { navigationCopy, photoPdfQuestions } from "./navigation-copy";
 
 export function FaqPage({ locale }: { locale: Locale }) {
   const copy = navigationCopy[locale];
@@ -55,7 +55,10 @@ export function FaqPage({ locale }: { locale: Locale }) {
     topic: images.menu,
     title: images.title,
     href: localePath(locale, "images-to-pdf"),
-    questions: [{ question: images.question, answer: images.answer }],
+    questions: [
+      { question: images.question, answer: images.answer },
+      ...photoPdfQuestions[locale],
+    ],
   });
   return (
     <>
