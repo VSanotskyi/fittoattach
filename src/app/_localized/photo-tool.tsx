@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -28,9 +29,10 @@ import { CropControls } from "./crop-editor";
 import { usePhotoBatch } from "./use-photo-batch";
 
 const maxPhotos = 20;
+const strictLimitBytes = 1_900_000;
 const limitPresets = [
   MAX_OUTPUT_BYTES,
-  1_900_000,
+  strictLimitBytes,
   100_000,
   200_000,
   500_000,
@@ -110,6 +112,7 @@ export function PhotoTool({
   const format = imageFormats[output];
   const formatId = useId();
   const limitId = useId();
+  const limitTrigger = useRef<HTMLButtonElement>(null);
   const [sizeLimit, setSizeLimit] = useState<SizeLimit>({
     preset: String(initialLimit),
     value: "",
@@ -218,19 +221,37 @@ export function PhotoTool({
             value={sizeLimit.preset}
             onValueChange={(preset) => changeLimit({ ...sizeLimit, preset })}
           >
-            <SelectTrigger id={limitId}>
-              <SelectValue />
+            <SelectTrigger ref={limitTrigger} id={limitId}>
+              <SelectValue>
+                {sizeLimit.preset === "custom" ? text.customLimit : limitLabel}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent position="popper" align="start">
-              {limitPresets.map((bytes) => (
-                <SelectItem key={bytes} value={String(bytes)}>
-                  {formatLimit(bytes, bytes < bytesPerUnit.mb ? "kb" : "mb")}
-                </SelectItem>
-              ))}
-              <SelectItem value="custom">{text.customLimit}</SelectItem>
+              <SelectGroup>
+                {limitPresets.map((bytes) => (
+                  <SelectItem key={bytes} value={String(bytes)}>
+                    {formatLimit(bytes, bytes < bytesPerUnit.mb ? "kb" : "mb")}
+                  </SelectItem>
+                ))}
+                <SelectItem value="custom">{text.customLimit}</SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>
+        {sizeLimit.preset === String(MAX_OUTPUT_BYTES) && (
+          <Button
+            type="button"
+            size="touch"
+            variant="outline"
+            className="max-w-full"
+            onClick={() => {
+              changeLimit({ ...sizeLimit, preset: String(strictLimitBytes) });
+              limitTrigger.current?.focus();
+            }}
+          >
+            {text.strictLimit}
+          </Button>
+        )}
         {sizeLimit.preset === "custom" && (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-1">
             <div className="grid min-w-0 gap-1">

@@ -50,7 +50,13 @@ for (const locale of supportedLocales) {
       await expect(
         page.locator(`main ul a[href="${localePath(locale, task)}"]`),
       ).toBeVisible();
-    const { guide } = dictionaries[locale];
+    const { guide, photo } = dictionaries[locale];
+    await expect(
+      page.getByRole("combobox", { name: photo.sizeLimit }),
+    ).toHaveText("2 " + photo.megabytes);
+    await expect(
+      page.getByRole("button", { name: photo.strictLimit }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { level: 2, name: guide.heading }),
     ).toBeVisible();
@@ -147,6 +153,22 @@ for (const locale of supportedLocales) {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await checkExample(page);
+      const { photo } = dictionaries[locale];
+      const limits = {
+        kb100: "100 " + photo.kilobytes,
+        kb200: "200 " + photo.kilobytes,
+        compress: "500 " + photo.kilobytes,
+        mb1: "1 " + photo.megabytes,
+        heic: "5 " + photo.megabytes,
+        png: "5 " + photo.megabytes,
+        webp: "5 " + photo.megabytes,
+      };
+      await expect(
+        page.getByRole("combobox", { name: photo.sizeLimit }),
+      ).toHaveText(limits[task]);
+      await expect(
+        page.getByRole("button", { name: photo.strictLimit }),
+      ).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator("h1")).toHaveText(
         {

@@ -108,9 +108,15 @@ export function usePhotoBatch() {
             : (bitmap, info) => {
                 try {
                   const original = entry.original;
-                  const thumbnail = makeThumbnail(bitmap, original ? 320 : 96);
+                  const thumbnailEdge = original ? 320 : 96;
+                  const thumbnail = makeThumbnail(bitmap, thumbnailEdge);
                   entry.thumbnail = thumbnail;
-                  const preview = makeThumbnail(bitmap, 1024) ?? thumbnail;
+                  // Reuse a full-size thumbnail instead of encoding the same pixels again.
+                  const preview =
+                    thumbnail &&
+                    Math.max(bitmap.width, bitmap.height) <= thumbnailEdge
+                      ? thumbnail
+                      : (makeThumbnail(bitmap, 1024) ?? thumbnail);
                   if (preview)
                     entry.editor = {
                       width: bitmap.width,
