@@ -17,7 +17,7 @@ type State =
   | { status: "processing" }
   | { status: "confirmTransparency" | "confirmAnimation" }
   | { status: "unchanged" }
-  | { status: "ready"; result: PreviewPhoto }
+  | { status: "ready"; result: PreviewPhoto; blob: Blob }
   | { status: "error"; code: Exclude<ImageError, "cancelled"> };
 
 function makeThumbnail(bitmap: ImageBitmap, maxEdge = 320) {
@@ -44,6 +44,7 @@ type Entry = {
   editor?: EditorSource;
   id: number;
   file: File;
+  pdfPage: boolean;
   state: State;
   original?: PreviewPhoto;
   thumbnail?: string;
@@ -143,12 +144,13 @@ export function usePhotoBatch() {
         if (controller.signal.aborted) return;
 
         if (!current.current.includes(entry)) continue;
-        if (result.status === "ready" && result.unchanged) {
+        if (result.status === "ready" && result.unchanged && !entry.pdfPage) {
           entry.state = { status: "unchanged" };
         } else if (result.status === "ready") {
           const url = URL.createObjectURL(result.blob);
           entry.state = {
             status: "ready",
+            blob: result.blob,
             result: {
               url,
               size: result.blob.size,
@@ -187,6 +189,7 @@ export function usePhotoBatch() {
     files: File[],
     target: OutputMime,
     limit: number | undefined,
+    pdfPage = false,
   ) {
     active.current?.abort();
     for (const entry of current.current) {
@@ -196,6 +199,7 @@ export function usePhotoBatch() {
     current.current = files.map((file) => ({
       id: nextId.current++,
       file,
+      pdfPage,
       state: { status: "idle" },
       consents: {},
       original:

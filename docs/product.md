@@ -31,9 +31,19 @@ Apply updates only that photo. Cancel or Escape discards the edits made since op
 
 The home page starts at 2 MB. The shortcut beside the 2 MB preset switches the whole selection to 1.9 MB and returns focus to the limit selector. Compression pages start at 100 KB, 200 KB, 500 KB or 1 MB. HEIC, PNG and WebP conversion pages start at 5 MB with JPEG selected. All pages allow changes to the limit. For forms requiring less than 2 MB, choose 1.9 MB (1,900,000 bytes). You can also choose 100 KB, 200 KB, 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
 
+## PDF to JPG or PNG
+
+Choose **PDF → JPG / PNG**, select an unprotected PDF up to 32 MiB and pick a format. Documents with up to 20 pages start with all pages selected. For longer documents, browse 20 thumbnails at a time and pick up to 20 pages across groups. Select all applies to the visible group. Clear selection clears every group. Cancel preserves the previous batch and its edits.
+
+Import replaces the batch once all selected pages have rendered. Each page becomes a raster image on white in document order, with a 2,048 px long edge before compression. The existing format, byte limit, editing and undo controls apply. Check small text before saving. Searchable text, interactive fields and links do not survive rasterization.
+
+Save one image at a time, or use **Save ZIP** when all images in a multi-page import are ready. The archive contains the latest results named by source page number. The size limit applies to each image, not the combined archive. Import again to process more pages.
+
+See the [roadmap](roadmap.md) for upcoming capabilities.
+
 ## Out of scope for now
 
-ZIP and bulk downloads, per-file output settings, PDF, SVG, RAW, portal-specific presets, accounts, a backend, and storage. Verify the HEIC/HEIF flow on a real iPhone via both Photos and Files before closing this stage.
+ZIP for ordinary photo batches, per-file output settings, PDF output, SVG, RAW, portal-specific presets, accounts, a backend, and storage. Verify the HEIC/HEIF flow on a real iPhone via both Photos and Files before closing this stage.
 
 ## Acceptance checks
 

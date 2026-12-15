@@ -1,6 +1,8 @@
 # Fit to Attach
 
-[Fit to Attach](https://fittoattach.com/) compresses photos for online forms and converts [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/) and [WebP](https://fittoattach.com/webp-to-jpg/) to JPEG. Photos stay on your device. You can crop, rotate and adjust each photo before saving.
+[Product roadmap](docs/roadmap.md)
+
+[Fit to Attach](https://fittoattach.com/) compresses photos for online forms and converts [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/) and [WebP](https://fittoattach.com/webp-to-jpg/) to JPEG. You can also import PDF pages as JPG or PNG and save a batch as a ZIP. Processing stays on your device. You can crop, rotate and adjust each photo before saving.
 
 **Use the app in your language**
 
