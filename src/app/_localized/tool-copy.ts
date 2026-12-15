@@ -133,7 +133,7 @@ export const toolCopy: Record<
       },
     },
 
-    related: "More photo tools",
+    related: "More tools",
     compress: {
       heading: "Compress an image to 500 KB",
       title: "Compress JPG or PNG to 500 KB",
@@ -319,7 +319,7 @@ export const toolCopy: Record<
       },
     },
 
-    related: "Weitere Fotowerkzeuge",
+    related: "Weitere Werkzeuge",
     compress: {
       heading: "Bild auf 500 KB verkleinern",
       title: "JPG oder PNG auf 500 KB verkleinern",
@@ -504,7 +504,7 @@ export const toolCopy: Record<
       },
     },
 
-    related: "Autres outils photo",
+    related: "Autres outils",
     compress: {
       heading: "Compresser une image à 500 Ko",
       title: "Réduire un JPG ou un PNG à 500 Ko",
@@ -687,7 +687,7 @@ export const toolCopy: Record<
       },
     },
 
-    related: "Altri strumenti per le foto",
+    related: "Altri strumenti",
     compress: {
       heading: "Comprimere una foto a 500 KB",
       title: "Ridurre un JPG o un PNG a 500 KB",
@@ -872,7 +872,7 @@ export const toolCopy: Record<
       },
     },
 
-    related: "Más herramientas para fotos",
+    related: "Más herramientas",
     compress: {
       heading: "Comprimir una imagen a 500 KB",
       title: "Reducir un JPG o PNG a 500 KB",
@@ -1055,7 +1055,7 @@ export const toolCopy: Record<
       },
     },
 
-    related: "Інші інструменти для фото",
+    related: "Інші інструменти",
     compress: {
       heading: "Стиснути фото до 500 КБ",
       title: "Зменшити JPG або PNG до 500 КБ",

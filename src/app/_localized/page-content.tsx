@@ -87,7 +87,7 @@ export function PageContent({
               {copy.related}
             </h2>
             <ul className="mt-3 divide-y divide-teal-900/10">
-              {[undefined, ...tools]
+              {([undefined, ...tools, "pdf"] as const)
                 .filter((other) => other !== task)
                 .map((other) => (
                   <li key={other ?? "home"}>
@@ -95,9 +95,11 @@ export function PageContent({
                       className="flex min-h-11 items-center py-2 font-medium text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-teal-700"
                       href={localePath(locale, other)}
                     >
-                      {other
-                        ? copy[other].heading
-                        : dictionaries[locale].heading}
+                      {other === "pdf"
+                        ? navigationCopy[locale].pdfHeading
+                        : other
+                          ? copy[other].heading
+                          : dictionaries[locale].heading}
                     </a>
                   </li>
                 ))}
