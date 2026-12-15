@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { FileText, Check } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Alert } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
@@ -143,7 +144,7 @@ export function PdfImport({
           {t.hint} {replacing && t.replace}
         </p>
       )}
-      <input
+      <Input
         hidden
         ref={picker}
         type="file"
@@ -157,7 +158,7 @@ export function PdfImport({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           size="touch"
-          variant={replacing ? "secondary" : pdf ? "outline" : "default"}
+          variant={replacing || pdf ? "secondary" : "default"}
           disabled={!!busy}
           onClick={() => picker.current?.click()}
         >

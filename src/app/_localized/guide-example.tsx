@@ -111,7 +111,7 @@ export function GuideExample({
   const { input, bytes, width, height, next } = examples[task ?? "home"];
   const { heading, note } = labels[locale];
   return (
-    <div className="mt-6 border-l-2 border-teal-700 pl-4 text-stone-700">
+    <div className="mt-6 border-l-2 border-primary pl-4 text-foreground/80">
       <figure>
         <figcaption className="font-semibold">{heading}</figcaption>
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm tabular-nums">
@@ -129,7 +129,7 @@ export function GuideExample({
         {nextStep}{" "}
         <a
           href={localePath(locale, next)}
-          className="font-medium text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          className="font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           {toolCopy[locale][next].heading}
         </a>

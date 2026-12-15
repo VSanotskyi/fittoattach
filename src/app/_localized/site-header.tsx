@@ -19,11 +19,11 @@ export function SiteHeader({
   const pdf = task === "pdf";
   const photos = !pdf && !faq;
   return (
-    <header className="relative z-10 border-b border-teal-900/10 bg-white">
+    <header className="relative z-10 border-b border-border/60 bg-background">
       <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-2 px-3 pt-2 sm:gap-5 sm:px-8 sm:pt-0">
         <WorkspaceLink
           href={localePath(locale)}
-          className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:text-lg"
+          className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-lg"
         >
           <span
             aria-hidden="true"

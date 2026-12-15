@@ -253,7 +253,6 @@ function Editor({
       <div className="grid grid-cols-[6rem_minmax(4rem,1fr)] items-center gap-3 text-sm font-medium">
         {label}
         <Slider
-          className="h-11"
           disabled={min === max}
           aria-label={label}
           min={min}
@@ -500,7 +499,7 @@ function Editor({
                       <FieldLabel htmlFor={axis}>{t[axis]} (px)</FieldLabel>
                       <Input
                         id={axis}
-                        className="h-11"
+
                         inputMode="numeric"
                         pattern="[0-9]*"
                         value={

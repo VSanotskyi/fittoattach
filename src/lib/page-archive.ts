@@ -2,6 +2,7 @@ export async function pageArchive(
   files: { name: string; blob: Blob }[],
   signal: AbortSignal,
 ) {
+  signal.throwIfAborted();
   const { Zip, ZipPassThrough } = await import("fflate");
   // JPEG, PNG and WebP are already compressed. Store one page at a time.
   const parts: Blob[] = [];
@@ -14,7 +15,9 @@ export async function pageArchive(
       signal.throwIfAborted();
       const page = new ZipPassThrough(file.name);
       zip.add(page);
-      page.push(new Uint8Array(await file.blob.arrayBuffer()), true);
+      const bytes = await file.blob.arrayBuffer();
+      signal.throwIfAborted();
+      page.push(new Uint8Array(bytes), true);
     }
     zip.end();
     return new Blob(parts, { type: "application/zip" });

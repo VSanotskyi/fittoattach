@@ -12,7 +12,7 @@ export function Document({
 }) {
   return (
     <html lang={locale}>
-      <body className="bg-stone-50 font-sans text-stone-950">{children}</body>
+      <body className="bg-page font-sans text-foreground">{children}</body>
     </html>
   );
 }

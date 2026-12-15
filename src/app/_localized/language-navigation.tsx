@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { WorkspaceLink } from "./workspace-link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -61,21 +63,18 @@ export function LanguageSuggestion({ labels }: { labels: SuggestionLabels }) {
       lang={locale}
       className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
     >
-      <WorkspaceLink
-        href={localePath(locale)}
-        hrefLang={locale}
-        className="font-semibold text-teal-800 underline underline-offset-4"
-        onClick={dismiss}
-      >
-        {text.suggestion}
-      </WorkspaceLink>
-      <button
-        type="button"
-        className="cursor-pointer text-stone-700 underline underline-offset-4"
-        onClick={dismiss}
-      >
+      <Button asChild variant="link" size="touch">
+        <WorkspaceLink
+          href={localePath(locale)}
+          hrefLang={locale}
+          onClick={dismiss}
+        >
+          {text.suggestion}
+        </WorkspaceLink>
+      </Button>
+      <Button variant="ghost" size="touch" type="button" onClick={dismiss}>
         {text.dismiss}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -130,56 +129,36 @@ export function LanguageNavigation({
           }
         }}
       >
-        <summary
-          ref={summaryRef}
-          className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl border border-teal-900/15 bg-white px-2 text-sm font-semibold text-teal-950 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:gap-2 sm:px-3 [&::-webkit-details-marker]:hidden"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            className="size-4 shrink-0 text-teal-700"
+        <Button asChild size="touch" variant="outline">
+          <summary
+            ref={summaryRef}
+            className="list-none [&::-webkit-details-marker]:hidden"
           >
-            <circle cx="10" cy="10" r="7.35" />
-            <ellipse cx="10" cy="10" rx="3.2" ry="7.35" />
-            <path d="M2.8 10h14.4" />
-          </svg>
-          <span>{locales[locale]}</span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            className="size-3 shrink-0 group-open:rotate-180"
-          >
-            <path
-              d="m4 6 4 4 4-4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </summary>
-        <ul className="absolute top-full right-0 mt-2 max-h-[calc(100svh-5rem)] w-44 overflow-y-auto rounded-xl border border-teal-900/15 bg-white p-1.5 shadow-lg">
+            <Globe aria-hidden="true" />
+            {locales[locale]}
+            <ChevronDown aria-hidden="true" className="group-open:rotate-180" />
+          </summary>
+        </Button>
+        <ul className="absolute top-full right-0 mt-2 max-h-[calc(100svh-5rem)] w-44 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
           {supportedLocales.map((language) => (
             <li key={language}>
-              <WorkspaceLink
-                href={localePath(language, task)}
-                hrefLang={language}
-                lang={language}
-                aria-current={locale === language ? "page" : undefined}
-                className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm text-teal-950 hover:bg-teal-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-700 aria-[current=page]:bg-teal-50 aria-[current=page]:font-semibold"
-                onClick={saveLanguageChoice}
+              <Button
+                asChild
+                size="touch"
+                variant={locale === language ? "secondary" : "ghost"}
+                className="w-full justify-between"
               >
-                {locales[language]}
-                {locale === language && (
-                  <span aria-hidden="true" className="text-teal-700">
-                    ✓
-                  </span>
-                )}
-              </WorkspaceLink>
+                <WorkspaceLink
+                  href={localePath(language, task)}
+                  hrefLang={language}
+                  lang={language}
+                  aria-current={locale === language ? "page" : undefined}
+                  onClick={saveLanguageChoice}
+                >
+                  {locales[language]}
+                  {locale === language && <Check aria-hidden="true" />}
+                </WorkspaceLink>
+              </Button>
             </li>
           ))}
         </ul>
