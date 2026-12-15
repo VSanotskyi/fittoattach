@@ -1,3 +1,5 @@
+import { resizeGuide } from "./resize-guide";
+import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { GuideExample } from "./guide-example";
 import { ArrowUpRight } from "lucide-react";
@@ -59,6 +61,14 @@ export function FaqPage({ locale }: { locale: Locale }) {
       { question: images.question, answer: images.answer },
       ...photoPdfQuestions[locale],
     ],
+  });
+  groups.splice(1, 0, {
+    id: "resize-image",
+    example: <></>,
+    topic: resizeCopy[locale].menu,
+    title: resizeCopy[locale].title,
+    href: localePath(locale, "resize-image"),
+    questions: resizeGuide[locale].questions,
   });
   return (
     <>

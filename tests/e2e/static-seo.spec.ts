@@ -1,3 +1,4 @@
+import { resizeCopy } from "../../src/app/_localized/resize-copy";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -32,6 +33,9 @@ for (const locale of supportedLocales) {
     const response = await page.goto(localePath(locale));
     expect(response?.status()).toBe(200);
     await expect(page.locator("main figure, main details")).toHaveCount(0);
+    await expect(
+      page.locator(`main ul a[href="${localePath(locale, "resize-image")}"]`),
+    ).toHaveText(resizeCopy[locale].title);
 
     for (const task of tools)
       await expect(
@@ -143,6 +147,9 @@ for (const locale of supportedLocales) {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await expect(page.locator("main figure, main details")).toHaveCount(0);
+      await expect(
+        page.locator(`main ul a[href="${localePath(locale, "resize-image")}"]`),
+      ).toHaveText(resizeCopy[locale].title);
       const { photo } = dictionaries[locale];
       if (task === "kb100") {
         const guide = page
@@ -400,16 +407,27 @@ for (const locale of supportedLocales) {
 }
 
 for (const locale of supportedLocales) {
-  test(
-    "keeps the images-to-PDF metadata and FAQ crawlable in " + locale,
-    async ({ page }) => {
-      const path = localePath(locale, "images-to-pdf");
+  for (const tool of ["images-to-pdf", "resize-image"] as const)
+    test(`keeps the ${tool} metadata and FAQ crawlable in ${locale}`, async ({
+      page,
+    }) => {
+      const path = localePath(locale, tool);
       const faq = localePath(locale, "faq");
-      const { origin, indexable, languages } = siteSeo("images-to-pdf");
-      const meta = localizedMetadata(locale, "images-to-pdf");
+      const { origin, indexable, languages } = siteSeo(tool);
+      const meta = localizedMetadata(locale, tool);
       expect((await page.goto(path))?.status()).toBe(200);
       await expect(page).toHaveTitle(String(meta.title));
-      await expect(page.locator("main h1")).toHaveText(/JPG.*PNG.*HEIC.*PDF/);
+      if (tool === "resize-image") {
+        await expect(page.locator("main h1")).toHaveText(
+          resizeCopy[locale].title,
+        );
+        await expect(page.locator("main ol li")).toHaveCount(3);
+        await expect(page.locator("main ol")).toContainText("600");
+        await expect(
+          page.locator(`main ul a[href="${localePath(locale, "kb200")}"]`),
+        ).toBeVisible();
+      } else
+        await expect(page.locator("main h1")).toHaveText(/JPG.*PNG.*HEIC.*PDF/);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute(
         "content",
         meta.description!,
@@ -419,7 +437,7 @@ for (const locale of supportedLocales) {
         String(meta.title),
       );
       await expect(
-        page.locator('main a[href="' + faq + '#images-to-pdf"]'),
+        page.locator('main a[href="' + faq + "#" + tool + '"]'),
       ).toBeVisible();
       if (languages) {
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -440,11 +458,12 @@ for (const locale of supportedLocales) {
       if (indexable) await expect(robots).toHaveCount(0);
       else await expect(robots).toHaveAttribute("content", /noindex/);
       await page.goto(faq);
-      await expect(page.locator("#images-to-pdf h2 a")).toHaveAttribute(
-        "href",
-        path,
-      );
-      await expect(page.locator("#images-to-pdf dd").first()).toBeVisible();
-    },
-  );
+      await expect(page.locator(`#${tool} h2 a`)).toHaveAttribute("href", path);
+      const answers = page.locator(`#${tool} dd`);
+      await expect(answers.first()).toBeVisible();
+      if (tool === "resize-image") {
+        await expect(answers).toHaveCount(3);
+        await expect(answers.last()).toContainText("1600 × 1200");
+      }
+    });
 }
