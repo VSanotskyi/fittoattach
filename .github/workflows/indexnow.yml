@@ -1,0 +1,30 @@
+name: IndexNow
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Published sitemap lastmod (YYYY-MM-DD)"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  notify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'VSanotskyi/fittoattach'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - if: github.event_name == 'schedule'
+        run: node scripts/indexnow.mjs --submit
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          DATE: ${{ inputs.date }}
+        run: node scripts/indexnow.mjs --date="$DATE" --submit

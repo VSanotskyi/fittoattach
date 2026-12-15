@@ -96,3 +96,13 @@ Google Autocomplete suggested JPG or JPEG for both PNG and WebP in all 13 countr
 | WebP to JPG | 2/2         | 11/11               |
 
 European samples used GB and IE (en), DE, AT and CH (de), FR, BE and CH (fr), IT (it), ES (es) and UA (uk). Size prompts were “compress image to”, “comprimir imagen a”, “bild auf”, “compresser image”, “comprimere foto” and “стиснути фото до”. Results depend on prompt specificity, especially the ambiguous German prefix. These counts cannot estimate monthly searches or relative traffic. After deployment, compare Search Console impressions, clicks and CTR by country and page over equal 28-day periods. Check whether the new pages attract distinct queries from the existing 500 KB and 2 MB pages.
+
+## Bing and IndexNow
+
+Verify fittoattach.com in [Bing Webmaster Tools](https://www.bing.com/webmasters/) and submit https://fittoattach.com/sitemap.xml once. Check the discovery report separately from Google Search Console.
+
+The IndexNow action on main reads the live sitemap daily at 05:17 UTC. It selects entries dated the previous UTC day. Update only the relevant content dates in `src/app/sitemap.ts` for significant published changes. No entries means no submission. Removed pages and multiple edits within a day are not tracked individually. Keep Cloudflare Crawler Hints off if using this action to avoid duplicate notifications.
+
+Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing the date with the release date. For a missed run or a late deployment, use Actions → IndexNow → Run workflow on main with that date after checking the live sitemap. Avoid resending a successful batch. The public root key file must match before submission. No account credentials are needed.
+
+[Protocol documentation](https://www.indexnow.org/documentation) describes HTTP 200 (received) and 202 (key validation pending). Neither guarantees indexing. Google discovery still relies on crawlable links and the sitemap.
