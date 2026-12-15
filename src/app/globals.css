@@ -56,7 +56,10 @@ body:has([data-slot="sidebar"][data-collapsible="icon"]) {
   --sidebar-width: 4.5rem;
 }
 @media (width >= 64rem) {
-  body:has([data-slot="sidebar"]) {
+  /* Radix injects body[data-scroll-locked] with padding-left: 0 when a
+     Select or Dialog opens. Keep the sidebar offset above that rule while
+     leaving scrollbar compensation and scroll locking to Radix. */
+  body:has(#desktop-sidebar) {
     padding-inline-start: var(--sidebar-width);
   }
 }

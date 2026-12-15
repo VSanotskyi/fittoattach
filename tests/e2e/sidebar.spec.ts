@@ -220,3 +220,55 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
         expect(log).toContain(name);
   });
 }
+
+for (const path of [
+  "/compress-pdf/",
+  "/images-to-pdf/",
+  "/resize-image/",
+  "/",
+]) {
+  test(
+    "keeps desktop content stationary while using selects on " + path,
+    async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 850 });
+      await page.goto(path);
+      const picker = page.locator("input[type=file]").first();
+      if (path === "/compress-pdf/")
+        await picker.setInputFiles("tests/fixtures/password-protected.pdf");
+      if (path === "/images-to-pdf/")
+        await picker.setInputFiles("tests/fixtures/synthetic.bmp");
+      const sidebar = page.locator("#desktop-sidebar");
+      const trigger = page
+        .locator("[data-slot=select-trigger]:visible")
+        .first();
+      await expect(trigger).toBeVisible();
+      const geometry = () =>
+        page.evaluate(() =>
+          ["header", "main"].map(
+            (selector) =>
+              document.querySelector(selector)!.getBoundingClientRect().left,
+          ),
+        );
+      for (const width of [256, 72]) {
+        if (width === 72) await sidebar.getByRole("button").click();
+        await expect(sidebar).toHaveCSS("width", width + "px");
+        const initial = await geometry();
+        for (const close of ["escape", "choose"]) {
+          await trigger.click();
+          await expect(page.locator("body")).toHaveAttribute(
+            "data-scroll-locked",
+            /\d+/,
+          );
+          expect(await geometry()).toEqual(initial);
+          if (close === "escape") await page.keyboard.press("Escape");
+          else await page.getByRole("option").last().click();
+          await expect(page.locator("body")).not.toHaveAttribute(
+            "data-scroll-locked",
+            /\d+/,
+          );
+          expect(await geometry()).toEqual(initial);
+        }
+      }
+    },
+  );
+}
