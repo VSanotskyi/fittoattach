@@ -1,3 +1,6 @@
+import { navigationCopy } from "./navigation-copy";
+import { Button } from "@/components/ui/button";
+import { CircleHelp } from "lucide-react";
 import { GuideExample } from "./guide-example";
 import { dictionaries } from "./dictionaries";
 import { LanguageSuggestion } from "./language-navigation";
@@ -69,16 +72,21 @@ export function PageContent({ locale, task }: { locale: Locale; task?: Tool }) {
             ))}
           </ol>
           <GuideExample locale={locale} task={task} nextStep={text.nextStep} />
-          <div className="mt-6 divide-y border-y">
-            {text.guide.questions.map(({ question, answer }, index) => (
-              <details key={question} open={index === 0} className="py-4">
-                <summary className="cursor-pointer rounded-sm font-medium marker:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4">
-                  {question}
-                </summary>
-                <p className="mt-2 leading-relaxed text-stone-700">{answer}</p>
-              </details>
-            ))}
-          </div>
+          <Button
+            asChild
+            variant="link"
+            size="touch"
+            className="mt-4 max-w-full"
+          >
+            <a
+              href={localePath(locale, "faq") + "#" + (task ?? "home")}
+              target="_blank"
+              rel="noopener"
+            >
+              <CircleHelp data-icon="inline-start" />
+              {navigationCopy[locale].title}
+            </a>
+          </Button>
         </section>
         <section className="mt-10 border-t pt-6">
           <h2 className="text-xl font-semibold tracking-tight">

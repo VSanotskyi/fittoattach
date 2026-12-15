@@ -199,6 +199,7 @@ export function PhotoTool({
       />
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <Button
+          id="photos"
           ref={picker}
           type="button"
           variant="secondary"

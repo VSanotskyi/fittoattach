@@ -1,11 +1,20 @@
+import { navigationCopy } from "./navigation-copy";
 import type { Metadata } from "next";
 import { dictionaries } from "./dictionaries";
 import { toolCopy } from "./tool-copy";
-import { type Locale, type Tool } from "./locales";
+import { type Locale, type Destination } from "./locales";
 import { siteName, siteSeo } from "./seo";
 
-export function localizedMetadata(locale: Locale, task?: Tool): Metadata {
-  const text = task ? toolCopy[locale][task] : dictionaries[locale];
+export function localizedMetadata(
+  locale: Locale,
+  task?: Destination,
+): Metadata {
+  const text =
+    task === "faq"
+      ? navigationCopy[locale]
+      : task
+        ? toolCopy[locale][task]
+        : dictionaries[locale];
   const title = task
     ? `${text.title} | ${siteName}`
     : dictionaries[locale].title;

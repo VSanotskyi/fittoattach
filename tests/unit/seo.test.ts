@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
-import { supportedLocales, tools } from "../../src/app/_localized/locales";
+import {
+  supportedLocales,
+  destinations,
+} from "../../src/app/_localized/locales";
 import robots from "../../src/app/robots";
 import sitemap from "../../src/app/sitemap";
 
@@ -9,11 +12,11 @@ afterEach(() => vi.unstubAllEnvs());
 describe("static SEO settings", () => {
   it("gives every localized page a distinct title and description", () => {
     const pages = supportedLocales.flatMap((locale) =>
-      [undefined, ...tools].map((task) => localizedMetadata(locale, task)),
+      destinations.map((task) => localizedMetadata(locale, task)),
     );
     for (const field of ["title", "description"] as const) {
       const values = pages.map((page) => page[field]);
-      expect(new Set(values).size).toBe(48);
+      expect(new Set(values).size).toBe(54);
       for (const value of values) expect(value).toMatch(/\S/);
     }
   });
@@ -42,7 +45,7 @@ describe("static SEO settings", () => {
     expect(sitemap()).toEqual([]);
   });
 
-  it("lists 48 unique URLs and reciprocal home alternates", () => {
+  it("lists 54 unique URLs and reciprocal home alternates", () => {
     vi.stubEnv("SITE_URL", "https://fittoattach.com/");
     vi.stubEnv("SITE_INDEXABLE", "true");
     const expected = {
@@ -61,8 +64,8 @@ describe("static SEO settings", () => {
       });
     }
     const all = sitemap();
-    expect(new Set(all.map(({ url }) => url)).size).toBe(48);
-    expect(all).toHaveLength(48);
+    expect(new Set(all.map(({ url }) => url)).size).toBe(54);
+    expect(all).toHaveLength(54);
     const entries = all.filter(({ url }) =>
       Object.values<string>(expected).includes(url),
     );

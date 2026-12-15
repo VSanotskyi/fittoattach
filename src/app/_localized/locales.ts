@@ -90,7 +90,11 @@ const slugs: Record<Locale, Record<Tool, string>> = {
   },
 };
 
-export function localePath(locale: Locale, task?: Tool) {
+export type Destination = Tool | "faq";
+export const destinations = [undefined, ...tools, "faq"] as const;
+
+export function localePath(locale: Locale, task?: Destination) {
   const root = locale === defaultLocale ? "/" : `/${locale}/`;
+  if (task === "faq") return root + "faq/";
   return task ? `${root}${slugs[locale][task]}/` : root;
 }

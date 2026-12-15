@@ -77,7 +77,7 @@ Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant pu
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
-2. Verify all 48 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 48 canonical URLs. Check that the production pages do not emit `noindex`.
+2. Verify all 54 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 54 canonical URLs. Check that the production pages do not emit `noindex`.
 3. At the DNS provider, remove any parking or forwarding service for `www` and route both hosts through Cloudflare with valid TLS certificates. In Cloudflare Single Redirects, match `(http.host eq "www.fittoattach.com") or (http.host eq "fittoattach.com" and not ssl)`. Return a 301 to `concat("https://fittoattach.com", http.request.uri.path)` with query preservation enabled. Check that both `http://fittoattach.com/uk/?ref=test` and `https://www.fittoattach.com/uk/?ref=test` redirect directly to `https://fittoattach.com/uk/?ref=test` and the destination responds with 200. These zone settings are independent of the static export.
 4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which workflows need refinement.
 
@@ -106,3 +106,9 @@ The IndexNow action on main reads the live sitemap daily at 05:17 UTC. It select
 Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing the date with the release date. For a missed run or a late deployment, use Actions → IndexNow → Run workflow on main with that date after checking the live sitemap. Avoid resending a successful batch. The public root key file must match before submission. No account credentials are needed.
 
 [Protocol documentation](https://www.indexnow.org/documentation) describes HTTP 200 (received) and 202 (key validation pending). Neither guarantees indexing. Google discovery still relies on crawlable links and the sitemap.
+
+## Help navigation
+
+Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Home and task guides retain their instructions and examples. Each links to its section on the localized FAQ page. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
+
+The header links to the photo picker and PDF importer on the current tool. From the FAQ those links return to the same language's home page. Help opens separately from the editor so navigating to it keeps the current batch in memory.
