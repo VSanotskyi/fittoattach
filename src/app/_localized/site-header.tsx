@@ -20,6 +20,7 @@ import { navigationCopy } from "./navigation-copy";
 import { dictionaries } from "./dictionaries";
 import { LanguageNavigation } from "./language-navigation";
 import { localePath, type Locale, type Destination } from "./locales";
+import { ThemePicker } from "./theme-picker";
 import { siteName } from "./seo";
 
 export function SiteHeader({
@@ -125,6 +126,7 @@ export function SiteHeader({
               {siteName}
             </span>
           </WorkspaceLink>
+          <ThemePicker locale={locale} />
           <LanguageNavigation
             locale={locale}
             task={task}

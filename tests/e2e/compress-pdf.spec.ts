@@ -38,7 +38,7 @@ for (const locale of supportedLocales)
     await expect(page.locator('main a[href$="#compress-pdf"]')).toBeVisible();
     const source = await sample();
     await page.locator("input[type=file]").setInputFiles(source);
-    await page.getByRole("combobox").click();
+    await page.locator("main").getByRole("combobox").click();
     await page.getByRole("option", { name: t.lossless }).click();
     await page
       .locator("main")
@@ -57,7 +57,7 @@ for (const locale of supportedLocales)
     await page.locator("main button[aria-haspopup=dialog]").click();
     await expect(page.getByRole("dialog").locator("img")).toBeVisible();
     await page.keyboard.press("Escape");
-    await page.getByRole("combobox").click();
+    await page.locator("main").getByRole("combobox").click();
     await page.getByRole("option", { name: t.strong }).click();
     await expect(link).toHaveCount(0);
     expect(requests).toEqual([]);

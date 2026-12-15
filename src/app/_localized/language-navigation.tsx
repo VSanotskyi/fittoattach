@@ -136,7 +136,7 @@ export function LanguageNavigation({
             className="list-none [&::-webkit-details-marker]:hidden"
           >
             <Globe aria-hidden="true" />
-            {locales[locale]}
+            <span className="max-[440px]:sr-only">{locales[locale]}</span>
             <ChevronDown
               aria-hidden="true"
               className="group-open:rotate-180 motion-safe:transition-transform"

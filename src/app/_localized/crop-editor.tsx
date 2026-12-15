@@ -315,13 +315,13 @@ function Editor({
         </div>
       </div>
       <div className="grid md:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="grid h-[34dvh] place-items-center bg-foreground p-2 md:h-auto md:min-h-[48dvh]">
+        <div className="grid h-[34dvh] place-items-center bg-stone-950 p-2 md:h-auto md:min-h-[48dvh]">
           <div
             role="group"
             aria-label={t.frame}
             tabIndex={showFrame ? 0 : -1}
             className={cn(
-              "relative [--preview-height:calc(34dvh-1rem)] md:[--preview-height:calc(48dvh-1rem)] overflow-hidden bg-background select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background",
+              "relative [--preview-height:calc(34dvh-1rem)] md:[--preview-height:calc(48dvh-1rem)] overflow-hidden bg-white select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
               showFrame && "cursor-move touch-none",
             )}
             style={{
@@ -383,7 +383,7 @@ function Editor({
             />
             {showFrame && (
               <div
-                className="pointer-events-none absolute outline-2 -outline-offset-2 outline-background shadow-[0_0_0_100vmax_rgb(0_0_0/55%)]"
+                className="pointer-events-none absolute outline-2 -outline-offset-2 outline-white shadow-[0_0_0_100vmax_rgb(0_0_0/55%)]"
                 style={{
                   left: (100 * crop.x) / bounds.width + "%",
                   top: (100 * crop.y) / bounds.height + "%",
@@ -391,15 +391,15 @@ function Editor({
                   height: (100 * crop.height) / bounds.height + "%",
                 }}
               >
-                <div className="absolute inset-x-1/3 inset-y-0 border-x border-background/60" />
-                <div className="absolute inset-x-0 inset-y-1/3 border-y border-background/60" />
+                <div className="absolute inset-x-1/3 inset-y-0 border-x border-white/60" />
+                <div className="absolute inset-x-0 inset-y-1/3 border-y border-white/60" />
                 {Object.entries(corners).map(([corner, position]) => (
                   <span
                     key={corner}
                     aria-hidden
                     data-corner={corner}
                     className={cn(
-                      "pointer-events-auto absolute size-5 max-h-[45%] max-w-[45%] pointer-coarse:size-11 before:absolute before:size-4 before:max-h-full before:max-w-full before:border-background before:drop-shadow-md hover:before:border-primary",
+                      "pointer-events-auto absolute size-5 max-h-[45%] max-w-[45%] pointer-coarse:size-11 before:absolute before:size-4 before:max-h-full before:max-w-full before:border-white before:drop-shadow-md hover:before:border-primary",
                       position,
                     )}
                   />

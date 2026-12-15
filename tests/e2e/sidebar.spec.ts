@@ -239,7 +239,7 @@ for (const path of [
         await picker.setInputFiles("tests/fixtures/synthetic.bmp");
       const sidebar = page.locator("#desktop-sidebar");
       const trigger = page
-        .locator("[data-slot=select-trigger]:visible")
+        .locator("main [data-slot=select-trigger]:visible")
         .first();
       await expect(trigger).toBeVisible();
       const geometry = () =>
