@@ -204,6 +204,7 @@ export async function prepareImage(
     maxOutputBytes = MAX_OUTPUT_BYTES,
     flattenTransparency = false,
     firstFrame = false,
+    forceEncode = false,
     crop,
     signal,
     onInspected,
@@ -213,6 +214,7 @@ export async function prepareImage(
     maxOutputBytes?: number;
     flattenTransparency?: boolean;
     firstFrame?: boolean;
+    forceEncode?: boolean;
     crop?: Crop;
     signal?: AbortSignal;
     onInspected?: (info: ImageInfo) => void;
@@ -315,6 +317,7 @@ export async function prepareImage(
       return error("invalidImage");
     if (
       sameCrop(frame, original(bitmap)) &&
+      !forceEncode &&
       mime === output &&
       !info.animated &&
       !resizeDecode &&

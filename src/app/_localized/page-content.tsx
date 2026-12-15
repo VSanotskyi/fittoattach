@@ -1,3 +1,4 @@
+import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
 import { Button } from "@/components/ui/button";
 import { CircleHelp } from "lucide-react";
@@ -14,6 +15,7 @@ import {
   type Tool,
 } from "./locales";
 
+import { ImagesTool } from "./images-tool";
 import { PhotoTool } from "./photo-tool";
 
 const suggestions = Object.fromEntries(
@@ -40,8 +42,17 @@ export function PageContent({
   task,
 }: {
   locale: Locale;
-  task?: Tool | "pdf";
+  task?: Tool | "pdf" | "images-to-pdf";
 }) {
+  if (task === "images-to-pdf")
+    return (
+      <ImagesTool
+        locale={locale}
+        text={dictionaries[locale].photo}
+        header={<SiteHeader locale={locale} task={task} />}
+        help={<HelpLink locale={locale} topic={task} />}
+      />
+    );
   const copy = toolCopy[locale];
   const pdf = task === "pdf";
   const text = pdf ? null : task ? copy[task] : dictionaries[locale];
@@ -87,7 +98,7 @@ export function PageContent({
               {copy.related}
             </h2>
             <ul className="mt-3 divide-y divide-border/60">
-              {([undefined, ...tools, "pdf"] as const)
+              {([undefined, ...tools, "pdf", "images-to-pdf"] as const)
                 .filter((other) => other !== task)
                 .map((other) => (
                   <li key={other ?? "home"}>
@@ -95,11 +106,13 @@ export function PageContent({
                       className="flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-ring"
                       href={localePath(locale, other)}
                     >
-                      {other === "pdf"
-                        ? navigationCopy[locale].pdfHeading
-                        : other
-                          ? copy[other].heading
-                          : dictionaries[locale].heading}
+                      {other === "images-to-pdf"
+                        ? imagesCopy[locale].title
+                        : other === "pdf"
+                          ? navigationCopy[locale].pdfHeading
+                          : other
+                            ? copy[other].heading
+                            : dictionaries[locale].heading}
                     </a>
                   </li>
                 ))}
@@ -116,7 +129,7 @@ function HelpLink({
   topic,
 }: {
   locale: Locale;
-  topic: Tool | "home" | "pdf";
+  topic: Tool | "images-to-pdf" | "home" | "pdf";
 }) {
   return (
     <Button asChild variant="link" size="touch" className="mt-4 max-w-full">

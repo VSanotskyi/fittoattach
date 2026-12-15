@@ -51,7 +51,7 @@ type Entry = {
   consents: Partial<Record<Consent, boolean>>;
 };
 
-export function usePhotoBatch() {
+export function usePhotoBatch(forceEncode = false) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const current = useRef<Entry[]>([]);
   const active = useRef<AbortController | undefined>(undefined);
@@ -93,6 +93,7 @@ export function usePhotoBatch() {
 
         const result = await prepareImage(entry.file, {
           ...entry.consents,
+          forceEncode,
           crop: entry.editor?.history.steps[entry.editor.history.index],
           output: target,
           maxOutputBytes,
@@ -141,6 +142,22 @@ export function usePhotoBatch() {
                 }
               },
         });
+        if (
+          forceEncode &&
+          result.status === "ready" &&
+          !controller.signal.aborted
+        ) {
+          try {
+            const bitmap = await createImageBitmap(result.blob);
+            try {
+              entry.thumbnail = makeThumbnail(bitmap, 96) ?? entry.thumbnail;
+            } finally {
+              bitmap.close();
+            }
+          } catch {
+            /* Keep the source thumbnail if decoding the small preview fails. */
+          }
+        }
         if (controller.signal.aborted) return;
 
         if (!current.current.includes(entry)) continue;
@@ -259,5 +276,31 @@ export function usePhotoBatch() {
     publish();
     enqueue([entry], target, limit, controller);
   }
-  return { entries, reprocess, replace, confirm, edit };
+  function append(files: File[], limit: number) {
+    for (const file of files)
+      current.current.push({
+        id: nextId.current++,
+        file,
+        pdfPage: false,
+        state: { status: "idle" },
+        consents: {},
+      });
+    reprocess("image/jpeg", limit);
+  }
+  function remove(id: number, limit: number) {
+    const entry = current.current.find((item) => item.id === id);
+    if (!entry) return;
+    releaseResult(entry);
+    if (entry.original) URL.revokeObjectURL(entry.original.url);
+    current.current = current.current.filter((item) => item !== entry);
+    reprocess("image/jpeg", limit);
+  }
+  function move(from: number, to: number) {
+    const items = current.current;
+    if (from === to || !items[from] || !items[to]) return;
+    const [item] = items.splice(from, 1);
+    items.splice(to, 0, item);
+    publish();
+  }
+  return { entries, reprocess, replace, confirm, edit, append, remove, move };
 }

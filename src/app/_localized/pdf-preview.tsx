@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
-import { Maximize, Minus, Plus, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize,
+  Minus,
+  Plus,
+  X,
+} from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,12 +16,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { pageFile } from "@/lib/pdf-pages";
+import { openPdf, pageFile } from "@/lib/pdf-pages";
 import type { Dictionary } from "./dictionaries";
 import type { Locale } from "./locales";
 import { pdfLabels } from "./pdf-labels";
 
-type Source = { pdf: PDFDocumentProxy; number: number } | { url: string };
+type Source =
+  | { file: File; count: number }
+  | { pdf: PDFDocumentProxy; number: number }
+  | { url: string };
 type Props = {
   source: Source;
   label: string;
@@ -30,9 +40,61 @@ export function PdfPreview({
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent fullScreen aria-describedby={undefined}>
-        <Reader {...props} />
+        <Pages {...props} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function Pages(props: Props) {
+  const [page, setPage] = useState(1);
+  const { source, locale } = props;
+  const file = "file" in source ? source.file : undefined;
+  const [doc, setDoc] = useState<PDFDocumentProxy | null>();
+  useEffect(() => {
+    if (!file) return;
+    const controller = new AbortController();
+    openPdf(file, controller.signal)
+      .then((pdf) => {
+        if (!controller.signal.aborted) setDoc(pdf);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDoc(null);
+      });
+    return () => controller.abort();
+  }, [file]);
+  if (!("file" in source)) return <Reader {...props} />;
+  const t = pdfLabels[locale];
+  return (
+    <Reader
+      {...props}
+      key={page}
+      source={doc ? { pdf: doc, number: page } : source}
+      loadFailed={doc === null}
+      label={t.page + " " + page + " / " + source.count}
+      navigation={
+        <>
+          <Button
+            variant="ghost"
+            size="icon-touch"
+            aria-label={t.previous}
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-touch"
+            aria-label={t.next}
+            disabled={page === source.count}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRight />
+          </Button>
+        </>
+      }
+    />
   );
 }
 
@@ -51,7 +113,14 @@ function gesture(points: Map<number, Point>) {
     : { ...a, distance: 0 };
 }
 
-function Reader({ source, label, text, locale }: Props) {
+function Reader({
+  source,
+  label,
+  text,
+  locale,
+  loadFailed,
+  navigation,
+}: Props & { loadFailed?: boolean; navigation?: ReactElement }) {
   const t = pdfLabels[locale];
   const [rendered, setRendered] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -116,6 +185,7 @@ function Reader({ source, label, text, locale }: Props) {
     <>
       <div className="flex items-center justify-between gap-2 px-3 py-1">
         <DialogTitle className="truncate">{label}</DialogTitle>
+        {navigation}
         <DialogClose asChild>
           <Button
             variant="ghost"
@@ -181,7 +251,7 @@ function Reader({ source, label, text, locale }: Props) {
           );
         }}
       >
-        {failed ? (
+        {failed || loadFailed ? (
           <p role="alert">{text.previewUnavailable}</p>
         ) : url ? (
           // eslint-disable-next-line @next/next/no-img-element -- Local full-size image

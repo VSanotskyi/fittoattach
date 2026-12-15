@@ -1,3 +1,4 @@
+import { imagesCopy } from "./images-copy";
 import { GuideExample } from "./guide-example";
 import { ArrowUpRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,6 +47,15 @@ export function FaqPage({ locale }: { locale: Locale }) {
       copy.cropPage,
       copy.formatChoice,
     ],
+  });
+  const images = imagesCopy[locale];
+  groups.splice(2, 0, {
+    id: "images-to-pdf",
+    example: <></>,
+    topic: images.menu,
+    title: images.title,
+    href: localePath(locale, "images-to-pdf"),
+    questions: [{ question: images.question, answer: images.answer }],
   });
   return (
     <>
