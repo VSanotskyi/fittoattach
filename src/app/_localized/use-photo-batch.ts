@@ -1,3 +1,4 @@
+import { defaultResize, type Resize } from "../../lib/image-processing/resize";
 import {
   original as initialCrop,
   type History,
@@ -51,7 +52,10 @@ type Entry = {
   consents: Partial<Record<Consent, boolean>>;
 };
 
-export function usePhotoBatch(forceEncode = false) {
+export function usePhotoBatch(forceEncode = false, resizing = false) {
+  const resize = useRef<Resize | null | undefined>(
+    resizing ? defaultResize : undefined,
+  );
   const [entries, setEntries] = useState<Entry[]>([]);
   const current = useRef<Entry[]>([]);
   const active = useRef<AbortController | undefined>(undefined);
@@ -84,6 +88,8 @@ export function usePhotoBatch(forceEncode = false) {
     maxOutputBytes: number,
     controller: AbortController,
   ) {
+    const request = resize.current;
+    if (request === null) return;
     pending.current = pending.current.then(async () => {
       for (const entry of jobs) {
         if (controller.signal.aborted) return;
@@ -94,6 +100,7 @@ export function usePhotoBatch(forceEncode = false) {
         const result = await prepareImage(entry.file, {
           ...entry.consents,
           forceEncode,
+          resize: request,
           crop: entry.editor?.history.steps[entry.editor.history.index],
           output: target,
           maxOutputBytes,
@@ -133,6 +140,14 @@ export function usePhotoBatch(forceEncode = false) {
                       info.mime === "image/heif";
                     entry.original = {
                       ...original,
+                      dimensions: request
+                        ? info.mime === "image/jpeg"
+                          ? {
+                              width: info.swapsAxes ? info.height : info.width,
+                              height: info.swapsAxes ? info.width : info.height,
+                            }
+                          : { width: bitmap.width, height: bitmap.height }
+                        : undefined,
                       thumbnail,
                       previewUrl: needsFallback ? preview : undefined,
                     };
@@ -143,7 +158,7 @@ export function usePhotoBatch(forceEncode = false) {
               },
         });
         if (
-          forceEncode &&
+          (forceEncode || (request && !entry.original)) &&
           result.status === "ready" &&
           !controller.signal.aborted
         ) {
@@ -171,6 +186,7 @@ export function usePhotoBatch(forceEncode = false) {
             result: {
               url,
               size: result.blob.size,
+              dimensions: result.dimensions,
               thumbnail: entry.original ? url : undefined,
               format: imageFormats[target],
             },
@@ -186,6 +202,7 @@ export function usePhotoBatch(forceEncode = false) {
   }
 
   function reprocess(target: OutputMime, limit: number | undefined) {
+    if (resize.current === null) limit = undefined;
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -200,6 +217,15 @@ export function usePhotoBatch(forceEncode = false) {
     publish();
     if (limit !== undefined && jobs.length)
       enqueue(jobs, target, limit, controller);
+  }
+
+  function changeResize(
+    request: Resize | null,
+    target: OutputMime,
+    limit: number | undefined,
+  ) {
+    resize.current = request;
+    reprocess(target, limit);
   }
 
   function replace(
@@ -258,6 +284,7 @@ export function usePhotoBatch(forceEncode = false) {
     const index = current.current.findIndex((item) => item.id === id);
     const previous = current.current[index];
     if (
+      resize.current === null ||
       !previous?.editor ||
       !controller ||
       controller.signal.aborted ||
@@ -302,5 +329,15 @@ export function usePhotoBatch(forceEncode = false) {
     items.splice(to, 0, item);
     publish();
   }
-  return { entries, reprocess, replace, confirm, edit, append, remove, move };
+  return {
+    entries,
+    changeResize,
+    reprocess,
+    replace,
+    confirm,
+    edit,
+    append,
+    remove,
+    move,
+  };
 }

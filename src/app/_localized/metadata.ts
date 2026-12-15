@@ -1,3 +1,4 @@
+import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
 import type { Metadata } from "next";
@@ -11,21 +12,23 @@ export function localizedMetadata(
   task?: Destination,
 ): Metadata {
   const text =
-    task === "images-to-pdf"
-      ? imagesCopy[locale]
-      : task === "faq"
-        ? {
-            title: navigationCopy[locale].faqTitle,
-            description: navigationCopy[locale].description,
-          }
-        : task === "pdf"
+    task === "resize-image"
+      ? resizeCopy[locale]
+      : task === "images-to-pdf"
+        ? imagesCopy[locale]
+        : task === "faq"
           ? {
-              title: navigationCopy[locale].pdfTitle,
-              description: navigationCopy[locale].pdfDescription,
+              title: navigationCopy[locale].faqTitle,
+              description: navigationCopy[locale].description,
             }
-          : task
-            ? toolCopy[locale][task]
-            : dictionaries[locale];
+          : task === "pdf"
+            ? {
+                title: navigationCopy[locale].pdfTitle,
+                description: navigationCopy[locale].pdfDescription,
+              }
+            : task
+              ? toolCopy[locale][task]
+              : dictionaries[locale];
   const title = task
     ? `${text.title} | ${siteName}`
     : dictionaries[locale].title;

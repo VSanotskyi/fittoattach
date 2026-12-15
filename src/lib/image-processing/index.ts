@@ -1,5 +1,13 @@
+import { resizePlan, type Resize } from "./resize";
 import { adjustColors } from "./adjustments";
-import { original, sourceRect, sameCrop, type Crop, type Rect } from "./crop";
+import {
+  oriented,
+  original,
+  sourceRect,
+  sameCrop,
+  type Crop,
+  type Rect,
+} from "./crop";
 import { inspectImage } from "./inspect";
 import type { ImageInfo } from "./inspect-raster";
 export { imageFormats } from "./inspect-raster";
@@ -35,11 +43,17 @@ export type ImageError =
   | "decodeResizeFailed"
   | "encodingFailed"
   | "transparencyLost"
+  | "invalidDimensions"
   | "limitUnreachable"
   | "cancelled";
 
 export type ImageResult =
-  | { status: "ready"; blob: Blob; unchanged: boolean }
+  | {
+      status: "ready";
+      blob: Blob;
+      unchanged: boolean;
+      dimensions?: { width: number; height: number };
+    }
   | { status: "confirmTransparency" }
   | { status: "confirmAnimation" }
   | { status: "error"; code: ImageError };
@@ -92,9 +106,11 @@ async function encodeImage(
   maxOutputBytes: number,
   crop: Crop,
   rect: Rect,
+  plan: ReturnType<typeof resizePlan>,
   signal?: AbortSignal,
 ): Promise<ImageResult> {
   const { canvas } = context;
+
   const longest = Math.max(crop.width, crop.height);
   const minimum =
     output === "image/png"
@@ -109,19 +125,29 @@ async function encodeImage(
 
   while (true) {
     signal?.throwIfAborted();
-    canvas.width = Math.max(1, Math.round((crop.width * edge) / longest));
-    canvas.height = Math.max(1, Math.round((crop.height * edge) / longest));
+    canvas.width =
+      plan?.width ?? Math.max(1, Math.round((crop.width * edge) / longest));
+    canvas.height =
+      plan?.height ?? Math.max(1, Math.round((crop.height * edge) / longest));
     if (output === "image/jpeg" && !crop.adjustments) {
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
     }
-    if (crop.turns || crop.flipX || crop.flipY) {
+    const dw = plan?.drawWidth ?? canvas.width;
+    const dh = plan?.drawHeight ?? canvas.height;
+    if (
+      crop.turns ||
+      crop.flipX ||
+      crop.flipY ||
+      dw !== canvas.width ||
+      dh !== canvas.height
+    ) {
       context.translate(canvas.width / 2, canvas.height / 2);
       if (crop.flipX || crop.flipY)
         context.scale(crop.flipX ? -1 : 1, crop.flipY ? -1 : 1);
       context.rotate((crop.turns * Math.PI) / 2);
-      const w = crop.turns % 2 ? canvas.height : canvas.width;
-      const h = crop.turns % 2 ? canvas.width : canvas.height;
+      const w = crop.turns % 2 ? dh : dw;
+      const h = crop.turns % 2 ? dw : dh;
       context.drawImage(
         bitmap,
         rect.x,
@@ -173,6 +199,8 @@ async function encodeImage(
       if (typeof info === "string" || info.mime !== output || info.animated)
         return error("encodingFailed");
 
+      if (plan && (info.width !== plan.width || info.height !== plan.height))
+        return error("encodingFailed");
       if (preserveTransparency) {
         const encodedBitmap = await createImageBitmap(blob);
         try {
@@ -189,10 +217,17 @@ async function encodeImage(
           encodedBitmap.close();
         }
       }
-      return { status: "ready", blob, unchanged: false };
+      return {
+        status: "ready",
+        blob,
+        unchanged: false,
+        ...(plan
+          ? { dimensions: { width: info.width, height: info.height } }
+          : {}),
+      };
     }
 
-    if (edge === minimum) return error("limitUnreachable");
+    if (plan || edge === minimum) return error("limitUnreachable");
     edge = Math.max(minimum, Math.floor(edge * 0.75));
   }
 }
@@ -205,6 +240,7 @@ export async function prepareImage(
     flattenTransparency = false,
     firstFrame = false,
     forceEncode = false,
+    resize,
     crop,
     signal,
     onInspected,
@@ -215,6 +251,7 @@ export async function prepareImage(
     flattenTransparency?: boolean;
     firstFrame?: boolean;
     forceEncode?: boolean;
+    resize?: Resize;
     crop?: Crop;
     signal?: AbortSignal;
     onInspected?: (info: ImageInfo) => void;
@@ -318,6 +355,7 @@ export async function prepareImage(
     if (
       sameCrop(frame, original(bitmap)) &&
       !forceEncode &&
+      !resize &&
       mime === output &&
       !info.animated &&
       !resizeDecode &&
@@ -326,6 +364,23 @@ export async function prepareImage(
       return { status: "ready", blob: source, unchanged: true };
     }
 
+    // Large JPEGs are decoded at a bounded size. Scale the crop back to
+    // source pixels when computing a percentage or proportional dimension.
+    let plan: ReturnType<typeof resizePlan>;
+    if (resize) {
+      const sourceSize = oriented(info, frame.turns + (info.swapsAxes ? 1 : 0));
+      const decoded = oriented(bitmap, frame.turns);
+      const reference = resizeDecode
+        ? {
+            width: Math.round((frame.width * sourceSize.width) / decoded.width),
+            height: Math.round(
+              (frame.height * sourceSize.height) / decoded.height,
+            ),
+          }
+        : frame;
+      plan = resizePlan(reference, resize);
+      if (!plan) return error("invalidDimensions");
+    }
     canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
     if (!context) return error("encodingFailed");
@@ -343,6 +398,7 @@ export async function prepareImage(
         maxOutputBytes,
         frame,
         rect,
+        plan,
         signal,
       );
     } catch {

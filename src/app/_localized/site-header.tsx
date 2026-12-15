@@ -3,10 +3,11 @@ import {
   SidebarProvider,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
+import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
 
-import { Images, FilePlus2, FileText, CircleHelp } from "lucide-react";
+import { Scaling, Images, FilePlus2, FileText, CircleHelp } from "lucide-react";
 import { navigationCopy } from "./navigation-copy";
 import { dictionaries } from "./dictionaries";
 import { LanguageNavigation } from "./language-navigation";
@@ -24,7 +25,8 @@ export function SiteHeader({
   const faq = task === "faq";
   const pdf = task === "pdf";
   const create = task === "images-to-pdf";
-  const photos = !create && !pdf && !faq;
+  const resize = task === "resize-image";
+  const photos = !resize && !create && !pdf && !faq;
   return (
     <SidebarProvider>
       <header className="relative z-10 border-b border-border/60 bg-background">
@@ -46,6 +48,16 @@ export function SiteHeader({
                 >
                   <Images data-icon="inline-start" />
                   <span>{copy.photos}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={resize}>
+                <WorkspaceLink
+                  href={localePath(locale, "resize-image")}
+                  title={resizeCopy[locale].menu}
+                  aria-current={resize ? "page" : undefined}
+                >
+                  <Scaling data-icon="inline-start" />
+                  <span>{resizeCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={pdf}>

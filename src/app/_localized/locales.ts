@@ -90,10 +90,12 @@ const slugs: Record<Locale, Record<Tool, string>> = {
   },
 };
 
-export type Destination = Tool | "images-to-pdf" | "pdf" | "faq";
+export type Destination =
+  Tool | "resize-image" | "images-to-pdf" | "pdf" | "faq";
 export const destinations = [
   undefined,
   ...tools,
+  "resize-image",
   "pdf",
   "images-to-pdf",
   "faq",
@@ -101,7 +103,12 @@ export const destinations = [
 
 export function localePath(locale: Locale, task?: Destination) {
   const root = locale === defaultLocale ? "/" : `/${locale}/`;
-  if (task === "images-to-pdf" || task === "faq" || task === "pdf")
+  if (
+    task === "resize-image" ||
+    task === "images-to-pdf" ||
+    task === "faq" ||
+    task === "pdf"
+  )
     return root + task + "/";
   return task ? `${root}${slugs[locale][task]}/` : root;
 }

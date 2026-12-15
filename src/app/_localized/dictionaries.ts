@@ -153,6 +153,8 @@ export const dictionaries = {
           "Your browser could not create {format}. Try another format or photo.",
         transparencyLost:
           "Your browser could not preserve transparency in {format}.",
+        invalidDimensions:
+          "Use whole numbers from 1 to 8192 px, up to 16 megapixels, or 1–400%.",
         limitUnreachable: "This photo could not fit within {limit}.",
       },
     },
@@ -263,6 +265,8 @@ export const dictionaries = {
           "Dein Browser konnte {format} nicht erstellen. Versuche es mit einem anderen Format oder Foto.",
         transparencyLost:
           "Dein Browser konnte die Transparenz in {format} nicht erhalten.",
+        invalidDimensions:
+          "Ganze Zahlen von 1 bis 8192 px, bis 16 Megapixel oder 1–400 %.",
         limitUnreachable:
           "Dieses Foto lässt sich nicht auf {limit} verkleinern.",
       },
@@ -374,6 +378,8 @@ export const dictionaries = {
           "Votre navigateur n'a pas pu créer le fichier {format}. Essayez un autre format ou une autre photo.",
         transparencyLost:
           "Votre navigateur n'a pas pu conserver la transparence en {format}.",
+        invalidDimensions:
+          "Utilisez des entiers de 1 à 8192 px, jusqu’à 16 mégapixels, ou de 1 à 400 %.",
         limitUnreachable: "Impossible de réduire cette photo à {limit}.",
       },
     },
@@ -482,6 +488,8 @@ export const dictionaries = {
           "Il browser non è riuscito a creare il file {format}. Prova un altro formato o un'altra foto.",
         transparencyLost:
           "Il browser non è riuscito a mantenere la trasparenza in {format}.",
+        invalidDimensions:
+          "Usa numeri interi da 1 a 8192 px, fino a 16 megapixel, o da 1 a 400%.",
         limitUnreachable: "Impossibile ridurre questa foto a {limit}.",
       },
     },
@@ -590,6 +598,8 @@ export const dictionaries = {
           "El navegador no pudo crear el archivo {format}. Prueba otro formato u otra foto.",
         transparencyLost:
           "El navegador no pudo conservar la transparencia en {format}.",
+        invalidDimensions:
+          "Usa enteros de 1 a 8192 px, hasta 16 megapíxeles, o del 1 al 400 %.",
         limitUnreachable: "No se pudo reducir esta foto a {limit}.",
       },
     },
@@ -697,6 +707,8 @@ export const dictionaries = {
         encodingFailed:
           "Браузер не зміг створити файл {format}. Спробуй інший формат або фото.",
         transparencyLost: "Браузер не зміг зберегти прозорість у {format}.",
+        invalidDimensions:
+          "Введи цілі числа від 1 до 8192 пікселів, до 16 мегапікселів, або від 1 до 400%.",
         limitUnreachable: "Фото не вдалося вмістити в {limit}.",
       },
     },

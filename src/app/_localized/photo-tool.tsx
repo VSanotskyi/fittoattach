@@ -1,5 +1,7 @@
 "use client";
 
+import { ResizeControls } from "./resize-controls";
+import { resizeCopy } from "./resize-copy";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -89,6 +91,7 @@ function BatchFilename({ name }: { name: string }) {
 }
 
 type ToolProps = {
+  resizing?: boolean;
   initialLimit?: number;
   text: Dictionary["photo"];
   locale: Locale;
@@ -108,7 +111,7 @@ export function PhotoTool({
   help: ReactNode;
   pdf: boolean;
 }) {
-  const batch = usePhotoBatch();
+  const batch = usePhotoBatch(false, props.resizing);
   const [pending, setPending] = useState(false);
   const hasFiles = pending || batch.entries.length > 0;
   const { locale } = props;
@@ -120,7 +123,11 @@ export function PhotoTool({
     <>
       <HasLocalFiles value={hasFiles}>{header}</HasLocalFiles>
       <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
-        {intro}
+        {props.resizing && hasFiles ? (
+          <h1 className="text-2xl font-semibold">{resizeCopy[locale].menu}</h1>
+        ) : (
+          intro
+        )}
         <PhotoCard
           {...props}
           batch={batch}
@@ -136,6 +143,7 @@ export function PhotoTool({
 }
 
 function PhotoCard({
+  resizing,
   text,
   locale,
   initialLimit = MAX_OUTPUT_BYTES,
@@ -151,6 +159,9 @@ function PhotoCard({
 }) {
   const [revision, setRevision] = useState(0);
   const { entries } = batch;
+  const errors = resizing
+    ? { ...text.errors, limitUnreachable: resizeCopy[locale].conflict }
+    : text.errors;
   function cropControls(entry: (typeof entries)[number]) {
     if (!entry.editor || limitBytes === undefined) return null;
     return (
@@ -294,18 +305,31 @@ function PhotoCard({
             </span>
           </div>
           <p
+            hidden={resizing && entries.length > 0}
             id="photo-batch-limit"
             className="mt-2 text-sm text-muted-foreground"
           >
             {text.batchLimit}
           </p>
-          <p id="photo-formats" className="mt-2 text-sm text-muted-foreground">
+          <p
+            hidden={resizing && entries.length > 0}
+            id="photo-formats"
+            className="mt-2 text-sm text-muted-foreground"
+          >
             {text.supportedFormats}
           </p>
         </>
       )}
       {(!pdf || (entries.length > 0 && !pending)) && (
         <>
+          {resizing && (
+            <ResizeControls
+              locale={locale}
+              onChange={(request) =>
+                batch.changeResize(request, output, limitBytes)
+              }
+            />
+          )}
           <FieldGroup className="mt-3 flex-row flex-wrap items-end gap-3">
             <Field className="w-auto gap-1">
               <FieldLabel htmlFor={limitId}>{text.sizeLimit}</FieldLabel>
@@ -337,7 +361,7 @@ function PhotoCard({
                 </SelectContent>
               </Select>
             </Field>
-            {sizeLimit.preset === String(MAX_OUTPUT_BYTES) && (
+            {!resizing && sizeLimit.preset === String(MAX_OUTPUT_BYTES) && (
               <Button
                 type="button"
                 size="touch"
@@ -407,7 +431,7 @@ function PhotoCard({
           )}
           {original && state && (
             <PhotoPreview
-              pdf={pdf}
+              fullscreen={pdf || !!resizing}
               key={original.url}
               original={original}
               state={
@@ -494,7 +518,7 @@ function PhotoCard({
           </div>
           {state?.status === "error" && (
             <Alert variant="destructive" className="mt-4">
-              {text.errors[state.code]
+              {errors[state.code]
                 .replace("{format}", format)
                 .replace("{limit}", limitLabel)}
             </Alert>
@@ -558,7 +582,7 @@ function PhotoCard({
                     key={entry.id}
                     className="grid grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center"
                   >
-                    {entry.pdfPage && result ? (
+                    {(entry.pdfPage || resizing) && result ? (
                       <PdfPreview
                         source={{ url: result.url }}
                         label={download}
@@ -601,9 +625,15 @@ function PhotoCard({
                         {status.status === "unchanged" && text.batchOriginal}
                         {result && text.readyOutput.replace("{format}", format)}
                         {size !== undefined && ` · ${formatSize(size, locale)}`}
+                        {result?.dimensions && (
+                          <span className="block">
+                            {result.dimensions.width} ×{" "}
+                            {result.dimensions.height} px
+                          </span>
+                        )}
                         {consent?.[0]}
                         {status.status === "error" &&
-                          text.errors[status.code]
+                          errors[status.code]
                             .replace("{format}", format)
                             .replace("{limit}", limitLabel)}
                       </p>
