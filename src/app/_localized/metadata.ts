@@ -17,7 +17,7 @@ export function localizedMetadata(
         }
       : task === "pdf"
         ? {
-            title: navigationCopy[locale].pdfHeading,
+            title: navigationCopy[locale].pdfTitle,
             description: navigationCopy[locale].pdfDescription,
           }
         : task

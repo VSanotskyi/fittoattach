@@ -44,6 +44,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
     questions: [
       { question: copy.question, answer: copy.answer },
       copy.cropPage,
+      copy.formatChoice,
     ],
   });
   return (
