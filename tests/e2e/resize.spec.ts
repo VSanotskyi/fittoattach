@@ -149,3 +149,55 @@ test("a strict byte limit never silently reduces the requested pixels", async ({
   await select(page, dictionaries.en.photo.sizeLimit, /^5\s*MB$/);
   expect((await read(page)).size).toEqual([1080, 1080]);
 });
+
+test("groups percentage keystrokes into one undo and drops redo after a new change", async ({
+  page,
+}) => {
+  await page.goto("/resize-image/");
+  await page.locator("input[type=file]").setInputFiles(await image(page));
+  const input = page.getByLabel("Percentage (%)", { exact: true });
+  const undo = page.getByRole("button", {
+    name: cropLabels.en.undo + " · " + resizeCopy.en.menu,
+  });
+  const redo = page.getByRole("button", {
+    name: cropLabels.en.redo + " · " + resizeCopy.en.menu,
+  });
+  await input.fill("");
+  await input.pressSequentially("125");
+  expect((await read(page)).size).toEqual([400, 225]);
+  await undo.click();
+  await expect(input).toHaveValue("50");
+  expect((await read(page)).size).toEqual([160, 90]);
+  await expect(redo).toBeEnabled();
+  await input.fill("75");
+  await expect(redo).toBeDisabled();
+  expect((await read(page)).size).toEqual([240, 135]);
+});
+
+test("height scales each photo independently and invalid values block the entire batch", async ({
+  page,
+}) => {
+  await page.goto("/resize-image/");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles([await image(page, 300, 100), await image(page, 100, 300)]);
+  await select(page, resizeCopy.en.mode, "Height");
+  const input = page.getByLabel("Height (px)", { exact: true });
+  await input.fill("90");
+  expect((await read(page)).size).toEqual([270, 90]);
+  expect((await read(page, 1)).size).toEqual([30, 90]);
+  await input.fill("0");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await select(page, dictionaries.en.photo.outputFormat, "PNG");
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await input.fill("120");
+  expect(await read(page)).toMatchObject({
+    type: "image/png",
+    size: [360, 120],
+  });
+  expect(await read(page, 1)).toMatchObject({
+    type: "image/png",
+    size: [40, 120],
+  });
+});

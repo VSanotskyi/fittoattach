@@ -27,3 +27,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:all
+      - name: Verify an indexable export with a reserved example origin
+        env:
+          SITE_URL: https://release.example.org
+          SITE_INDEXABLE: "true"
+        run: |
+          pnpm build
+          pnpm exec playwright test tests/e2e/export-links.spec.ts
