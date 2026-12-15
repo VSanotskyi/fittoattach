@@ -1,4 +1,6 @@
-import { GuideExample } from "./guide-example";
+import { navigationCopy } from "./navigation-copy";
+import { Button } from "@/components/ui/button";
+import { CircleHelp } from "lucide-react";
 import { dictionaries } from "./dictionaries";
 import { LanguageSuggestion } from "./language-navigation";
 import { SiteHeader } from "./site-header";
@@ -41,65 +43,83 @@ export function PageContent({ locale, task }: { locale: Locale; task?: Tool }) {
     <>
       <SiteHeader locale={locale} task={task} />
       <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
-        <div className="border-l-4 border-teal-700 pl-5 sm:pl-8">
-          <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-            {text.heading}
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700">
-            {text.introduction}
-          </p>
-          {!task && locale === defaultLocale && (
-            <LanguageSuggestion labels={suggestions} />
-          )}
-        </div>
         <PhotoTool
           initialLimit={task ? limits[task] : undefined}
           text={dictionaries[locale].photo}
           locale={locale}
-        />
-        <section className="mt-12 border-t pt-8">
-          <h2 className="text-xl font-semibold tracking-tight">
-            {text.guide.heading}
-          </h2>
-          <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-stone-700 marker:font-semibold marker:text-teal-700">
-            {text.guide.steps.map((step) => (
-              <li key={step} className="pl-2">
-                {step}
-              </li>
-            ))}
-          </ol>
-          <GuideExample locale={locale} task={task} nextStep={text.nextStep} />
-          <div className="mt-6 divide-y border-y">
-            {text.guide.questions.map(({ question, answer }, index) => (
-              <details key={question} open={index === 0} className="py-4">
-                <summary className="cursor-pointer rounded-sm font-medium marker:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4">
-                  {question}
-                </summary>
-                <p className="mt-2 leading-relaxed text-stone-700">{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-        <section className="mt-10 border-t pt-6">
-          <h2 className="text-xl font-semibold tracking-tight">
-            {copy.related}
-          </h2>
-          <ul className="mt-3 divide-y divide-teal-900/10">
-            {[undefined, ...tools]
-              .filter((other) => other !== task)
-              .map((other) => (
-                <li key={other ?? "home"}>
-                  <a
-                    className="flex min-h-11 items-center py-2 font-medium text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-teal-700"
-                    href={localePath(locale, other)}
-                  >
-                    {other ? copy[other].heading : dictionaries[locale].heading}
-                  </a>
+          intro={
+            <div className="border-l-4 border-teal-700 pl-5 sm:pl-8">
+              <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+                {text.heading}
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700">
+                {text.introduction}
+              </p>
+              {!task && locale === defaultLocale && (
+                <LanguageSuggestion labels={suggestions} />
+              )}
+            </div>
+          }
+          photoHelp={<HelpLink locale={locale} topic={task ?? "home"} />}
+          pdfHelp={<HelpLink locale={locale} topic="pdf" />}
+        >
+          {" "}
+          <section className="mt-12 border-t pt-8">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {text.guide.heading}
+            </h2>
+            <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed text-stone-700 marker:font-semibold marker:text-teal-700">
+              {text.guide.steps.map((step) => (
+                <li key={step} className="pl-2">
+                  {step}
                 </li>
               ))}
-          </ul>
-        </section>
+            </ol>
+          </section>
+          <section className="mt-10 border-t pt-6">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {copy.related}
+            </h2>
+            <ul className="mt-3 divide-y divide-teal-900/10">
+              {[undefined, ...tools]
+                .filter((other) => other !== task)
+                .map((other) => (
+                  <li key={other ?? "home"}>
+                    <a
+                      className="flex min-h-11 items-center py-2 font-medium text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-teal-700"
+                      href={localePath(locale, other)}
+                    >
+                      {other
+                        ? copy[other].heading
+                        : dictionaries[locale].heading}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        </PhotoTool>
       </main>
     </>
+  );
+}
+
+function HelpLink({
+  locale,
+  topic,
+}: {
+  locale: Locale;
+  topic: Tool | "home" | "pdf";
+}) {
+  return (
+    <Button asChild variant="link" size="touch" className="mt-4 max-w-full">
+      <a
+        href={localePath(locale, "faq") + "#" + topic}
+        target="_blank"
+        rel="noopener"
+      >
+        <CircleHelp data-icon="inline-start" />
+        {navigationCopy[locale].title}
+      </a>
+    </Button>
   );
 }

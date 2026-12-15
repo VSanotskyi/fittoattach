@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Image as ImageIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import {
   MAX_OUTPUT_BYTES,
   outputExtensions,
@@ -84,16 +84,48 @@ function BatchFilename({ name }: { name: string }) {
   );
 }
 
-export function PhotoTool({
-  text,
-  locale,
-  initialLimit = MAX_OUTPUT_BYTES,
-}: {
+type ToolProps = {
   initialLimit?: number;
   text: Dictionary["photo"];
   locale: Locale;
+};
+
+export function PhotoTool({
+  intro,
+  children,
+  photoHelp,
+  pdfHelp,
+  ...props
+}: ToolProps & {
+  intro: ReactNode;
+  children: ReactNode;
+  photoHelp: ReactNode;
+  pdfHelp: ReactNode;
 }) {
   const batch = usePhotoBatch();
+  const pdf = batch.entries[0]?.pdfPage;
+  return (
+    <>
+      {pdf ? (
+        <h1 className="text-3xl font-semibold tracking-tight">
+          PDF → JPG / PNG
+        </h1>
+      ) : (
+        intro
+      )}
+      <PhotoCard {...props} batch={batch} />
+      {pdf ? pdfHelp : photoHelp}
+      {batch.entries.length === 0 && children}
+    </>
+  );
+}
+
+function PhotoCard({
+  text,
+  locale,
+  initialLimit = MAX_OUTPUT_BYTES,
+  batch,
+}: ToolProps & { batch: ReturnType<typeof usePhotoBatch> }) {
   const { entries } = batch;
   function cropControls(entry: (typeof entries)[number]) {
     if (!entry.editor || limitBytes === undefined) return null;
@@ -199,6 +231,7 @@ export function PhotoTool({
       />
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <Button
+          id="photos"
           ref={picker}
           type="button"
           variant="secondary"

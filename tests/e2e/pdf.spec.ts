@@ -102,6 +102,13 @@ for (const locale of supportedLocales) {
       await dialog.getByRole("button", { name: t.apply + " (1)" }).click();
       const link = page.locator('a[download="page-002.jpg"]');
       await expect(link).toBeVisible();
+      await expect(page.locator("main h1")).toHaveText("PDF → JPG / PNG");
+      await expect(
+        page.locator("main ol, main figure, main details, main section"),
+      ).toHaveCount(0);
+      await expect(
+        page.locator(`main a[href="${localePath(locale, "faq")}#pdf"]`),
+      ).toBeVisible();
       expect(
         await link.evaluate(async (a) => {
           const blob = await (
