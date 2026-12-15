@@ -47,10 +47,12 @@ describe("locale routing", () => {
         Object.keys(dictionaries.en.photo.errors).sort(),
       );
       expect(guide.steps).toHaveLength(3);
-      expect(guide.questions).toHaveLength(4);
-      const { crop, apply, reset } = cropLabels[locale];
-      for (const term of [crop, "1:1", apply, reset])
+      expect(guide.questions).toHaveLength(5);
+      const { edit, adjust, crop, apply, reset } = cropLabels[locale];
+      for (const term of [edit, crop, "1:1", apply, reset])
         expect(guide.questions[3].answer).toContain(term);
+      for (const term of [edit, adjust, apply])
+        expect(guide.questions[4].answer).toContain(term);
       expect(guide.questions[0].answer).toContain(
         `${new Intl.NumberFormat(locale).format(1.9)} ${labels.megabytes}`,
       );

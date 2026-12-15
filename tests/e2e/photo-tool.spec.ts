@@ -101,7 +101,11 @@ async function save(
 ) {
   const format = imageFormats[output];
   const link = page.getByRole("link", { name: `Save ${format}` });
-  await expect(link).toBeVisible();
+  // WebP can require several encoding passes on CI. The heading appears
+  // during processing, but the download link only exists once encoding succeeds.
+  await expect(link).toBeVisible({
+    timeout: output === "image/webp" ? 20_000 : undefined,
+  });
   const blob = await link.evaluate(async (element) => {
     const response = await fetch((element as HTMLAnchorElement).href);
     const blob = await response.blob();

@@ -15,6 +15,10 @@ export default function HomePage() {
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: siteName,
+              alternateName: [
+                "FitToAttach",
+                new URL(languages[defaultLocale]).hostname,
+              ],
               url: languages[defaultLocale],
             }).replace(/</g, "\\u003c"),
           }}

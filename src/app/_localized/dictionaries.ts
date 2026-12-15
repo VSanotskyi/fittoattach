@@ -59,7 +59,8 @@ export const dictionaries = {
       "Compress up to 20 photos to 2 MB each in your browser. For forms requiring less than 2 MB, choose 1.9 MB. Your images stay on your device.",
     heading: "Compress an image to 2 MB or less",
     nextStep: "Does the form allow only half as much per photo?",
-    introduction: "For online forms. Your photo stays on your device.",
+    introduction:
+      "Fit to Attach prepares photos for online forms right on your device.",
     guide: {
       heading: "How to compress a photo to 2 MB",
       steps: [
@@ -87,6 +88,11 @@ export const dictionaries = {
           question: "How do I crop a photo to a square and keep it under 2 MB?",
           answer:
             "Choose Edit, then Crop, select 1:1 and drag the frame to position your subject. Select Apply, then choose 1.9 MB for a strict limit. Use Reset in the editor to restore the full photo.",
+        },
+        {
+          question: "How can I brighten a dark photo before compressing it?",
+          answer:
+            "Choose Edit, then Adjust. Increase Brightness until you can see detail in the shadows. Hold the eye button to compare with the original. Choose Apply and check the file size before saving.",
         },
       ],
     },
@@ -160,7 +166,8 @@ export const dictionaries = {
       "Verkleinere bis zu 20 Fotos im Browser auf jeweils 2 MB. Verlangt das Formular weniger als 2 MB, wähle 1,9 MB. Die Bilder bleiben auf deinem Gerät.",
     heading: "Bild auf 2 MB oder weniger verkleinern",
     nextStep: "Erlaubt das Formular pro Foto nur die Hälfte?",
-    introduction: "Für Onlineformulare. Dein Foto bleibt auf deinem Gerät.",
+    introduction:
+      "Fit to Attach verkleinert Fotos für Onlineformulare direkt auf deinem Gerät.",
     guide: {
       heading: "So verkleinerst du ein Foto auf 2 MB",
       steps: [
@@ -189,6 +196,11 @@ export const dictionaries = {
             "Wie schneide ich ein Foto quadratisch zu und bleibe unter 2 MB?",
           answer:
             "Wähle „Bearbeiten“, dann „Zuschneiden“ und dann 1:1. Verschiebe den Rahmen, bis der Ausschnitt passt. Wähle „Anwenden“ und stelle das Limit auf 1,9 MB. Mit „Zurücksetzen“ stellst du das ganze Bild wieder her.",
+        },
+        {
+          question: "Wie helle ich ein dunkles Foto vor dem Verkleinern auf?",
+          answer:
+            "Wähle „Bearbeiten“ und dann „Anpassen“. Erhöhe die Helligkeit, bis Details im Schatten erkennbar sind. Halte das Augensymbol gedrückt, um das Original zu sehen. Wähle „Anwenden“ und prüfe vor dem Speichern die Dateigröße.",
         },
       ],
     },
@@ -267,7 +279,7 @@ export const dictionaries = {
     nextStep:
       "Le formulaire accepte seulement la moitié de ce poids par photo ?",
     introduction:
-      "Pour les formulaires en ligne. Votre photo reste sur votre appareil.",
+      "Fit to Attach prépare vos photos pour les formulaires en ligne directement sur votre appareil.",
     guide: {
       heading: "Comment compresser une photo à 2 Mo",
       steps: [
@@ -296,6 +308,12 @@ export const dictionaries = {
             "Comment recadrer une photo au format carré et rester sous 2 Mo ?",
           answer:
             "Choisissez « Modifier », puis « Recadrer », puis 1:1. Déplacez le cadre pour centrer le sujet. Sélectionnez « Appliquer » et fixez la limite à 1,9 Mo. Pour retrouver la photo entière, choisissez « Réinitialiser ».",
+        },
+        {
+          question:
+            "Comment éclaircir une photo sombre avant de la compresser ?",
+          answer:
+            "Choisissez « Modifier », puis « Réglages ». Augmentez la luminosité pour faire ressortir les détails dans les ombres. Maintenez le doigt sur l’icône en forme d’œil pour voir l’original. Choisissez « Appliquer » et vérifiez la taille du fichier avant de l’enregistrer.",
         },
       ],
     },
@@ -369,7 +387,8 @@ export const dictionaries = {
       "Riduci fino a 20 foto a un massimo di 2 MB ciascuna sul tuo dispositivo. Se il modulo richiede meno di 2 MB, scegli 1,9 MB.",
     heading: "Comprimere una foto fino a 2 MB",
     nextStep: "Il modulo accetta solo la metà di questo peso per foto?",
-    introduction: "Per i moduli online. La foto resta sul tuo dispositivo.",
+    introduction:
+      "Fit to Attach prepara le foto per i moduli online direttamente sul tuo dispositivo.",
     guide: {
       heading: "Come comprimere una foto a 2 MB",
       steps: [
@@ -397,6 +416,11 @@ export const dictionaries = {
           question: "Come ritagliare una foto quadrata e restare sotto i 2 MB?",
           answer:
             "Seleziona «Modifica», poi «Ritaglia» e scegli 1:1. Sposta il riquadro per centrare il soggetto, premi «Applica» e imposta il limite a 1,9 MB. Per tornare alla foto intera, premi «Ripristina».",
+        },
+        {
+          question: "Come posso schiarire una foto scura prima di comprimerla?",
+          answer:
+            "Seleziona «Modifica», poi «Regola». Aumenta la luminosità finché riesci a distinguere i dettagli nelle ombre. Tieni premuta l’icona dell’occhio per vedere l’originale. Premi «Applica» e controlla le dimensioni del file prima di salvarlo.",
         },
       ],
     },
@@ -472,7 +496,7 @@ export const dictionaries = {
     heading: "Comprimir una imagen a 2 MB o menos",
     nextStep: "¿El formulario solo permite la mitad de ese tamaño por foto?",
     introduction:
-      "Para formularios en línea. Tu foto se queda en tu dispositivo.",
+      "Fit to Attach prepara tus fotos para formularios en línea en tu dispositivo.",
     guide: {
       heading: "Cómo comprimir una foto a 2 MB",
       steps: [
@@ -500,6 +524,11 @@ export const dictionaries = {
           question: "¿Cómo recorto una foto cuadrada que pese menos de 2 MB?",
           answer:
             "Pulsa «Editar» y luego «Recortar», elige 1:1 y mueve el marco para centrar el sujeto. Pulsa «Aplicar» y selecciona el límite de 1,9 MB. Para recuperar la foto completa, pulsa «Restablecer».",
+        },
+        {
+          question: "¿Cómo aclaro una foto oscura antes de comprimirla?",
+          answer:
+            "Pulsa «Editar» y luego «Ajustes». Aumenta el brillo hasta distinguir los detalles en las sombras. Mantén pulsado el icono del ojo para ver el original. Pulsa «Aplicar» y comprueba el tamaño del archivo antes de guardarlo.",
         },
       ],
     },
@@ -574,7 +603,8 @@ export const dictionaries = {
       "Стисни до 20 фото за раз у браузері. Ліміт 2 МБ діє для кожного файлу. Якщо анкета вимагає менше ніж 2 МБ, обери 1,9 МБ. Фото залишаються на пристрої.",
     heading: "Стиснути фото до 2 МБ",
     nextStep: "Форма дозволяє вдвічі менший файл для кожного фото?",
-    introduction: "Для онлайн-форм. Твоє фото залишається на твоєму пристрої.",
+    introduction:
+      "Fit to Attach готує фото для онлайн-форм прямо на твоєму пристрої.",
     guide: {
       heading: "Як стиснути фото до 2 МБ",
       steps: [
@@ -603,6 +633,11 @@ export const dictionaries = {
             "Як обрізати фото до квадрата й зменшити файл до менш ніж 2 МБ?",
           answer:
             "Натисни «Редагувати», потім «Обрізати», вибери 1:1 і пересунь рамку, щоб у ній залишилася потрібна частина фото. Натисни «Застосувати» й вибери ліміт 1,9 МБ. Щоб повернути повний кадр, натисни «Скинути» в редакторі.",
+        },
+        {
+          question: "Як освітлити темне фото перед стисненням?",
+          answer:
+            "Натисни «Редагувати» й вибери «Корекція». Збільшуй яскравість, доки не побачиш деталі в тінях. Утримуй кнопку з оком, щоб порівняти з оригіналом. Натисни «Застосувати» й перевір розмір файлу перед збереженням.",
         },
       ],
     },
