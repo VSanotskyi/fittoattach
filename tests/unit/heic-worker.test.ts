@@ -50,3 +50,39 @@ it("sends the decoded bitmap as a transferable and reports a failed decode witho
     vi.doUnmock("heic-to/csp");
   }
 });
+
+it.each(["error", "empty", "transfer", "abort", "success"])(
+  "cleans up a HEIC worker after %s",
+  async (mode) => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const terminate = vi.fn();
+    const bitmap = { width: 1, height: 1 };
+    vi.stubGlobal(
+      "Worker",
+      class {
+        terminate = terminate;
+        onerror?: () => void;
+        onmessage?: (event: { data: { bitmap?: typeof bitmap } }) => void;
+        postMessage() {
+          if (mode === "transfer") throw new Error("transfer");
+          if (mode === "error") this.onerror?.();
+          if (mode === "empty") this.onmessage?.({ data: {} });
+          if (mode === "success") this.onmessage?.({ data: { bitmap } });
+        }
+      },
+    );
+    const result = decodeHeifLocally(new Blob(), controller.signal);
+    if (mode === "abort") controller.abort();
+    if (mode === "success") await expect(result).resolves.toBe(bitmap);
+    else if (mode === "abort")
+      await expect(result).rejects.toBe(controller.signal.reason);
+    else
+      await expect(result).rejects.toThrow(
+        { error: "unavailable", empty: "failed", transfer: "transfer" }[mode],
+      );
+    controller.abort();
+    expect(terminate).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  },
+);
