@@ -41,7 +41,7 @@ Google Autocomplete samples on 2026-12-14 used language and country parameters. 
 | Ukraine             | стиснути фото до 500 кб          | heic в jpg онлайн             |
 | US Spanish          | comprimir foto a menos de 500 kb | heic a jpg online             |
 
-The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. Do not target PDF, exact pixel resizing, or lossless JPEG claims.
+The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. The shared picker now imports PDF pages as images. Keep the existing routes focused on their original tasks. Do not advertise PDF output, exact pixel resizing or lossless JPEG.
 
 ## Measuring reach in Europe and the United States
 

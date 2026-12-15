@@ -41,3 +41,11 @@ An edit replaces the affected job and revokes its previous download URL. The que
 - Run `pnpm lint`, `pnpm typecheck`, and `pnpm build`. Check all eight pages in each of the six locales, including `html lang`, canonical URLs, and reciprocal hreflang links. Set the real `SITE_URL` for release builds.
 - Use these fixtures for image processing: a compliant JPEG, a large portrait JPEG with EXIF orientation and small text, a transparent PNG, an unreadable file, WebP, AVIF, BMP, animated GIF, and synthetic HEIC. Force the native HEIC decoder to fail in a browser test and verify the fallback JPEG. Check byte counts, output types, and errors. Add focused automated checks with the implementation.
 - In Safari on a real iPhone, choose an untouched photo through Photos and Files, record the file type received through each picker, and complete the flow through reattachment. Run repeated selections of the synthetic 48-megapixel EXIF JPEG in Safari on the device and check for tab reloads, memory pressure, upright text, and a reattachable JPEG within the byte limit. Emulation does not replace this check.
+
+## Local PDF import
+
+The dev and build scripts copy versioned PDF.js worker modules, fonts, character maps, color profiles, decoders and licenses into the ignored public/pdfjs directory. Serve the exported modules as JavaScript. The browser imports PDF.js when a PDF is chosen and reads its bytes locally. No third-party CDN or document URL is involved.
+
+The picker owns an abort controller for the document. Closing it or replacing a file destroys the loading task. Thumbnails render sequentially in groups of 20. Selected pages render sequentially into PNG files, with a fresh canvas released after each page. The existing image pipeline checks the requested format and byte limit. Even an unchanged rendered PNG needs a download because the user started with a document.
+
+The ZIP action loads fflate on demand and stores the already encoded images without recompressing them. A change to the result set unmounts the action and cancels a pending download. Test a large scan and a text document on a real phone before increasing the caps.

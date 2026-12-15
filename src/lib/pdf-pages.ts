@@ -1,0 +1,101 @@
+import type { PDFDocumentProxy } from "pdfjs-dist";
+
+export const pageLimit = 20;
+export const pdfByteLimit = 32 * 1024 * 1024;
+
+export async function openPdf(file: File, signal: AbortSignal) {
+  const pdf = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const base = new URL(`/pdfjs/${pdf.version}/`, location.origin).href;
+  pdf.GlobalWorkerOptions.workerSrc = base + "legacy/build/pdf.worker.min.mjs";
+  pdf.GlobalWorkerOptions.rendererSrc =
+    base + "legacy/build/pdf.renderer.min.mjs";
+  const data = await file.arrayBuffer();
+  signal.throwIfAborted();
+  const task = pdf.getDocument({
+    data,
+    stopAtErrors: true,
+    cMapUrl: base + "cmaps/",
+    standardFontDataUrl: base + "standard_fonts/",
+    wasmUrl: base + "wasm/",
+    iccUrl: base + "iccs/",
+    canvasMaxAreaInBytes: 32 * 1024 * 1024,
+  });
+  signal.addEventListener(
+    "abort",
+    () => {
+      void task.destroy();
+    },
+    { once: true },
+  );
+  return task.promise;
+}
+
+async function render<T>(
+  pdf: PDFDocumentProxy,
+  number: number,
+  edge: number,
+  signal: AbortSignal,
+  encode: (canvas: HTMLCanvasElement) => T,
+) {
+  signal.throwIfAborted();
+  const page = await pdf.getPage(number);
+  const canvas = document.createElement("canvas");
+  try {
+    signal.throwIfAborted();
+    const { width, height } = page.getViewport({ scale: 1 });
+    if (!Number.isFinite(width + height) || width <= 0 || height <= 0)
+      throw new Error("Invalid page size");
+    const viewport = page.getViewport({
+      scale: edge / Math.max(width, height),
+    });
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    const job = page.render({ canvas, viewport, background: "#fff" });
+    const cancel = () => job.cancel();
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      await job.promise;
+    } finally {
+      signal.removeEventListener("abort", cancel);
+    }
+    signal.throwIfAborted();
+    return await encode(canvas);
+  } finally {
+    canvas.width = canvas.height = 0;
+    page.cleanup();
+  }
+}
+
+export function thumbnail(
+  pdf: PDFDocumentProxy,
+  number: number,
+  signal: AbortSignal,
+) {
+  return render(pdf, number, 180, signal, (canvas) =>
+    canvas.toDataURL("image/jpeg", 0.8),
+  );
+}
+
+export async function pageFile(
+  pdf: PDFDocumentProxy,
+  number: number,
+  signal: AbortSignal,
+) {
+  const blob = await render(
+    pdf,
+    number,
+    2048,
+    signal,
+    (canvas) =>
+      new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (value) =>
+            value ? resolve(value) : reject(new Error("PNG encoding failed")),
+          "image/png",
+        );
+      }),
+  );
+  return new File([blob], `page-${String(number).padStart(3, "0")}.png`, {
+    type: "image/png",
+  });
+}

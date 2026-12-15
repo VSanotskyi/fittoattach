@@ -25,6 +25,8 @@ import type { Locale } from "./locales";
 import { formatSize } from "./format-size";
 import { PhotoPreview } from "./photo-preview";
 
+import { PdfImport } from "./pdf-import";
+import { SavePages } from "./save-pages";
 import { CropControls } from "./crop-editor";
 import { usePhotoBatch } from "./use-photo-batch";
 
@@ -110,6 +112,16 @@ export function PhotoTool({
   const original = single?.original;
   const [output, setOutput] = useState<OutputMime>("image/jpeg");
   const format = imageFormats[output];
+  const archive = entries.flatMap(({ pdfPage, state, file }) =>
+    pdfPage && state.status === "ready"
+      ? [
+          {
+            name: file.name.replace(/\.png$/, "." + outputExtensions[output]),
+            blob: state.blob,
+          },
+        ]
+      : [],
+  );
   const formatId = useId();
   const limitId = useId();
   const limitTrigger = useRef<HTMLButtonElement>(null);
@@ -196,6 +208,15 @@ export function PhotoTool({
         >
           {text.choose}
         </Button>
+        <PdfImport
+          locale={locale}
+          cancel={text.cancel}
+          replacing={entries.length > 0}
+          onImport={(files, target) => {
+            setOutput(target);
+            batch.replace(files, target, limitBytes, true);
+          }}
+        />
         <span
           id="photo-file-status"
           aria-live="polite"
@@ -352,11 +373,22 @@ export function PhotoTool({
               </SelectContent>
             </Select>
           </div>
+          {archive.length > 1 && archive.length === entries.length && (
+            <SavePages
+              key={entries
+                .map(({ state }) =>
+                  state.status === "ready" ? state.result.url : "",
+                )
+                .join()}
+              files={archive}
+              locale={locale}
+            />
+          )}
           {state?.status === "ready" && (
             <Button asChild className={`w-full sm:w-auto ${action}`}>
               <a
                 href={state.result.url}
-                download={`fit-to-attach.${outputExtensions[output]}`}
+                download={`${single?.pdfPage ? single.file.name.slice(0, -4) : "fit-to-attach"}.${outputExtensions[output]}`}
               >
                 {text.save.replace("{format}", format)}
               </a>
