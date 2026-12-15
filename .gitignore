@@ -22,3 +22,9 @@
 
 # Local production monitor report
 /production-monitor.json
+
+# Wrangler local state and development secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
