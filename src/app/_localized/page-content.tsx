@@ -1,7 +1,7 @@
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
 import { Button } from "@/components/ui/button";
-import { CircleHelp } from "lucide-react";
+import { CircleHelp, ArrowRight } from "lucide-react";
 import { dictionaries } from "./dictionaries";
 import { LanguageSuggestion } from "./language-navigation";
 import { SiteHeader } from "./site-header";
@@ -51,7 +51,9 @@ export function PageContent({
         text={dictionaries[locale].photo}
         header={<SiteHeader locale={locale} task={task} />}
         help={<HelpLink locale={locale} topic={task} />}
-      />
+      >
+        <OtherConverter locale={locale} target="pdf" />
+      </ImagesTool>
     );
   const copy = toolCopy[locale];
   const pdf = task === "pdf";
@@ -79,6 +81,7 @@ export function PageContent({
       }
       help={<HelpLink locale={locale} topic={task ?? "home"} />}
     >
+      {pdf && <OtherConverter locale={locale} target="images-to-pdf" />}
       {text && (
         <>
           <section className="mt-12 border-t pt-8">
@@ -121,6 +124,25 @@ export function PageContent({
         </>
       )}
     </PhotoTool>
+  );
+}
+
+function OtherConverter({
+  locale,
+  target,
+}: {
+  locale: Locale;
+  target: "images-to-pdf" | "pdf";
+}) {
+  return (
+    <Button asChild variant="link" size="touch" className="mt-4 max-w-full">
+      <a href={localePath(locale, target)}>
+        <ArrowRight data-icon="inline-start" />
+        {target === "pdf"
+          ? navigationCopy[locale].pdfHeading
+          : imagesCopy[locale].title}
+      </a>
+    </Button>
   );
 }
 

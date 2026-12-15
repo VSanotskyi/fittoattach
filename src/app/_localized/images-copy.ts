@@ -3,7 +3,7 @@ export const imagesCopy = {
     menu: "Photos to PDF",
     title: "Convert JPG, PNG and HEIC photos to one PDF",
     description:
-      "Combine up to 20 photos into one PDF on your device. Reorder, crop and preview pages, choose A4 or Letter and set a file size limit.",
+      "Combine up to 20 JPG, PNG or HEIC photos into one PDF without uploading them. Set a PDF size limit, choose A4, A5 or Letter and preview every page.",
     add: "Add photos",
     paper: "Page size",
     original: "Image size",
@@ -28,7 +28,7 @@ export const imagesCopy = {
     menu: "Fotos als PDF",
     title: "JPG, PNG und HEIC in eine PDF umwandeln",
     description:
-      "Erstelle auf deinem Gerät eine PDF aus bis zu 20 Fotos. Sortiere die Seiten, schneide Bilder zu und prüfe die Vorschau. Wähle Format und Größenlimit.",
+      "Wandle bis zu 20 JPG-, PNG- oder HEIC-Bilder ohne Upload in eine PDF um. Wähle A4, A5 oder Letter, lege das Größenlimit fest und prüfe die Vorschau.",
     add: "Fotos hinzufügen",
     paper: "Papierformat",
     original: "Bildgröße",
@@ -54,7 +54,7 @@ export const imagesCopy = {
     menu: "Photos en PDF",
     title: "Convertir des photos JPG, PNG et HEIC en un seul PDF",
     description:
-      "Regroupez jusqu’à 20 photos dans un PDF sur votre appareil. Recadrez et réorganisez les pages, choisissez le format et la taille maximale puis vérifiez l’aperçu.",
+      "Réunissez jusqu’à 20 photos JPG, PNG ou HEIC dans un PDF sans envoi en ligne. Choisissez A4, A5 ou Letter, fixez la taille maximale et vérifiez l’aperçu.",
     add: "Ajouter des photos",
     paper: "Format de page",
     original: "Taille de l’image",
@@ -80,7 +80,7 @@ export const imagesCopy = {
     menu: "Foto in PDF",
     title: "Converti foto JPG, PNG e HEIC in un unico PDF",
     description:
-      "Unisci fino a 20 foto in un PDF sul tuo dispositivo. Ritaglia e riordina le pagine, scegli il formato e il limite di dimensione e controlla l’anteprima.",
+      "Unisci fino a 20 foto JPG, PNG o HEIC in un PDF sul tuo dispositivo. Scegli A4, A5 o Letter, imposta la dimensione massima e controlla l’anteprima.",
     add: "Aggiungi foto",
     paper: "Formato pagina",
     original: "Dimensioni foto",
@@ -105,7 +105,7 @@ export const imagesCopy = {
     menu: "Fotos a PDF",
     title: "Convertir fotos JPG, PNG y HEIC en un solo PDF",
     description:
-      "Combina hasta 20 fotos en un PDF en tu dispositivo. Recorta y ordena las páginas, elige el formato y el tamaño máximo y revisa la vista previa.",
+      "Une hasta 20 fotos JPG, PNG o HEIC en un PDF sin subirlas a un servidor. Elige A4, A5 o Letter, fija el tamaño máximo y revisa la vista previa.",
     add: "Añadir fotos",
     paper: "Tamaño de página",
     original: "Tamaño de imagen",
@@ -130,7 +130,7 @@ export const imagesCopy = {
     menu: "Фото в PDF",
     title: "Перетворити фото JPG, PNG і HEIC в один PDF",
     description:
-      "Об’єднай до 20 фото в один PDF на своєму пристрої. Обріж знімки, зміни порядок сторінок, вибери формат і ліміт розміру та перевір документ перед збереженням.",
+      "Об’єднай до 20 фото JPG, PNG або HEIC в один PDF на своєму пристрої. Вибери A4, A5 чи Letter, задай ліміт розміру й переглянь кожну сторінку.",
     add: "Додати фото",
     paper: "Формат сторінки",
     original: "Розмір фото",
