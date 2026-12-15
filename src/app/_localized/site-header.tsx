@@ -1,6 +1,11 @@
+import {
+  Sidebar,
+  SidebarProvider,
+  SidebarMenuButton,
+} from "@/components/ui/sidebar";
 import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
-import { Button } from "@/components/ui/button";
+
 import { Images, FilePlus2, FileText, CircleHelp } from "lucide-react";
 import { navigationCopy } from "./navigation-copy";
 import { dictionaries } from "./dictionaries";
@@ -21,67 +26,81 @@ export function SiteHeader({
   const create = task === "images-to-pdf";
   const photos = !create && !pdf && !faq;
   return (
-    <header className="relative z-10 border-b border-border/60 bg-background">
-      <div className="mx-auto flex min-h-16 max-w-5xl flex-wrap items-center justify-between gap-2 px-3 pt-2 sm:gap-5 sm:px-8 sm:pt-0">
-        <WorkspaceLink
-          href={localePath(locale)}
-          className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-lg"
-        >
-          <span
-            aria-hidden="true"
-            className="size-7 shrink-0 bg-[url('/brand.svg')] bg-contain bg-no-repeat sm:size-8"
+    <SidebarProvider>
+      <header className="relative z-10 border-b border-border/60 bg-background">
+        <div className="flex min-h-16 items-center gap-2 px-3 sm:gap-4 sm:px-8">
+          <Sidebar
+            title={copy.menu}
+            close={copy.closeMenu}
+            collapse={copy.collapse}
+            expand={copy.expand}
+          >
+            <nav aria-label={copy.menu} className="flex flex-col gap-1">
+              <SidebarMenuButton isActive={photos}>
+                <WorkspaceLink
+                  href={localePath(locale)}
+                  title={copy.photos}
+                  aria-current={
+                    photos ? (task ? "location" : "page") : undefined
+                  }
+                >
+                  <Images data-icon="inline-start" />
+                  <span>{copy.photos}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={pdf}>
+                <WorkspaceLink
+                  href={localePath(locale, "pdf")}
+                  title="PDF"
+                  aria-current={pdf ? "page" : undefined}
+                >
+                  <FileText data-icon="inline-start" />
+                  <span>PDF</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={create}>
+                <WorkspaceLink
+                  href={localePath(locale, "images-to-pdf")}
+                  title={imagesCopy[locale].menu}
+                  aria-current={create ? "page" : undefined}
+                >
+                  <FilePlus2 data-icon="inline-start" />
+                  <span>{imagesCopy[locale].menu}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={faq}>
+                <a
+                  href={localePath(locale, "faq")}
+                  title={copy.faq}
+                  aria-current={faq ? "page" : undefined}
+                  target={faq ? undefined : "_blank"}
+                  rel="noopener"
+                >
+                  <CircleHelp data-icon="inline-start" />
+                  <span>{copy.faq}</span>
+                </a>
+              </SidebarMenuButton>
+            </nav>
+          </Sidebar>
+          <WorkspaceLink
+            href={localePath(locale)}
+            className="mr-auto inline-flex min-h-11 min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-lg"
+          >
+            <span
+              aria-hidden="true"
+              className="size-7 shrink-0 bg-[url('/brand.svg')] bg-contain bg-no-repeat sm:size-8"
+            />
+            <span className="whitespace-nowrap max-[370px]:sr-only">
+              {siteName}
+            </span>
+          </WorkspaceLink>
+          <LanguageNavigation
+            locale={locale}
+            task={task}
+            label={dictionaries[locale].languageNavigation}
           />
-          <span className="whitespace-nowrap">{siteName}</span>
-        </WorkspaceLink>
-        <nav
-          aria-label={copy.menu}
-          className="order-last grid w-full grid-cols-2 sm:flex items-center justify-center gap-1 pb-2 sm:order-none sm:w-auto sm:pb-0"
-        >
-          <Button variant={photos ? "secondary" : "ghost"} size="touch" asChild>
-            <WorkspaceLink
-              href={localePath(locale)}
-              aria-current={photos ? (task ? "location" : "page") : undefined}
-            >
-              <Images data-icon="inline-start" />
-              {copy.photos}
-            </WorkspaceLink>
-          </Button>
-          <Button variant={pdf ? "secondary" : "ghost"} size="touch" asChild>
-            <WorkspaceLink
-              href={localePath(locale, "pdf")}
-              aria-current={pdf ? "page" : undefined}
-            >
-              <FileText data-icon="inline-start" />
-              PDF
-            </WorkspaceLink>
-          </Button>
-          <Button variant={create ? "secondary" : "ghost"} size="touch" asChild>
-            <WorkspaceLink
-              href={localePath(locale, "images-to-pdf")}
-              aria-current={create ? "page" : undefined}
-            >
-              <FilePlus2 data-icon="inline-start" />
-              {imagesCopy[locale].menu}
-            </WorkspaceLink>
-          </Button>
-          <Button variant={faq ? "secondary" : "ghost"} size="touch" asChild>
-            <a
-              href={localePath(locale, "faq")}
-              aria-current={faq ? "page" : undefined}
-              target={faq ? undefined : "_blank"}
-              rel="noopener"
-            >
-              <CircleHelp data-icon="inline-start" />
-              {copy.faq}
-            </a>
-          </Button>
-        </nav>
-        <LanguageNavigation
-          locale={locale}
-          task={task}
-          label={dictionaries[locale].languageNavigation}
-        />
-      </div>
-    </header>
+        </div>
+      </header>
+    </SidebarProvider>
   );
 }

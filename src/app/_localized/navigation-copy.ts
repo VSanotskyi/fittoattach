@@ -2,6 +2,9 @@ import type { Locale } from "./locales";
 
 type Copy = {
   menu: string;
+  closeMenu: string;
+  collapse: string;
+  expand: string;
   photos: string;
   faq: string;
   title: string;
@@ -17,6 +20,9 @@ type Copy = {
 };
 export const navigationCopy: Record<Locale, Copy> = {
   en: {
+    closeMenu: "Close menu",
+    collapse: "Collapse sidebar",
+    expand: "Expand sidebar",
     pdfTitle: "PDF to JPG or PNG Converter Online",
     formatChoice: {
       question: "Should I convert a PDF to JPG or PNG?",
@@ -43,6 +49,9 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Yes. Choose PDF and open a PDF without a password (up to 32 MiB). Select up to 20 pages, then import them. Save each image separately or download the finished batch as a ZIP. Your PDF stays on your device.",
   },
   de: {
+    closeMenu: "Menü schließen",
+    collapse: "Seitenleiste einklappen",
+    expand: "Seitenleiste ausklappen",
     pdfTitle: "PDF in JPG oder PNG umwandeln – ohne Upload",
     formatChoice: {
       question: "Soll ich eine PDF in JPG oder PNG umwandeln?",
@@ -70,6 +79,9 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Ja. Wähle PDF und öffne eine PDF ohne Passwortschutz (bis zu 32 MiB). Wähle bis zu 20 Seiten aus und importiere sie. Speichere die Bilder einzeln oder zusammen als ZIP. Die PDF bleibt auf deinem Gerät.",
   },
   fr: {
+    closeMenu: "Fermer le menu",
+    collapse: "Réduire la barre latérale",
+    expand: "Développer la barre latérale",
     pdfTitle: "Convertir un PDF en JPG ou PNG en ligne",
     formatChoice: {
       question: "Faut-il convertir un PDF en JPG ou en PNG ?",
@@ -97,6 +109,9 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Oui. Choisissez PDF et ouvrez un PDF sans mot de passe (32 Mio maximum). Sélectionnez jusqu’à 20 pages et importez-les. Enregistrez les images une par une ou dans une archive ZIP. Le PDF reste sur votre appareil.",
   },
   es: {
+    closeMenu: "Cerrar menú",
+    collapse: "Contraer barra lateral",
+    expand: "Expandir barra lateral",
     pdfTitle: "Convertir PDF a JPG o PNG en línea",
     formatChoice: {
       question: "¿Conviene convertir un PDF a JPG o a PNG?",
@@ -124,6 +139,9 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Sí. Elige PDF y abre un PDF sin contraseña de hasta 32 MiB. Selecciona hasta 20 páginas e impórtalas. Guarda las imágenes por separado o descarga el lote completo en un ZIP. El PDF se queda en tu dispositivo.",
   },
   it: {
+    closeMenu: "Chiudi menu",
+    collapse: "Comprimi barra laterale",
+    expand: "Espandi barra laterale",
     pdfTitle: "Convertire PDF in JPG o PNG online",
     formatChoice: {
       question: "È meglio convertire un PDF in JPG o PNG?",
@@ -150,6 +168,9 @@ export const navigationCopy: Record<Locale, Copy> = {
       "Sì. Scegli PDF e apri un PDF senza password fino a 32 MiB. Seleziona fino a 20 pagine e importale. Salva le immagini singolarmente o scaricale in un archivio ZIP. Il PDF rimane sul dispositivo.",
   },
   uk: {
+    closeMenu: "Закрити меню",
+    collapse: "Згорнути бічну панель",
+    expand: "Розгорнути бічну панель",
     pdfTitle: "Конвертувати PDF у JPG або PNG онлайн",
     formatChoice: {
       question: "Який формат вибрати для сторінок PDF — JPG чи PNG?",
