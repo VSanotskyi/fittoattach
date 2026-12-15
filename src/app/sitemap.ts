@@ -14,9 +14,9 @@ export const dynamic = "force-static";
 // entries when only one translation or workflow changes.
 const published = {
   home: "2026-12-15",
-  kb100: "2026-12-14",
+  kb100: "2026-12-15",
   kb200: "2026-12-14",
-  compress: "2026-12-14",
+  compress: "2026-12-15",
   mb1: "2026-12-14",
   heic: "2026-12-14",
   png: "2026-12-14",

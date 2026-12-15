@@ -25,7 +25,7 @@ export const toolCopy: Record<
         steps: [
           "Start with the original photo and select JPEG for a portrait.",
           "Zoom in on the result to check edges and small text.",
-          "If details blur, use Crop to remove empty margins, then apply the change.",
+          "If details blur, choose Edit, then Crop to remove empty margins. Select Apply.",
         ],
         questions: [
           {
@@ -154,7 +154,7 @@ export const toolCopy: Record<
           {
             question: "Does 500 KB mean 500 × 500 pixels?",
             answer:
-              "No. The 500 KB limit is 500,000 bytes per file. For a square photo, choose Crop, select 1:1 and click Apply. If the form requires exactly 500 × 500 pixels, check the saved file’s dimensions. Compression can reduce them.",
+              "No. The 500 KB limit is 500,000 bytes per file. For a square photo, choose Edit, then Crop. Select 1:1 and click Apply. If the form requires exactly 500 × 500 pixels, check the saved file’s dimensions. Compression can reduce them.",
           },
           {
             question: "What if my file must be under 500 KB?",
@@ -210,7 +210,7 @@ export const toolCopy: Record<
         steps: [
           "Wähle das Originalfoto und für ein Porträt das Format JPEG.",
           "Vergrößere die Vorschau und prüfe Konturen und kleine Schrift.",
-          "Sind Details unscharf? Entferne leere Ränder mit „Zuschneiden“ und klicke auf „Anwenden“.",
+          "Sind Details unscharf? Wähle „Bearbeiten“ und dann „Zuschneiden“, entferne leere Ränder und klicke auf „Anwenden“.",
         ],
         questions: [
           {
@@ -340,7 +340,7 @@ export const toolCopy: Record<
           {
             question: "Sind 500 KB dasselbe wie 500 × 500 Pixel?",
             answer:
-              "Nein. 500 KB sind 500.000 Byte pro Datei. Für ein quadratisches Bild wähle „Zuschneiden“, 1:1 und „Anwenden“. Sind genau 500 × 500 Pixel gefordert, prüfe die gespeicherte Datei. Durch die Komprimierung können die Pixelmaße kleiner werden.",
+              "Nein. 500 KB sind 500.000 Byte pro Datei. Für ein quadratisches Bild wähle „Bearbeiten“, „Zuschneiden“, 1:1 und „Anwenden“. Sind genau 500 × 500 Pixel gefordert, prüfe die gespeicherte Datei. Durch die Komprimierung können die Pixelmaße kleiner werden.",
           },
           {
             question: "Wie bleibe ich unter 500 KB?",
@@ -396,7 +396,7 @@ export const toolCopy: Record<
         steps: [
           "Partez de la photo originale et choisissez JPEG pour un portrait.",
           "Agrandissez l’aperçu pour examiner les contours et les petits caractères.",
-          "Si le texte devient flou, utilisez « Recadrer » pour supprimer les marges inutiles, puis « Appliquer ».",
+          "Si le texte devient flou, choisissez « Modifier », puis « Recadrer » pour supprimer les marges inutiles, puis « Appliquer ».",
         ],
         questions: [
           {
@@ -524,7 +524,7 @@ export const toolCopy: Record<
           {
             question: "500 Ko et 500 × 500 pixels, est-ce la même chose ?",
             answer:
-              "Non. La limite de 500 Ko correspond à 500 000 octets par fichier. Pour obtenir une photo carrée, choisissez « Recadrer », puis 1:1 et « Appliquer ». Si le formulaire exige exactement 500 × 500 pixels, vérifiez les dimensions du fichier enregistré. La compression peut les réduire.",
+              "Non. La limite de 500 Ko correspond à 500 000 octets par fichier. Pour obtenir une photo carrée, choisissez « Modifier », « Recadrer », puis 1:1 et « Appliquer ». Si le formulaire exige exactement 500 × 500 pixels, vérifiez les dimensions du fichier enregistré. La compression peut les réduire.",
           },
           {
             question: "Comment passer sous les 500 Ko ?",
@@ -580,7 +580,7 @@ export const toolCopy: Record<
         steps: [
           "Parti dalla foto originale e scegli JPEG per un ritratto.",
           "Ingrandisci l’anteprima per verificare contorni e testo piccolo.",
-          "Se i dettagli sono sfocati, usa «Ritaglia» per eliminare i margini inutili e premi «Applica».",
+          "Se i dettagli sono sfocati, seleziona «Modifica», poi «Ritaglia» per eliminare i margini inutili e premi «Applica».",
         ],
         questions: [
           {
@@ -707,7 +707,7 @@ export const toolCopy: Record<
           {
             question: "500 KB equivalgono a 500 × 500 pixel?",
             answer:
-              "No. Il limite di 500 KB equivale a 500.000 byte per file. Per una foto quadrata, seleziona «Ritaglia», scegli 1:1 e premi «Applica». Se il modulo richiede esattamente 500 × 500 pixel, controlla le dimensioni del file salvato. La compressione può ridurle.",
+              "No. Il limite di 500 KB equivale a 500.000 byte per file. Per una foto quadrata, seleziona «Modifica», poi «Ritaglia». Scegli 1:1 e premi «Applica». Se il modulo richiede esattamente 500 × 500 pixel, controlla le dimensioni del file salvato. La compressione può ridurle.",
           },
           {
             question: "Come posso scendere sotto i 500 KB?",
@@ -763,7 +763,7 @@ export const toolCopy: Record<
         steps: [
           "Usa la foto original y elige JPEG para un retrato.",
           "Amplía la vista previa para revisar los bordes y la letra pequeña.",
-          "Si los detalles se ven borrosos, usa «Recortar» para quitar los márgenes y pulsa «Aplicar».",
+          "Si los detalles se ven borrosos, pulsa «Editar» y luego «Recortar» para quitar los márgenes y pulsa «Aplicar».",
         ],
         questions: [
           {
@@ -892,7 +892,7 @@ export const toolCopy: Record<
           {
             question: "¿500 KB equivalen a 500 × 500 píxeles?",
             answer:
-              "No. El límite de 500 KB equivale a 500 000 bytes por archivo. Para una foto cuadrada, pulsa «Recortar», elige 1:1 y pulsa «Aplicar». Si el formulario exige exactamente 500 × 500 píxeles, comprueba las dimensiones del archivo guardado. La compresión puede reducirlas.",
+              "No. El límite de 500 KB equivale a 500 000 bytes por archivo. Para una foto cuadrada, pulsa «Editar» y luego «Recortar». Elige 1:1 y pulsa «Aplicar». Si el formulario exige exactamente 500 × 500 píxeles, comprueba las dimensiones del archivo guardado. La compresión puede reducirlas.",
           },
           {
             question: "¿Cómo comprimo una foto a menos de 500 KB?",
@@ -948,7 +948,7 @@ export const toolCopy: Record<
         steps: [
           "Обери оригінал фото. Для портрета залиш формат JPEG.",
           "Збільш попередній перегляд і перевір контури та дрібний текст.",
-          "Якщо деталі розмиті, натисни «Обрізати», прибери зайві поля й натисни «Застосувати».",
+          "Якщо деталі розмиті, натисни «Редагувати», потім «Обрізати», прибери зайві поля й натисни «Застосувати».",
         ],
         questions: [
           {
@@ -1075,7 +1075,7 @@ export const toolCopy: Record<
           {
             question: "500 КБ і 500 × 500 пікселів — це те саме?",
             answer:
-              "Ні. 500 КБ — це 500 000 байтів на файл. Для квадратного фото натисни «Обрізати», вибери 1:1 і натисни «Застосувати». Якщо форма вимагає рівно 500 × 500 пікселів, перевір розміри збереженого фото. Під час стиснення вони можуть зменшитися.",
+              "Ні. 500 КБ — це 500 000 байтів на файл. Для квадратного фото натисни «Редагувати», потім «Обрізати», вибери 1:1 і натисни «Застосувати». Якщо форма вимагає рівно 500 × 500 пікселів, перевір розміри збереженого фото. Під час стиснення вони можуть зменшитися.",
           },
           {
             question: "Як зробити фото меншим за 500 КБ?",

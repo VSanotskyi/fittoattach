@@ -7,6 +7,7 @@ import {
   supportedLocales,
   tools,
 } from "../../src/app/_localized/locales";
+import { cropLabels } from "../../src/app/_localized/crop-labels";
 import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
 import { siteSeo } from "../../src/app/_localized/seo";
@@ -50,6 +51,7 @@ for (const locale of supportedLocales) {
       await expect(
         page.locator(`main ul a[href="${localePath(locale, task)}"]`),
       ).toBeVisible();
+    await expect(page.locator("main h1 + p")).toContainText("Fit to Attach");
     const { guide, photo } = dictionaries[locale];
     await expect(
       page.getByRole("combobox", { name: photo.sizeLimit }),
@@ -109,6 +111,7 @@ for (const locale of supportedLocales) {
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "Fit to Attach",
+        alternateName: ["FitToAttach", new URL(url!).hostname],
         url,
       });
     } else {
@@ -154,6 +157,12 @@ for (const locale of supportedLocales) {
       expect(response?.status()).toBe(200);
       await checkExample(page);
       const { photo } = dictionaries[locale];
+      if (task === "kb100" || task === "compress") {
+        const guide = page
+          .locator(task === "kb100" ? "main ol" : "main details")
+          .filter({ hasText: cropLabels[locale].crop });
+        await expect(guide).toContainText(cropLabels[locale].edit);
+      }
       const limits = {
         kb100: "100 " + photo.kilobytes,
         kb200: "200 " + photo.kilobytes,

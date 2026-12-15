@@ -54,6 +54,12 @@ In Search Console, filter Web Search by country and landing page separately. A l
 3. When enough data is available, compare equal 28-day periods before publication and after recrawl. Check CTR at similar average positions for the same queries. If impressions are sparse, keep collecting data before revising the snippet.
 4. Keep language-only hreflang and the English fallback until regional pages offer distinct value. Avoid country-specific copies of the same tool.
 
+## Brand visibility
+
+Use “Fit to Attach” consistently in the header, page titles and Open Graph metadata. The indexable root page provides a single WebSite object with “FitToAttach” and the canonical hostname as alternative names. [Google’s site name guidance](https://developers.google.com/search/docs/appearance/site-names) covers the label shown above a result. Google chooses that label automatically. This markup cannot guarantee rankings.
+
+After Google recrawls the root page, filter Search Console web queries using the custom regular expression `(?i)fit[ -]*to[ -]*attach`. Compare branded impressions and clicks by country with the previous period. Inspect the Pages tab for the landing URLs. Record an empty query table as insufficient evidence because [Search Console omits anonymized queries](https://support.google.com/webmasters/answer/7576553). A `site:` result alone cannot establish visibility for a brand query.
+
 ## Measured examples
 
 The guides show one browser result per task. We used Chromium 159.0.8154.6 on 2026-12-14 with the default JPEG output and each page’s initial limit. To reproduce the measurements, use the fixtures in `tests/e2e/photo-tool.spec.ts` with the exported site.
