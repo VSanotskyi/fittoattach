@@ -1,12 +1,36 @@
 # Fit to Attach
 
-[Product roadmap](docs/roadmap.md)
+[![CI](https://github.com/VSanotskyi/fittoattach/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VSanotskyi/fittoattach/actions/workflows/ci.yml)
+[![Production monitor](https://github.com/VSanotskyi/fittoattach/actions/workflows/production-monitor.yml/badge.svg?branch=main)](https://github.com/VSanotskyi/fittoattach/actions/workflows/production-monitor.yml)
 
-[Fit to Attach](https://fittoattach.com/) compresses photos for online forms and converts [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/) and [WebP](https://fittoattach.com/webp-to-jpg/) to JPEG. You can also import PDF pages as JPG or PNG and save a batch as a ZIP. Processing stays on your device. You can crop, rotate and adjust each photo before saving.
+**Get photos and PDFs ready for email and online forms.** Set a file size limit, resize a photo to the required dimensions, or turn a stack of scans into one PDF. Fit to Attach is free and runs in your browser. Your files stay on your device, and you don't need an account.
 
-**Use the app in your language**
+**[Open Fit to Attach](https://fittoattach.com/)** · [All tools](#choose-a-tool) · [Questions and answers](https://fittoattach.com/faq/) · [Run locally](#development)
 
 [English](https://fittoattach.com/) · [Deutsch](https://fittoattach.com/de/) · [Français](https://fittoattach.com/fr/) · [Italiano](https://fittoattach.com/it/) · [Español](https://fittoattach.com/es/) · [Українська](https://fittoattach.com/uk/)
+
+[![The 500 KB photo compressor shows the 1.65 MB original and a 445.28 kB JPEG side by side, with controls to edit or save the result.](docs/screenshots/compress-photo.png)](https://fittoattach.com/compress-image-to-500kb/)
+
+In this example, a 1.65 MB image fits a 500 KB limit after compression. Open either preview to check the details before saving. [Try the 500 KB preset](https://fittoattach.com/compress-image-to-500kb/).
+
+## Choose a tool
+
+| What you need                   | How to do it                                                                                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A smaller photo                 | [Compress photos](https://fittoattach.com/) in batches of up to 20. Crop, rotate, or adjust each image and undo edits independently.                                     |
+| Exact pixel dimensions          | [Resize an image](https://fittoattach.com/resize-image/) by width, height, or percentage. Set both dimensions and choose how to fit the frame.                           |
+| A JPG for a form                | Convert [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/), or [WebP](https://fittoattach.com/webp-to-jpg/) to JPG.                |
+| A picture of a PDF page         | [Convert PDF to JPG or PNG](https://fittoattach.com/pdf/). Select the pages you need and save them separately or together in a ZIP.                                      |
+| One document from several scans | [Turn photos into a PDF](https://fittoattach.com/images-to-pdf/). Arrange the pages, choose margins and paper size, and preview the document.                            |
+| A smaller PDF                   | [Compress a PDF](https://fittoattach.com/compress-pdf/). Start with Lossless to preserve image quality. For JPEG scans, try Balanced or Strong and check the fine print. |
+
+## Send several photos as one PDF
+
+[![Photos to PDF with three images in page order, A4 paper, 5 mm margins and a 2.51 MB result under the selected 5 MB limit.](docs/screenshots/photos-to-pdf.png)](https://fittoattach.com/images-to-pdf/)
+
+Choose up to 20 photos. Drag a page or use the arrows to move it, then open **Preview PDF** to check the order and zoom in on small text. The size limit applies to the whole PDF.
+
+If you already have a PDF, the [PDF compressor](https://fittoattach.com/compress-pdf/) accepts up to 20 pages and 32 MiB. It checks the page count and extracted text before offering a smaller copy. Already optimized files may not shrink. Keep the original, especially for signed or password-protected documents, which the compressor doesn't support.
 
 ## Which file size should I choose?
 
@@ -50,7 +74,9 @@ Wrangler serves `out/` as static assets, enforces trailing slashes on HTML route
 
 ## Documentation
 
-- [Product and MVP scope](docs/product.md)
+- [Product features and limits](docs/product.md)
+- [Product roadmap](docs/roadmap.md)
+- [Repository security and branch rules](docs/repository-security.md)
 - [Architecture and release checks](docs/architecture.md)
 - [SEO strategy and keyword map](docs/seo.md)
 - [Agent instructions](AGENTS.md)
