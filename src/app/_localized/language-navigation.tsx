@@ -112,6 +112,7 @@ export function LanguageNavigation({
     <nav aria-label={label} className="shrink-0">
       <details
         ref={detailsRef}
+        data-slot="language-menu"
         className="group relative"
         onKeyDown={(event) => {
           if (event.key === "Escape" && event.currentTarget.open) {
@@ -136,7 +137,10 @@ export function LanguageNavigation({
           >
             <Globe aria-hidden="true" />
             {locales[locale]}
-            <ChevronDown aria-hidden="true" className="group-open:rotate-180" />
+            <ChevronDown
+              aria-hidden="true"
+              className="group-open:rotate-180 motion-safe:transition-transform"
+            />
           </summary>
         </Button>
         <ul className="absolute top-full right-0 mt-2 max-h-[calc(100svh-5rem)] w-44 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg">
