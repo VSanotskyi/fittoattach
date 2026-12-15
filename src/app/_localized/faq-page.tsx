@@ -5,7 +5,7 @@ import { imagesCopy } from "./images-copy";
 import { GuideExample } from "./guide-example";
 import { ArrowUpRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { FaqContents } from "./faq-contents";
 import { dictionaries } from "./dictionaries";
 import { toolCopy } from "./tool-copy";
 import { localePath, tools, type Locale } from "./locales";
@@ -86,29 +86,27 @@ export function FaqPage({ locale }: { locale: Locale }) {
   return (
     <>
       <SiteHeader locale={locale} task="faq" />
-      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-12 sm:py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-          {copy.faqTitle}
-        </h1>
-        <p className="mt-4 leading-relaxed text-muted-foreground">
-          {copy.description}
-        </p>
-        <nav aria-label={copy.title} className="my-6 flex flex-wrap gap-2">
+      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-12 sm:py-16 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:gap-x-8 lg:px-6 xl:gap-x-12 xl:px-12">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
+            {copy.faqTitle}
+          </h1>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            {copy.description}
+          </p>
+        </div>
+        <FaqContents
+          locale={locale}
+          topics={groups.map(({ id, topic }) => ({ id, topic }))}
+        />
+        <div className="grid min-w-0 gap-5 lg:col-start-1 lg:mt-6">
           {groups.map((group) => (
-            <Button
-              asChild
+            <section
+              tabIndex={-1}
               key={group.id}
-              size="touch"
-              variant="outline"
-              className="max-w-full"
+              id={group.id}
+              className="scroll-mt-4"
             >
-              <a href={"#" + group.id}>{group.topic}</a>
-            </Button>
-          ))}
-        </nav>
-        <div className="grid gap-5">
-          {groups.map((group) => (
-            <section key={group.id} id={group.id} className="scroll-mt-4">
               <Card>
                 <CardHeader>
                   <CardTitle>
