@@ -41,7 +41,11 @@ Google Autocomplete samples on 2026-12-14 used language and country parameters. 
 | Ukraine             | стиснути фото до 500 кб          | heic в jpg онлайн             |
 | US Spanish          | comprimir foto a menos de 500 kb | heic a jpg online             |
 
-The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. The dedicated PDF page imports selected pages as images. Keep the existing routes focused on their original tasks. Only the images-to-PDF tool exports PDF files. Avoid claims of exact pixel resizing or lossless JPEG.
+The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. The dedicated PDF page imports selected pages as images. Keep the existing routes focused on their original tasks. Only the images-to-PDF tool exports PDF files. Reserve exact pixel dimensions for the resize tool. Avoid claims of lossless JPEG.
+
+The six localized resize pages cover pixel dimensions and percentage scaling. Link from photo tools to the local resizer and from the resizer to the matching Q&A section. Keep the 600 × 600 px and 200 KB example on the tool page. A dimension is not a guarantee that the output will fit a byte limit.
+
+After release, filter Search Console by URLs ending in `/resize-image/`. Compare impressions, clicks and CTR by query and country for the US and individual European markets over equal 28-day periods. Separate pixel queries from compression queries before changing titles. Treat example dimensions as hypotheses until impressions confirm demand.
 
 ## Measuring reach in Europe and the United States
 
@@ -77,7 +81,7 @@ Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant pu
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
-2. Verify all 66 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 66 canonical URLs. Check that the production pages do not emit `noindex`.
+2. Verify all 72 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 72 canonical URLs. Check that the production pages do not emit `noindex`.
 3. At the DNS provider, remove any parking or forwarding service for `www` and route both hosts through Cloudflare with valid TLS certificates. In Cloudflare Single Redirects, match `(http.host eq "www.fittoattach.com") or (http.host eq "fittoattach.com" and not ssl)`. Return a 301 to `concat("https://fittoattach.com", http.request.uri.path)` with query preservation enabled. Check that both `http://fittoattach.com/uk/?ref=test` and `https://www.fittoattach.com/uk/?ref=test` redirect directly to `https://fittoattach.com/uk/?ref=test` and the destination responds with 200. These zone settings are independent of the static export.
 4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which workflows need refinement.
 

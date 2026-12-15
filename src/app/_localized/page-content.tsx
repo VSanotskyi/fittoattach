@@ -1,3 +1,4 @@
+import { resizeGuide } from "./resize-guide";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
@@ -75,9 +76,9 @@ export function PageContent({
             </p>
           </div>
         }
-        help={<HelpLink locale={locale} topic="home" />}
+        help={<HelpLink locale={locale} topic={task} />}
       >
-        {null}
+        <PhotoGuide locale={locale} task={task} guide={resizeGuide[locale]} />
       </PhotoTool>
     );
   }
@@ -108,46 +109,8 @@ export function PageContent({
       help={<HelpLink locale={locale} topic={task ?? "home"} />}
     >
       {pdf && <OtherConverter locale={locale} target="images-to-pdf" />}
-      {text && (
-        <>
-          <section className="mt-12 border-t pt-8">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {text.guide.heading}
-            </h2>
-            <ol className="mt-4 list-decimal grid gap-3 pl-5 leading-relaxed text-foreground/80 marker:font-semibold marker:text-primary">
-              {text.guide.steps.map((step) => (
-                <li key={step} className="pl-2">
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </section>
-          <section className="mt-10 border-t pt-6">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {copy.related}
-            </h2>
-            <ul className="mt-3 divide-y divide-border/60">
-              {([undefined, ...tools, "pdf", "images-to-pdf"] as const)
-                .filter((other) => other !== task)
-                .map((other) => (
-                  <li key={other ?? "home"}>
-                    <a
-                      className="flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                      href={localePath(locale, other)}
-                    >
-                      {other === "images-to-pdf"
-                        ? imagesCopy[locale].title
-                        : other === "pdf"
-                          ? navigationCopy[locale].pdfHeading
-                          : other
-                            ? copy[other].heading
-                            : dictionaries[locale].heading}
-                    </a>
-                  </li>
-                ))}
-            </ul>
-          </section>
-        </>
+      {text && task !== "pdf" && (
+        <PhotoGuide locale={locale} task={task} guide={text.guide} />
       )}
     </PhotoTool>
   );
@@ -177,7 +140,7 @@ function HelpLink({
   topic,
 }: {
   locale: Locale;
-  topic: Tool | "images-to-pdf" | "home" | "pdf";
+  topic: Tool | "resize-image" | "images-to-pdf" | "home" | "pdf";
 }) {
   return (
     <Button asChild variant="link" size="touch" className="mt-4 max-w-full">
@@ -190,5 +153,66 @@ function HelpLink({
         {navigationCopy[locale].title}
       </a>
     </Button>
+  );
+}
+
+function PhotoGuide({
+  locale,
+  task,
+  guide,
+}: {
+  locale: Locale;
+  task?: Tool | "resize-image";
+  guide: { heading: string; steps: readonly string[] };
+}) {
+  const copy = toolCopy[locale];
+  return (
+    <>
+      <section className="mt-12 border-t pt-8">
+        <h2 className="text-xl font-semibold tracking-tight">
+          {guide.heading}
+        </h2>
+        <ol className="mt-4 list-decimal grid gap-3 pl-5 leading-relaxed text-foreground/80 marker:font-semibold marker:text-primary">
+          {guide.steps.map((step) => (
+            <li key={step} className="pl-2">
+              {step}
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="mt-10 border-t pt-6">
+        <h2 className="text-xl font-semibold tracking-tight">{copy.related}</h2>
+        <ul className="mt-3 divide-y divide-border/60">
+          {(
+            [
+              undefined,
+              ...tools,
+              "resize-image",
+              "pdf",
+              "images-to-pdf",
+            ] as const
+          )
+            .filter((other) => other !== task)
+            .map((other) => (
+              <li key={other ?? "home"}>
+                <a
+                  className="flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  href={localePath(locale, other)}
+                >
+                  {other === "resize-image"
+                    ? resizeCopy[locale].title
+                    : other === "images-to-pdf"
+                      ? imagesCopy[locale].title
+                      : other === "pdf"
+                        ? navigationCopy[locale].pdfHeading
+                        : other
+                          ? copy[other].heading
+                          : dictionaries[locale].heading}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </section>
+    </>
   );
 }
