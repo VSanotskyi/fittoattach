@@ -27,7 +27,7 @@ Apply updates only that photo. Cancel or Escape discards the edits made since op
 
 ## Configurable size limit
 
-The home page starts at 2 MB. Compression pages start at 100 KB, 200 KB, 500 KB or 1 MB. HEIC, PNG and WebP conversion pages start at 5 MB with JPEG selected. All pages allow changes to the limit. For forms requiring less than 2 MB, choose 1.9 MB (1,900,000 bytes). You can also choose 100 KB, 200 KB, 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
+The home page starts at 2 MB. The shortcut beside the 2 MB preset switches the whole selection to 1.9 MB and returns focus to the limit selector. Compression pages start at 100 KB, 200 KB, 500 KB or 1 MB. HEIC, PNG and WebP conversion pages start at 5 MB with JPEG selected. All pages allow changes to the limit. For forms requiring less than 2 MB, choose 1.9 MB (1,900,000 bytes). You can also choose 100 KB, 200 KB, 500 KB, 1 MB, 5 MB, or a custom limit from 100 KB to 10 MB. Use whole KB or decimal MB with a comma or dot. The units are decimal: 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. A valid change reprocesses the batch automatically. An invalid value clears previous results.
 
 ## Out of scope for now
 

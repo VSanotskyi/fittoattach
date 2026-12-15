@@ -23,6 +23,7 @@ export type Dictionary = {
     noFile: string;
     supportedFormats: string;
     sizeLimit: string;
+    strictLimit: string;
     customLimit: string;
     customValue: string;
     limitUnit: string;
@@ -99,6 +100,7 @@ export const dictionaries = {
       noFile: "No file selected",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
       sizeLimit: "Size limit per photo",
+      strictLimit: "Under 2 MB? Use 1.9 MB",
       customLimit: "Custom limit",
       customValue: "Limit value",
       limitUnit: "Limit unit",
@@ -200,6 +202,7 @@ export const dictionaries = {
       noFile: "Keine Datei ausgewählt",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
       sizeLimit: "Größenlimit pro Foto",
+      strictLimit: "Unter 2 MB? 1,9 MB wählen",
       customLimit: "Eigenes Limit",
       customValue: "Grenzwert",
       limitUnit: "Einheit",
@@ -306,6 +309,7 @@ export const dictionaries = {
       noFile: "Aucun fichier sélectionné",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
       sizeLimit: "Taille maximale par photo",
+      strictLimit: "Moins de 2 Mo ? Choisir 1,9 Mo",
       customLimit: "Limite personnalisée",
       customValue: "Valeur de la limite",
       limitUnit: "Unité",
@@ -406,6 +410,7 @@ export const dictionaries = {
       noFile: "Nessun file selezionato",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
       sizeLimit: "Limite di dimensione per foto",
+      strictLimit: "Meno di 2 MB? Scegli 1,9 MB",
       customLimit: "Limite personalizzato",
       customValue: "Valore del limite",
       limitUnit: "Unità",
@@ -508,6 +513,7 @@ export const dictionaries = {
       noFile: "Ningún archivo seleccionado",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
       sizeLimit: "Límite de tamaño por foto",
+      strictLimit: "¿Menos de 2 MB? Usar 1,9 MB",
       customLimit: "Límite personalizado",
       customValue: "Valor del límite",
       limitUnit: "Unidad",
@@ -610,6 +616,7 @@ export const dictionaries = {
       noFile: "Файл не вибрано",
       supportedFormats: "JPG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF",
       sizeLimit: "Ліміт розміру на фото",
+      strictLimit: "Менше ніж 2 МБ? Вибрати 1,9 МБ",
       customLimit: "Свій ліміт",
       customValue: "Значення ліміту",
       limitUnit: "Одиниця ліміту",

@@ -625,6 +625,20 @@ test("converts HEIC to JPG with the conversion page defaults", async ({
   await save(page, "image/jpeg", 5_000_000);
 });
 
+test("uses the strict shortcut and returns focus to the shared limit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  const limit = page.getByRole("combobox", { name: "Size limit per photo" });
+  const shortcut = page.getByRole("button", { name: "Under 2 MB? Use 1.9 MB" });
+  await shortcut.click();
+  await expect(limit).toHaveText("1.9 MB");
+  await expect(limit).toBeFocused();
+  await expect(shortcut).toHaveCount(0);
+  await chooseSizeLimit(page, "2 MB");
+  await expect(shortcut).toBeVisible();
+});
+
 test("keeps a large photo strictly below 2 MB with the 1.9 MB preset", async ({
   page,
 }) => {
