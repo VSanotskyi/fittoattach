@@ -15,6 +15,7 @@ import {
 
 const SidebarContext = React.createContext<{
   open: boolean;
+  hasToggled: boolean;
   toggleSidebar: () => void;
 } | null>(null);
 
@@ -61,7 +62,9 @@ function SidebarProvider({ children }: { children: React.ReactNode }) {
     }
   }
   return (
-    <SidebarContext.Provider value={{ open, toggleSidebar }}>
+    <SidebarContext.Provider
+      value={{ open, toggleSidebar, hasToggled: override !== undefined }}
+    >
       {children}
     </SidebarContext.Provider>
   );
@@ -106,7 +109,7 @@ function Sidebar({
   expand: string;
   collapse: string;
 }) {
-  const { open } = useSidebar();
+  const { open, hasToggled } = useSidebar();
   const [openMobile, setOpenMobile] = React.useState(false);
   React.useEffect(() => {
     const desktop = window.matchMedia("(min-width: 64rem)");
@@ -157,6 +160,7 @@ function Sidebar({
       <aside
         id="desktop-sidebar"
         data-slot="sidebar"
+        data-motion={hasToggled || undefined}
         data-state={open ? "expanded" : "collapsed"}
         suppressHydrationWarning
         data-collapsible={open ? "" : "icon"}
@@ -165,9 +169,9 @@ function Sidebar({
         <script dangerouslySetInnerHTML={{ __html: restoreLayout }} />
         <div
           data-slot="sidebar-header"
-          className="flex min-h-16 items-center justify-between gap-2 border-b border-border/60 px-3 group-data-[collapsible=icon]/sidebar:justify-center"
+          className="flex min-h-16 items-center justify-between border-b border-border/60 px-3"
         >
-          <span className="pl-2 text-sm font-medium text-muted-foreground group-data-[collapsible=icon]/sidebar:hidden">
+          <span className="min-w-0 overflow-hidden indent-2 text-sm font-medium whitespace-nowrap text-muted-foreground group-data-[collapsible=icon]/sidebar:opacity-0">
             {title}
           </span>
           <SidebarTrigger expand={expand} collapse={collapse} />
@@ -191,7 +195,7 @@ function SidebarMenuButton({
       data-sidebar="menu-button"
       variant={isActive ? "secondary" : "ghost"}
       size="touch"
-      className="w-full justify-start group-data-[collapsible=icon]/sidebar:justify-center group-data-[collapsible=icon]/sidebar:px-0 group-data-[collapsible=icon]/sidebar:[&>span]:sr-only"
+      className="w-full justify-start group-data-[slot=sidebar]/sidebar:px-3.5 group-data-[slot=sidebar]/sidebar:[&>span]:overflow-hidden group-data-[slot=sidebar]/sidebar:[&>span]:whitespace-nowrap group-data-[collapsible=icon]/sidebar:[&>span]:opacity-0"
       asChild
     >
       {children}

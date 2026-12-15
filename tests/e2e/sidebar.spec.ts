@@ -40,12 +40,12 @@ for (const locale of supportedLocales) {
       const expanded = (await sidebar.boundingBox())!;
       await sidebar.getByRole("button", { name: t.collapse }).click();
       await expect(link).toHaveAttribute("title", t.photos);
-      await expect(link.locator("span")).toHaveCSS("position", "absolute");
+      await expect(link.locator("span")).toHaveCSS("opacity", "0");
       expect((await sidebar.boundingBox())!.width).toBeLessThan(expanded.width);
       expect((await link.boundingBox())!.width).toBeGreaterThanOrEqual(44);
       await page.reload();
       await sidebar.getByRole("button", { name: t.expand }).click();
-      await expect(link.locator("span")).toHaveCSS("position", "static");
+      await expect(link.locator("span")).toHaveCSS("opacity", "1");
       await page.setViewportSize({ width: 390, height: 740 });
       await menu.click();
       await sheet.getByRole("link", { name: "PDF", exact: true }).click();
@@ -121,7 +121,7 @@ test("the saved desktop layout is visible before the React bundles load", async 
     sidebar.evaluate((el) => ({
       width: el.getBoundingClientRect().width,
       padding: getComputedStyle(document.body).paddingInlineStart,
-      label: getComputedStyle(el.querySelector("a span")!).position,
+      label: getComputedStyle(el.querySelector("a span")!).opacity,
       icons: Array.from(
         el.querySelectorAll("button svg"),
         (svg) => getComputedStyle(svg).display,
@@ -129,6 +129,7 @@ test("the saved desktop layout is visible before the React bundles load", async 
     }));
   const expanded = await layout();
   await sidebar.getByRole("button", { name: t.collapse }).click();
+  await expect(sidebar).toHaveCSS("width", "72px");
   const collapsed = await layout();
   expect(collapsed.width).toBeLessThan(expanded.width);
 
@@ -152,5 +153,70 @@ test("the saved desktop layout is visible before the React bundles load", async 
   await expect(sidebar.getByRole("button", { name: t.expand })).toBeVisible();
   expect(await layout()).toEqual(collapsed);
   await sidebar.getByRole("button", { name: t.expand }).click();
-  expect(await layout()).toEqual(expanded);
+  await expect.poll(layout).toEqual(expanded);
 });
+
+for (const reducedMotion of ["reduce", "no-preference"] as const) {
+  test(`desktop, sheet and language menu respect motion preference: ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.setViewportSize({ width: 1280, height: 780 });
+    await page.goto("/");
+    const sidebar = page.locator("#desktop-sidebar");
+    await page.evaluate(() => {
+      const record = (name: string) =>
+        (document.body.dataset.motionLog += " " + name);
+      document.body.dataset.motionLog = "";
+      document.addEventListener("animationstart", (e) =>
+        record(e.animationName),
+      );
+      document.body.addEventListener("transitionrun", (e) => {
+        if (e.target === document.body) record(e.propertyName);
+      });
+    });
+    await sidebar
+      .getByRole("button", { name: navigationCopy.en.collapse })
+      .click();
+    await expect(sidebar).toHaveCSS("width", "72px");
+    await expect(page.locator("body")).toHaveCSS(
+      "padding-inline-start",
+      "72px",
+    );
+    await page.locator("header summary").click();
+    await expect(page.locator("header details ul")).toBeVisible();
+    if (reducedMotion === "no-preference")
+      await expect(page.locator("body")).toHaveAttribute(
+        "data-motion-log",
+        /language-enter/,
+      );
+    await page.keyboard.press("Escape");
+    await page.setViewportSize({ width: 375, height: 720 });
+    const menu = page.getByRole("button", { name: navigationCopy.en.menu });
+    await menu.click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    if (reducedMotion === "no-preference")
+      await expect(page.locator("body")).toHaveAttribute(
+        "data-motion-log",
+        /sidebar-enter/,
+      );
+    await sheet
+      .getByRole("button", { name: navigationCopy.en.closeMenu })
+      .click();
+    await expect(sheet).toHaveCount(0);
+    await expect(menu).toBeFocused();
+    const log = await page.locator("body").getAttribute("data-motion-log");
+    if (reducedMotion === "reduce") expect(log).toBe("");
+    else
+      for (const name of [
+        "--sidebar-width",
+        "language-enter",
+        "sidebar-enter",
+        "sidebar-exit",
+        "backdrop-enter",
+        "backdrop-exit",
+      ])
+        expect(log).toContain(name);
+  });
+}
