@@ -15,7 +15,7 @@ for (const locale of supportedLocales) {
       const sheet = page.getByRole("dialog", { name: t.menu });
       await menu.click();
       await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole("link")).toHaveCount(5);
+      await expect(sheet.getByRole("link")).toHaveCount(6);
       await expect(
         sheet.getByRole("link", { name: t.photos, exact: true }),
       ).toHaveAttribute("aria-current", "page");
