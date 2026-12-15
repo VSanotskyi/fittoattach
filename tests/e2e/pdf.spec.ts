@@ -33,8 +33,8 @@ function sample(count = 2) {
 }
 
 async function openPicker(page: Page) {
-  await page.getByRole("button", { name: "PDF → JPG / PNG" }).click();
-  return page.getByRole("dialog").locator("input[type=file]");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  return page.locator('main input[accept*="application/pdf"]');
 }
 
 test("imports selected pages locally, edits a page and archives the latest PNG files", async ({
@@ -44,13 +44,13 @@ test("imports selected pages locally, edits a page and archives the latest PNG f
   page.on("request", (r) => {
     if (r.url().startsWith("http")) requests.push(r.method() + " " + r.url());
   });
-  await page.goto("/");
+  await page.goto("/pdf/");
   expect(requests.some((url) => url.includes("/pdfjs/"))).toBe(false);
   await (await openPicker(page)).setInputFiles(sample(3));
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Page 2" }).click();
-  await dialog.getByRole("radio", { name: "PNG" }).click();
-  await dialog.getByRole("button", { name: "Import (2)" }).click();
+  await page.getByRole("button", { name: "Page 2" }).click();
+  await page.getByRole("radio", { name: "PNG" }).click();
+  await page.getByRole("button", { name: "Import (2)" }).click();
   const links = page.locator("a[download]");
   await expect(links).toHaveCount(2);
   await page.getByRole("button", { name: "Edit", exact: true }).first().click();
@@ -80,16 +80,16 @@ for (const locale of supportedLocales) {
     "PDF mobile selection and JPEG download in " + locale,
     async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(localePath(locale));
+      await page.goto(localePath(locale, "pdf"));
       const t = pdfLabels[locale];
       const input = await openPicker(page);
       await input.setInputFiles(sample(5));
-      const dialog = page.getByRole("dialog");
-      await dialog.getByRole("button", { name: t.page + " 5" }).click();
-      await dialog.getByRole("button", { name: t.none, exact: true }).click();
-      await dialog.getByRole("button", { name: t.page + " 2" }).click();
+      const picker = page.locator("main");
+      await picker.getByRole("button", { name: t.page + " 5" }).click();
+      await picker.getByRole("button", { name: t.none, exact: true }).click();
+      await picker.getByRole("button", { name: t.page + " 2" }).click();
       expect(
-        await dialog.locator("button[aria-pressed]").evaluateAll((items) => {
+        await picker.locator("button[aria-pressed]").evaluateAll((items) => {
           const boxes = items.map((item) => item.getBoundingClientRect());
           return boxes.every(
             (box, index) => index < 2 || box.top >= boxes[index - 2].bottom,
@@ -97,12 +97,12 @@ for (const locale of supportedLocales) {
         }),
       ).toBe(true);
       expect(
-        await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        await picker.evaluate((el) => el.scrollWidth <= el.clientWidth),
       ).toBe(true);
-      await dialog.getByRole("button", { name: t.apply + " (1)" }).click();
+      await picker.getByRole("button", { name: t.apply + " (1)" }).click();
       const link = page.locator('a[download="page-002.jpg"]');
       await expect(link).toBeVisible();
-      await expect(page.locator("main h1")).toHaveText("PDF → JPG / PNG");
+      await expect(page.locator("main h1")).toHaveText(/PDF.*JPG.*PNG/);
       await expect(
         page.locator("main ol, main figure, main details, main section"),
       ).toHaveCount(0);
@@ -135,7 +135,7 @@ for (const locale of supportedLocales) {
 test("rejects invalid PDF and keeps existing result on cancel", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/pdf/");
   await (await openPicker(page)).setInputFiles(sample(1));
   await page.getByRole("button", { name: "Import (1)" }).click();
   const link = page.locator("a[download]");
@@ -143,11 +143,18 @@ test("rejects invalid PDF and keeps existing result on cancel", async ({
   const url = await link.getAttribute("href");
   const input = await openPicker(page);
   await input.setInputFiles({ ...sample(), buffer: Buffer.from("invalid") });
-  await expect(page.getByRole("alert")).toContainText(pdfLabels.en.invalid);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    pdfLabels.en.invalid,
+  );
   await input.setInputFiles(sample(21));
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Page 21" }).click();
-  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(link).toHaveAttribute("href", url!);
+  const popup = page.waitForEvent("popup");
+  await page.locator('header nav > a[href="/"]').click();
+  const photos = await popup;
+  await expect(photos.locator("input[multiple]")).toHaveCount(1);
   await expect(link).toHaveAttribute("href", url!);
 });
 
@@ -157,9 +164,9 @@ test("follows the FAQ to crop a PDF page and save a square JPEG", async ({
   await page.goto("/faq/#pdf");
   await page.locator("#pdf h2 a").click();
   const dialog = page.getByRole("dialog");
-  const input = dialog.locator("input[type=file]");
+  const input = await openPicker(page);
   await input.setInputFiles(sample(1));
-  await dialog.getByRole("button", { name: "Import (1)" }).click();
+  await page.getByRole("button", { name: "Import (1)" }).click();
   const result = page.locator('a[download="page-001.jpg"]');
   await expect(result).toBeVisible();
   const original = await result.getAttribute("href");
@@ -183,7 +190,7 @@ test("rejects a PDF one byte above the 32 MiB limit before loading PDF.js", asyn
 }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto("/");
+  await page.goto("/pdf/");
   const input = await openPicker(page);
   await input.evaluate((el) => {
     const data = new DataTransfer();
@@ -195,7 +202,9 @@ test("rejects a PDF one byte above the 32 MiB limit before loading PDF.js", asyn
     (el as HTMLInputElement).files = data.files;
     el.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  await expect(page.getByRole("alert")).toContainText(pdfLabels.en.large);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    pdfLabels.en.large,
+  );
   expect(requests.some((url) => url.includes("/pdfjs/"))).toBe(false);
   await input.setInputFiles(sample(1));
   await expect(page.getByRole("button", { name: "Import (1)" })).toBeEnabled();

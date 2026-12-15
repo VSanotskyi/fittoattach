@@ -33,7 +33,7 @@ The home page starts at 2 MB. The shortcut beside the 2 MB preset switches the w
 
 ## PDF to JPG or PNG
 
-Choose **PDF → JPG / PNG**, select an unprotected PDF up to 32 MiB and pick a format. Documents with up to 20 pages start with all pages selected. For longer documents, browse 20 thumbnails at a time and pick up to 20 pages across groups. Select all applies to the visible group. Clear selection clears every group. Cancel preserves the previous batch and its edits.
+Open **PDF** in the main menu, select an unprotected PDF up to 32 MiB and pick a format. Documents with up to 20 pages start with all pages selected. For longer documents, browse 20 thumbnails at a time and pick up to 20 pages across groups. Select all applies to the visible group. Clear selection clears every group. Cancel preserves the previous batch and its edits. Switching tools with files open keeps the current work in its tab and opens the other tool separately.
 
 Import replaces the batch once all selected pages have rendered. Each page becomes a raster image on white in document order, with a 2,048 px long edge before compression. The existing format, byte limit, editing and undo controls apply. Check small text before saving. Searchable text, interactive fields and links do not survive rasterization.
 

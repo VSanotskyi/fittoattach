@@ -35,35 +35,41 @@ const limits: Record<Tool, number> = {
   webp: 5_000_000,
 };
 
-export function PageContent({ locale, task }: { locale: Locale; task?: Tool }) {
+export function PageContent({
+  locale,
+  task,
+}: {
+  locale: Locale;
+  task?: Tool | "pdf";
+}) {
   const copy = toolCopy[locale];
-  const text = task ? copy[task] : dictionaries[locale];
+  const pdf = task === "pdf";
+  const text = pdf ? null : task ? copy[task] : dictionaries[locale];
 
   return (
-    <>
-      <SiteHeader locale={locale} task={task} />
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
-        <PhotoTool
-          initialLimit={task ? limits[task] : undefined}
-          text={dictionaries[locale].photo}
-          locale={locale}
-          intro={
-            <div className="border-l-4 border-teal-700 pl-5 sm:pl-8">
-              <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-                {text.heading}
-              </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700">
-                {text.introduction}
-              </p>
-              {!task && locale === defaultLocale && (
-                <LanguageSuggestion labels={suggestions} />
-              )}
-            </div>
-          }
-          photoHelp={<HelpLink locale={locale} topic={task ?? "home"} />}
-          pdfHelp={<HelpLink locale={locale} topic="pdf" />}
-        >
-          {" "}
+    <PhotoTool
+      header={<SiteHeader locale={locale} task={task} />}
+      pdf={pdf}
+      initialLimit={task && !pdf ? limits[task] : undefined}
+      text={dictionaries[locale].photo}
+      locale={locale}
+      intro={
+        <div className="border-l-4 border-teal-700 pl-5 sm:pl-8">
+          <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+            {text?.heading ?? navigationCopy[locale].pdfHeading}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700">
+            {text?.introduction ?? navigationCopy[locale].pdfDescription}
+          </p>
+          {!task && locale === defaultLocale && (
+            <LanguageSuggestion labels={suggestions} />
+          )}
+        </div>
+      }
+      help={<HelpLink locale={locale} topic={task ?? "home"} />}
+    >
+      {text && (
+        <>
           <section className="mt-12 border-t pt-8">
             <h2 className="text-xl font-semibold tracking-tight">
               {text.guide.heading}
@@ -97,9 +103,9 @@ export function PageContent({ locale, task }: { locale: Locale; task?: Tool }) {
                 ))}
             </ul>
           </section>
-        </PhotoTool>
-      </main>
-    </>
+        </>
+      )}
+    </PhotoTool>
   );
 }
 

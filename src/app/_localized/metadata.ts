@@ -15,9 +15,14 @@ export function localizedMetadata(
           title: navigationCopy[locale].faqTitle,
           description: navigationCopy[locale].description,
         }
-      : task
-        ? toolCopy[locale][task]
-        : dictionaries[locale];
+      : task === "pdf"
+        ? {
+            title: navigationCopy[locale].pdfHeading,
+            description: navigationCopy[locale].pdfDescription,
+          }
+        : task
+          ? toolCopy[locale][task]
+          : dictionaries[locale];
   const title = task
     ? `${text.title} | ${siteName}`
     : dictionaries[locale].title;

@@ -324,7 +324,7 @@ for (const locale of supportedLocales) {
     await expect(page.locator("main h1")).toContainText("PDF");
     const pdfLink = page.locator("#pdf h2 a");
     await expect(pdfLink).toHaveText(/PDF.*JPG.*PNG/);
-    await expect(pdfLink).toHaveAttribute("href", localePath(locale) + "#pdf");
+    await expect(pdfLink).toHaveAttribute("href", localePath(locale, "pdf"));
     const answers = page.locator("#pdf dd");
     await expect(answers).toHaveCount(2);
     await expect(answers.first()).toContainText("ZIP");
@@ -336,5 +336,56 @@ for (const locale of supportedLocales) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+  });
+}
+
+for (const locale of supportedLocales) {
+  test("exports a dedicated PDF converter in " + locale, async ({ page }) => {
+    const path = localePath(locale, "pdf");
+    const { origin, indexable } = siteSeo("pdf");
+    const meta = localizedMetadata(locale, "pdf");
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page).toHaveTitle(String(meta.title));
+    await expect(page.locator("main h1")).toHaveText(/PDF.*JPG.*PNG/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /PDF.*JPG.*PNG.*ZIP/,
+    );
+    await expect(
+      page.locator(
+        'header a[aria-current="page"][href="' + path + '"]:not([hreflang])',
+      ),
+    ).toHaveText("PDF");
+    await expect(page.locator('main input[type="file"]')).toHaveAttribute(
+      "accept",
+      /pdf/,
+    );
+    await expect(
+      page.locator('main a[href="' + localePath(locale, "faq") + '#pdf"]'),
+    ).toBeVisible();
+    if (!indexable)
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        /noindex/,
+      );
+    if (origin)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        origin + path,
+      );
+    for (const lang of supportedLocales)
+      await expect(
+        page.locator('header a[hreflang="' + lang + '"]'),
+      ).toHaveAttribute("href", localePath(lang, "pdf"));
+    if (origin) {
+      for (const lang of [...supportedLocales, "x-default"] as const)
+        await expect(
+          page.locator('link[hreflang="' + lang + '"]'),
+        ).toHaveAttribute(
+          "href",
+          origin +
+            localePath(lang === "x-default" ? defaultLocale : lang, "pdf"),
+        );
+    }
   });
 }

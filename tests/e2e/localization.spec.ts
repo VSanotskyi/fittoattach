@@ -58,17 +58,22 @@ test.describe("browser locale", () => {
   });
 });
 
-test("opens PDF from the menu repeatedly and from help", async ({ page }) => {
+test("navigates between photos, PDF and help without an import dialog", async ({
+  page,
+}) => {
   await page.goto("/uk/");
-  for (let i = 0; i < 2; i++) {
-    await page.locator('header a[href="#pdf"]').click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  }
+  await expect(page.locator('input[accept*="pdf"]')).toHaveCount(0);
+  await page.locator('header a[href="/uk/pdf/"]').click();
+  await expect(page).toHaveURL(/\/uk\/pdf\/$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("input[multiple]")).toHaveCount(0);
+  await page.locator('header nav > a[href="/uk/"]').click();
+  await expect(page).toHaveURL(/\/uk\/$/);
   const popup = page.waitForEvent("popup");
   await page.locator('header a[href="/uk/faq/"]').click();
   const faq = await popup;
-  await faq.locator('header a[href="/uk/#pdf"]').click();
-  await expect(faq.getByRole("dialog")).toBeVisible();
+  await faq.locator('header a[href="/uk/pdf/"]').click();
+  await expect(faq.locator('input[accept*="pdf"]')).toHaveCount(1);
+  await page.goto("/de/#pdf");
+  await expect(page).toHaveURL(/\/de\/pdf\/$/);
 });

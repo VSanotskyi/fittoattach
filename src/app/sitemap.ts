@@ -13,6 +13,7 @@ export const dynamic = "force-static";
 // Keep publication dates independent of build time. Override individual
 // entries when only one translation or workflow changes.
 const published = {
+  pdf: "2026-12-15",
   faq: "2026-12-15",
   home: "2026-12-15",
   kb100: "2026-12-15",
