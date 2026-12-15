@@ -84,3 +84,11 @@ Examples: `feat: add WebP output`, `fix: prevent stale download links`, `docs: d
 - Full suite: `pnpm test:all` runs unit tests with coverage, builds the static site, then runs browser tests. Install Chromium once as described above.
 - The local pre-commit hook runs formatting, lint, type checks, and the full suite. `pnpm install` enables the hook in a new checkout. If needed, run `pnpm hooks:install`. If Git already has custom hooks, keep them and call `.githooks/pre-commit` from your existing pre-commit hook.
 - GitHub Actions runs these checks on pull requests and pushes to `main`. CI does not deploy.
+
+## Production monitoring
+
+The **Production monitor** GitHub Actions workflow runs from `main` at 00:23, 06:23, 12:23 and 18:23 UTC. GitHub can delay scheduled jobs. To check a deployment immediately, use **Actions → Production monitor → Run workflow** on `main`. Run `node scripts/monitor.mjs` locally with Node 24 to perform the same public GET requests.
+
+The monitor uses the app's locale and destination lists, independent of sitemap availability. It checks up to four pages at once with a 15-second timeout per page. Each URL must return HTTP 200 and HTML with one matching canonical and no blocking robots or Googlebot directive in the head or X-Robots-Tag header. It does not follow redirects or retry failures. It checks HTTP responses, not Google index status.
+
+Any failure marks the run red after all pages have been checked. Review the run summary and download the **production-monitor** artifact within 30 days. Its JSON records each URL, UTC start time, duration in milliseconds, HTTP status, Cloudflare Ray ID and cache status when present, canonical URLs, indexing directives and issues. For a 5xx, match the Ray ID and timestamp against available Cloudflare logs and recent deployments. A new manual run can confirm recovery without replacing the original evidence.

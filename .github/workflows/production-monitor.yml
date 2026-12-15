@@ -1,0 +1,36 @@
+name: Production monitor
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' && github.repository == 'VSanotskyi/fittoattach'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - name: Check production pages
+        run: node scripts/monitor.mjs
+      - name: Save per-page diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-monitor
+          path: production-monitor.json
+          if-no-files-found: error
+          retention-days: 30
