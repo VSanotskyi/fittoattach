@@ -1,6 +1,42 @@
 #!/bin/sh
 set -eu
 
+check_main() {
+  if [ -n "$(git ls-files --unmerged)" ]; then
+    echo 'Resolve conflicts and stage the resolved files before committing.' >&2
+    exit 1
+  fi
+
+  # Catch conflict markers even if the file was already staged.
+  if ! git -c core.whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab diff --cached --check; then
+    echo 'Check the staged changes for leftover conflict markers.' >&2
+    exit 1
+  fi
+
+  if ! git fetch --quiet --no-tags --no-recurse-submodules --no-write-fetch-head origin '+refs/heads/main:refs/remotes/origin/main'; then
+    echo 'Cannot verify origin/main. Check your network and remote access, then retry.' >&2
+    exit 1
+  fi
+
+  if git merge-base --is-ancestor refs/remotes/origin/main HEAD; then
+    return 0
+  fi
+  # While completing a merge, HEAD alone does not include the incoming commits.
+  merge_heads=$(git rev-parse --git-path MERGE_HEAD)
+  if [ -f "$merge_heads" ]; then
+    while read -r parent; do
+      if git merge-base --is-ancestor refs/remotes/origin/main "$parent"; then
+        return 0
+      fi
+    done < "$merge_heads"
+  fi
+
+  echo 'Your branch is missing commits from origin/main. Save your changes, merge or rebase onto origin/main, resolve any conflicts and retry.' >&2
+  exit 1
+}
+
+check_main
+
 if ! command -v pnpm >/dev/null 2>&1; then
   PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
   export PATH
@@ -15,3 +51,6 @@ pnpm format:check
 pnpm lint
 pnpm typecheck
 pnpm test:all
+
+# The browser suite can take several minutes. Check again before Git commits.
+check_main
