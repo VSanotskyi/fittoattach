@@ -1,3 +1,4 @@
+import { navigationCopy } from "../../src/app/_localized/navigation-copy";
 import { mergeGuide } from "../../src/app/_localized/merge-guide";
 import { resizeCopy } from "../../src/app/_localized/resize-copy";
 import { createRequire } from "node:module";
@@ -372,7 +373,7 @@ for (const locale of supportedLocales) {
       page.locator(
         'header a[aria-current="page"][href="' + path + '"]:not([hreflang])',
       ),
-    ).toHaveText("PDF");
+    ).toHaveText(navigationCopy[locale].pdfImages);
     await expect(page.locator('main input[type="file"]')).toHaveAttribute(
       "accept",
       /pdf/,

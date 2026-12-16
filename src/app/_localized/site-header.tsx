@@ -5,7 +5,8 @@ import {
   SidebarProvider,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
-import { privacyCopy } from "./privacy-copy";
+import { blurCopy } from "./blur-copy";
+
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
@@ -14,6 +15,7 @@ import { WorkspaceLink } from "./workspace-link";
 import {
   Files,
   FileDown,
+  Blend,
   ShieldCheck,
   Scissors,
   Scaling,
@@ -43,9 +45,11 @@ export function SiteHeader({
   const resize = task === "resize-image";
   const compress = task === "compress-pdf";
   const merge = task === "merge-pdf";
+  const blur = task === "blur-photo";
   const privacy = task === "remove-exif";
   const background = task === "remove-background";
   const photos =
+    !blur &&
     !privacy &&
     !background &&
     !merge &&
@@ -100,21 +104,31 @@ export function SiteHeader({
               <SidebarMenuButton isActive={privacy}>
                 <WorkspaceLink
                   href={localePath(locale, "remove-exif")}
-                  title={privacyCopy[locale].menu}
+                  title={copy.metadata}
                   aria-current={privacy ? "page" : undefined}
                 >
                   <ShieldCheck data-icon="inline-start" />
-                  <span>{privacyCopy[locale].menu}</span>
+                  <span>{copy.metadata}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={blur}>
+                <WorkspaceLink
+                  href={localePath(locale, "blur-photo")}
+                  title={blurCopy[locale].menu}
+                  aria-current={blur ? "page" : undefined}
+                >
+                  <Blend data-icon="inline-start" />
+                  <span>{blurCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={pdf}>
                 <WorkspaceLink
                   href={localePath(locale, "pdf")}
-                  title="PDF"
+                  title={copy.pdfImages}
                   aria-current={pdf ? "page" : undefined}
                 >
                   <FileText data-icon="inline-start" />
-                  <span>PDF</span>
+                  <span>{copy.pdfImages}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={create}>

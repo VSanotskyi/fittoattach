@@ -76,3 +76,9 @@ The tool checks page count and extracted text before offering a smaller file. Th
 Choose one static JPEG, PNG or WebP up to 32 MiB, 16 MP and 8192 pixels per edge. The tool reports embedded EXIF and the GPS pointer in the primary TIFF directory without displaying coordinates. A missing tag does not prove the original is anonymous. Addresses, faces and landmarks can remain visible.
 
 The browser draws the oriented pixels onto a fresh canvas and exports `photo.png`. The tool checks PNG dimensions and chunk types before offering a download. The copy may be larger than the original. Compare the original and copy or reset to discard both previews. No model or file upload is required.
+
+## Blur or cover areas
+
+On the blur page, select one still JPEG, PNG or WebP up to 16 MP, 8192 pixels per edge and 32 MiB. Drag a rectangle over the image to apply the chosen effect. With the canvas focused, use arrows to start or move a rectangle, Shift and arrows to resize it, Enter to apply, or Escape to cancel.
+
+Blur can leave details recognizable. Use an opaque cover for sensitive text and check the result before sharing. Covers stay opaque even where later blurs overlap. Undo, redo and reset work on the current photo. Selecting a new valid photo starts a new history. Prepare the PNG after the last edit, then save the flattened copy. The original stays on the device.

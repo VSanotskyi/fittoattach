@@ -6,6 +6,8 @@ type Copy = {
   collapse: string;
   expand: string;
   photos: string;
+  pdfImages: string;
+  metadata: string;
   faq: string;
   title: string;
   faqTitle: string;
@@ -39,7 +41,9 @@ export const navigationCopy: Record<Locale, Copy> = {
         "Import the page, choose Edit, then Crop. Drag the corners and choose Apply. Save the result as JPG or PNG. The original PDF stays unchanged.",
     },
     menu: "Tools and help",
-    photos: "Photos",
+    photos: "Compress photos",
+    pdfImages: "PDF to JPG/PNG",
+    metadata: "Photo metadata",
     faq: "FAQ",
     title: "Frequently asked questions",
     description:
@@ -69,7 +73,9 @@ export const navigationCopy: Record<Locale, Copy> = {
         "Importiere die Seite und wähle „Bearbeiten“, dann „Zuschneiden“. Ziehe an den Ecken und wähle „Anwenden“. Speichere das Bild als JPG oder PNG. Die PDF bleibt unverändert.",
     },
     menu: "Werkzeuge und Hilfe",
-    photos: "Fotos",
+    photos: "Fotos komprimieren",
+    pdfImages: "PDF in JPG/PNG",
+    metadata: "Fotometadaten",
     faq: "FAQ",
     title: "Häufige Fragen",
     description:
@@ -99,7 +105,9 @@ export const navigationCopy: Record<Locale, Copy> = {
         "Importez la page, choisissez « Modifier », puis « Recadrer ». Faites glisser les coins et choisissez « Appliquer ». Enregistrez l’image en JPG ou PNG. Le PDF reste intact.",
     },
     menu: "Outils et aide",
-    photos: "Photos",
+    photos: "Compresser les photos",
+    pdfImages: "PDF en JPG/PNG",
+    metadata: "Métadonnées",
     faq: "FAQ",
     title: "Questions fréquentes",
     description:
@@ -129,7 +137,9 @@ export const navigationCopy: Record<Locale, Copy> = {
         "Importa la página, elige «Editar» y luego «Recortar». Arrastra las esquinas y pulsa «Aplicar». Guarda la imagen en JPG o PNG. El PDF original queda intacto.",
     },
     menu: "Herramientas y ayuda",
-    photos: "Fotos",
+    photos: "Comprimir fotos",
+    pdfImages: "PDF a JPG/PNG",
+    metadata: "Metadatos",
     faq: "Ayuda",
     title: "Preguntas frecuentes",
     description:
@@ -158,7 +168,9 @@ export const navigationCopy: Record<Locale, Copy> = {
         "Importa la pagina, scegli «Modifica» e poi «Ritaglia». Trascina gli angoli e scegli «Applica». Salva l’immagine in JPG o PNG. Il PDF originale resta invariato.",
     },
     menu: "Strumenti e assistenza",
-    photos: "Foto",
+    photos: "Comprimi foto",
+    pdfImages: "PDF in JPG/PNG",
+    metadata: "Metadati foto",
     faq: "FAQ",
     title: "Domande frequenti",
     description:
@@ -187,7 +199,9 @@ export const navigationCopy: Record<Locale, Copy> = {
         "Імпортуй сторінку, вибери «Редагувати», а потім «Обрізати». Перетягни кути рамки й натисни «Застосувати». Збережи зображення у форматі JPG чи PNG. Оригінал PDF залишиться без змін.",
     },
     menu: "Інструменти й допомога",
-    photos: "Фото",
+    photos: "Стиснути фото",
+    pdfImages: "PDF у JPG/PNG",
+    metadata: "Метадані фото",
     faq: "Питання",
     title: "Питання та відповіді",
     description:
