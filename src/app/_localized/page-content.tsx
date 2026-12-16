@@ -1,3 +1,6 @@
+import { exportGuides } from "./export-guide";
+import { backgroundCopy } from "./background-copy";
+import { privacyCopy } from "./privacy-copy";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { PhotoExportTool } from "./photo-export-tool";
@@ -66,7 +69,16 @@ export function PageContent({
         locale={locale}
         text={dictionaries[locale].photo}
         header={<SiteHeader locale={locale} task={task} />}
-        help={<HelpLink locale={locale} topic={task} />}
+        help={
+          <>
+            <HelpLink locale={locale} topic={task} />
+            <PhotoGuide
+              locale={locale}
+              task={task}
+              guide={exportGuides[locale][task]}
+            />
+          </>
+        }
       />
     );
   if (task === "merge-pdf")
@@ -228,9 +240,36 @@ function PhotoGuide({
   guide,
 }: {
   locale: Locale;
-  task?: Tool | "resize-image";
+  task?: Tool | "resize-image" | "remove-background" | "remove-exif";
   guide: { heading: string; steps: readonly string[] };
 }) {
+  const labels: Record<string, string> = {
+    ...Object.fromEntries(
+      tools.map((key) => [key, toolCopy[locale][key].heading]),
+    ),
+    "remove-background": backgroundCopy[locale].title,
+    "remove-exif": privacyCopy[locale].title,
+    "resize-image": resizeCopy[locale].title,
+    "images-to-pdf": imagesCopy[locale].title,
+    pdf: navigationCopy[locale].pdfHeading,
+  };
+  const related =
+    task === "remove-background" || task === "remove-exif"
+      ? ([
+          "remove-background",
+          "remove-exif",
+          "resize-image",
+          undefined,
+        ] as const)
+      : ([
+          undefined,
+          ...tools,
+          "resize-image",
+          "remove-background",
+          "remove-exif",
+          "pdf",
+          "images-to-pdf",
+        ] as const);
   const copy = toolCopy[locale];
   return (
     <>
@@ -249,15 +288,7 @@ function PhotoGuide({
       <section className="mt-10 border-t pt-6">
         <h2 className="text-xl font-semibold tracking-tight">{copy.related}</h2>
         <ul className="mt-3 divide-y divide-border/60">
-          {(
-            [
-              undefined,
-              ...tools,
-              "resize-image",
-              "pdf",
-              "images-to-pdf",
-            ] as const
-          )
+          {related
             .filter((other) => other !== task)
             .map((other) => (
               <li key={other ?? "home"}>
@@ -265,15 +296,7 @@ function PhotoGuide({
                   className="flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-ring"
                   href={localePath(locale, other)}
                 >
-                  {other === "resize-image"
-                    ? resizeCopy[locale].title
-                    : other === "images-to-pdf"
-                      ? imagesCopy[locale].title
-                      : other === "pdf"
-                        ? navigationCopy[locale].pdfHeading
-                        : other
-                          ? copy[other].heading
-                          : dictionaries[locale].heading}
+                  {!other ? dictionaries[locale].heading : labels[other]}
                 </a>
               </li>
             ))}
