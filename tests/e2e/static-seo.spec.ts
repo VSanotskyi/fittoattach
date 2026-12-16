@@ -1,3 +1,4 @@
+import { mergeGuide } from "../../src/app/_localized/merge-guide";
 import { resizeCopy } from "../../src/app/_localized/resize-copy";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -467,3 +468,27 @@ for (const locale of supportedLocales) {
       }
     });
 }
+test("merge help is reciprocal and localized without JavaScript", async ({
+  page,
+}) => {
+  for (const locale of supportedLocales) {
+    const path = localePath(locale, "merge-pdf");
+    await page.goto(path);
+    await expect(page).toHaveTitle(
+      mergeGuide[locale].title + " | Fit to Attach",
+    );
+    await expect(page.locator('main a[href$="#merge-pdf"]')).toHaveAttribute(
+      "href",
+      localePath(locale, "faq") + "#merge-pdf",
+    );
+    await page.goto(localePath(locale, "faq"));
+    const section = page.locator("section#merge-pdf");
+    await expect(section.locator("h2 a")).toHaveAttribute("href", path);
+    await expect(section.locator("dt")).toHaveText(
+      mergeGuide[locale].questions.map((q) => q.question),
+    );
+    await expect(section.locator("dd")).toHaveText(
+      mergeGuide[locale].questions.map((q) => q.answer),
+    );
+  }
+});

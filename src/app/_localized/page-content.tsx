@@ -59,6 +59,7 @@ export function PageContent({
   if (task === "merge-pdf")
     return (
       <MergeTool
+        help={<HelpLink locale={locale} topic={task} />}
         locale={locale}
         text={dictionaries[locale].photo}
         header={<SiteHeader locale={locale} task={task} />}
@@ -184,7 +185,13 @@ function HelpLink({
 }: {
   locale: Locale;
   topic:
-    Tool | "compress-pdf" | "resize-image" | "images-to-pdf" | "home" | "pdf";
+    | Tool
+    | "merge-pdf"
+    | "compress-pdf"
+    | "resize-image"
+    | "images-to-pdf"
+    | "home"
+    | "pdf";
 }) {
   return (
     <Button asChild variant="link" size="touch" className="mt-4 max-w-full">

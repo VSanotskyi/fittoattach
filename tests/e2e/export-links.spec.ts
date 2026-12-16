@@ -115,8 +115,8 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     expect(item.headings, path).toEqual([card.heading]);
     expect(item.descriptions, path).toEqual([card.description]);
     expect(item.socialUrl, path).toBe(origin ? origin + path : undefined);
-    if (task === "compress-pdf")
-      expect(item.help, path).toBe(localePath(locale, "faq") + "#compress-pdf");
+    if (task === "merge-pdf" || task === "compress-pdf")
+      expect(item.help, path).toBe(localePath(locale, "faq") + "#" + task);
     expect(item.lang, path).toBe(locale);
     expect(item.noindex, path).toBe(!indexable);
     expect(item.canonical, path).toEqual(origin ? [origin + path] : []);
