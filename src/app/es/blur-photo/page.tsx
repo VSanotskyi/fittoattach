@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { BlurTool } from "../../_localized/blur-tool";
 
-export const metadata = localizedMetadata("es", "blur-photo");
+const locale = "es";
+export const metadata = localizedMetadata(locale, "blur-photo");
 
 export default function Page() {
-  return <PageContent locale="es" task="blur-photo" />;
+  return (
+    <ToolLayout locale={locale} task="blur-photo">
+      {(props) => <BlurTool {...props} />}
+    </ToolLayout>
+  );
 }

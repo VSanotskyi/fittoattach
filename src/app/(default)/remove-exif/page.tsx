@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { PhotoExportTool } from "../../_localized/photo-export-tool";
 
-export const metadata = localizedMetadata("en", "remove-exif");
+const locale = "en";
+export const metadata = localizedMetadata(locale, "remove-exif");
 
 export default function Page() {
-  return <PageContent locale="en" task="remove-exif" />;
+  return (
+    <ToolLayout locale={locale} task="remove-exif">
+      {(props) => <PhotoExportTool {...props} privacy />}
+    </ToolLayout>
+  );
 }

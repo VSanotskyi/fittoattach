@@ -10,7 +10,7 @@ export const compressCopy = {
       answer:
         "A PDF with mostly text or already compressed images may have little room to shrink. Try Strong for JPEG scans, then zoom in to check small print. If the result is no smaller, keep the original.",
     },
-    hint: "Up to 20 pages and 32 MiB. Your file stays on this device.",
+    hint: "Up to 20 pages and 32 MiB. Your file stays on this device.",
     mode: "Compression",
     lossless: "Lossless",
     balanced: "Balanced",
@@ -34,7 +34,7 @@ export const compressCopy = {
       answer:
         "Text und bereits komprimierte Bilder lassen sich oft kaum weiter verkleinern. Wähle bei JPEG-Scans „Stark“ und prüfe kleine Schrift mit der Zoomfunktion. Bleibt die Datei gleich groß, behalte das Original.",
     },
-    hint: "Bis zu 20 Seiten und 32 MiB. Die Datei bleibt auf deinem Gerät.",
+    hint: "Bis zu 20 Seiten und 32 MiB. Die Datei bleibt auf deinem Gerät.",
     mode: "Komprimierung",
     lossless: "Verlustfrei",
     balanced: "Ausgewogen",
@@ -59,7 +59,7 @@ export const compressCopy = {
       answer:
         "Un PDF composé de texte ou d’images déjà compressées offre peu de marge. Pour les scans JPEG, essayez la compression forte et zoomez sur les petits caractères. Si le fichier ne diminue pas, gardez l’original.",
     },
-    hint: "Jusqu’à 20 pages et 32 Mio. Le fichier reste sur cet appareil.",
+    hint: "Jusqu’à 20 pages et 32 Mio. Le fichier reste sur cet appareil.",
     mode: "Compression",
     lossless: "Sans perte",
     balanced: "Équilibrée",
@@ -84,7 +84,7 @@ export const compressCopy = {
       answer:
         "I documenti di testo e le immagini già compresse spesso si riducono poco. Per le scansioni JPEG prova la compressione alta e ingrandisci i caratteri piccoli. Se il file non si riduce, conserva l’originale.",
     },
-    hint: "Fino a 20 pagine e 32 MiB. Il file rimane sul dispositivo.",
+    hint: "Fino a 20 pagine e 32 MiB. Il file rimane sul dispositivo.",
     mode: "Compressione",
     lossless: "Senza perdita",
     balanced: "Bilanciata",
@@ -108,7 +108,7 @@ export const compressCopy = {
       answer:
         "Un PDF con texto o imágenes ya comprimidas puede reducirse muy poco. Para escaneos JPEG, prueba la compresión alta y amplía la letra pequeña. Si el archivo no se reduce, conserva el original.",
     },
-    hint: "Hasta 20 páginas y 32 MiB. El archivo se queda en este dispositivo.",
+    hint: "Hasta 20 páginas y 32 MiB. El archivo se queda en este dispositivo.",
     mode: "Compresión",
     lossless: "Sin pérdida",
     balanced: "Equilibrada",
@@ -124,15 +124,15 @@ export const compressCopy = {
   uk: {
     menu: "Стиснути PDF",
     title: "Стиснути PDF у браузері",
-    searchTitle: "Стиснути PDF онлайн без передавання на сервер",
+    searchTitle: "Стиснути PDF онлайн без завантаження на сервер",
     description:
-      "Зменш розмір PDF для електронного листа чи онлайн-форми у браузері. Вибери стиснення без втрат або зменш фото JPEG і перевір результат перед збереженням.",
+      "Стисни PDF для електронної пошти чи анкети прямо у браузері. Вибери режим для тексту або сканів і перевір розмір та читабельність перед збереженням.",
     savings: {
-      question: "Чому PDF не став меншим?",
+      question: "Як зменшити розмір ПДФ, якщо стиснення не допомогло?",
       answer:
         "У документі з текстом або вже стиснутими зображеннями часто мало що можна зменшити. Для сканів JPEG спробуй сильне стиснення й збільш дрібний шрифт під час перегляду. Якщо розмір не зменшився, залиш оригінал.",
     },
-    hint: "До 20 сторінок і 32 МіБ. Файл залишається на цьому пристрої.",
+    hint: "До 20 сторінок і 32 МіБ. Файл залишається на цьому пристрої.",
     mode: "Стиснення",
     lossless: "Без втрат",
     balanced: "Збалансоване",

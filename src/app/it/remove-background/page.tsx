@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { PhotoExportTool } from "../../_localized/photo-export-tool";
 
-export const metadata = localizedMetadata("it", "remove-background");
+const locale = "it";
+export const metadata = localizedMetadata(locale, "remove-background");
 
 export default function Page() {
-  return <PageContent locale="it" task="remove-background" />;
+  return (
+    <ToolLayout locale={locale} task="remove-background">
+      {(props) => <PhotoExportTool {...props} privacy={false} />}
+    </ToolLayout>
+  );
 }

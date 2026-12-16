@@ -90,18 +90,6 @@ const slugs: Record<Locale, Record<Tool, string>> = {
   },
 };
 
-export type Destination =
-  | Tool
-  | "merge-pdf"
-  | "compress-pdf"
-  | "blur-photo"
-  | "watermark-photo"
-  | "remove-exif"
-  | "remove-background"
-  | "resize-image"
-  | "images-to-pdf"
-  | "pdf"
-  | "faq";
 export const destinations = [
   undefined,
   ...tools,
@@ -113,24 +101,19 @@ export const destinations = [
   "pdf",
   "compress-pdf",
   "merge-pdf",
+  "split-pdf",
+  "sign-pdf",
   "images-to-pdf",
   "faq",
 ] as const;
 
+export type Destination = Exclude<(typeof destinations)[number], undefined>;
+export function isPhotoTool(task: Destination): task is Tool {
+  return tools.some((tool) => tool === task);
+}
+
 export function localePath(locale: Locale, task?: Destination) {
   const root = locale === defaultLocale ? "/" : `/${locale}/`;
-  if (
-    task === "blur-photo" ||
-    task === "watermark-photo" ||
-    task === "remove-exif" ||
-    task === "remove-background" ||
-    task === "resize-image" ||
-    task === "merge-pdf" ||
-    task === "compress-pdf" ||
-    task === "images-to-pdf" ||
-    task === "faq" ||
-    task === "pdf"
-  )
-    return root + task + "/";
-  return task ? `${root}${slugs[locale][task]}/` : root;
+  if (!task) return root;
+  return root + (isPhotoTool(task) ? slugs[locale][task] : task) + "/";
 }

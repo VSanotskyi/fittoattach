@@ -27,7 +27,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:all
-      - name: Verify photo editing and download in WebKit
+      - name: Verify photo and PDF editing and downloads in WebKit
         run: pnpm exec playwright test --browser=webkit --grep @smoke
       - name: Verify an indexable export with a reserved example origin
         env:

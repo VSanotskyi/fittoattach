@@ -1,3 +1,4 @@
+import { pdfActions } from "./pdf-actions-copy";
 import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
@@ -65,6 +66,17 @@ export function FaqPage({ locale }: { locale: Locale }) {
     href: localePath(locale, "merge-pdf"),
     questions: mergeGuide[locale].questions,
   });
+  for (const id of ["split-pdf", "sign-pdf"] as const) {
+    const { menu, title, question, answer } = pdfActions[locale][id];
+    groups.splice(id === "split-pdf" ? 3 : 4, 0, {
+      id,
+      example: <></>,
+      topic: menu,
+      title,
+      href: localePath(locale, id),
+      questions: [{ question, answer }],
+    });
+  }
   const compress = compressCopy[locale];
   groups.splice(2, 0, {
     id: "compress-pdf",

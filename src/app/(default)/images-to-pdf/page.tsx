@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { ImagesTool } from "../../_localized/images-tool";
 
-export const metadata = localizedMetadata("en", "images-to-pdf");
+const locale = "en";
+export const metadata = localizedMetadata(locale, "images-to-pdf");
 
 export default function Page() {
-  return <PageContent locale="en" task="images-to-pdf" />;
+  return (
+    <ToolLayout locale={locale} task="images-to-pdf">
+      {(props) => <ImagesTool {...props} />}
+    </ToolLayout>
+  );
 }

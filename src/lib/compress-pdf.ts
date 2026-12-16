@@ -1,4 +1,5 @@
-import { PDFDocument, PDFDict, PDFName, PDFRawStream } from "pdf-lib";
+import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
+import { isSignature } from "./pdf-edit";
 import { zlibSync } from "fflate";
 import { openPdf, pageLimit, pdfByteLimit } from "./pdf-pages";
 import { inspectImage } from "./image-processing/inspect";
@@ -75,13 +76,7 @@ export async function optimize(file: File, mode: Mode, signal: AbortSignal) {
   if (!count || count > pageLimit) return "pages";
   for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
     signal.throwIfAborted();
-    if (
-      obj instanceof PDFDict &&
-      (obj.has(name("ByteRange")) ||
-        obj.get(name("FT")) === name("Sig") ||
-        obj.get(name("Type")) === name("Sig"))
-    )
-      return "signed";
+    if (isSignature(obj)) return "signed";
     if (!(obj instanceof PDFRawStream) || obj.dict.has(name("F"))) continue;
     const filter = obj.dict.get(name("Filter"));
     if (

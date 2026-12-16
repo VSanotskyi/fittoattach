@@ -71,6 +71,16 @@ Choose a local PDF of up to 32 MiB and 20 pages at /compress-pdf/. Lossless keep
 
 The tool checks page count and extracted text before offering a smaller file. This check cannot guarantee identical rendering or interactive behavior. Keep the original. Password-protected and digitally signed documents are unsupported.
 
+## Split PDF
+
+Choose a PDF with up to 20 pages and 32 MiB. Each comma starts a new file. For example, `1–3, 5` exports pages 1 through 3 together and page 5 separately. A page can appear only once. Check the groups, prepare the PDFs and save a single document or download all parts in a ZIP. The combined output limit is 32 MiB because separate PDFs can duplicate fonts and images.
+
+## Handwritten PDF signatures
+
+Draw on the pad with a finger, stylus or mouse. Keyboard users can press Space to lift or lower the pen and draw with the arrow keys. Choose one page, place the signature and drag it or use arrow keys to move it. Adjust the size, undo the placement or prepare and preview the copy. The visible drawing provides no cryptographic proof of identity or document integrity.
+
+Both tools keep files local and reject encrypted files, interactive forms and existing digital signatures. Check for hidden information before sharing a document. Splitting pages does not redact their contents.
+
 ## Remove EXIF and GPS
 
 Choose one static JPEG, PNG or WebP up to 32 MiB, 16 MP and 8192 pixels per edge. The tool reports embedded EXIF and the GPS pointer in the primary TIFF directory without displaying coordinates. A missing tag does not prove the original is anonymous. Addresses, faces and landmarks can remain visible.

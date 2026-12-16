@@ -8,6 +8,8 @@ One Next.js App Router application using TypeScript and Tailwind. Cloudflare Wor
 - The static routes [de](../src/app/de/), [fr](../src/app/fr/), [it](../src/app/it/), [es](../src/app/es/), and [uk](../src/app/uk/) each pass a fixed locale to the shared page, document, and metadata.
 - [src/app/_localized/](../src/app/_localized/) contains the shared view, dictionaries, language navigation, and metadata. The URL determines the locale. The browser language can suggest a language on `/` but never redirects a visitor. No IP geolocation is used.
 
+Each route imports its editor directly. The shared server component `ToolLayout` supplies navigation, the localized guide and structured data. Keep client editor imports out of the shared layout so that an unrelated editor does not add to a page’s initial JavaScript. Compare the external script sources in exported HTML before and after changing this boundary, using the same build settings and compression.
+
 ## Shared UI
 
 Look in [src/components/ui/](../src/components/ui/) first for reusable UI. Add only the shadcn/ui primitives a feature needs. The photo tool uses Radix-based Button, Card, Alert, Select, Dialog, ToggleGroup, and Slider with Tailwind v4 CSS variables. Keep localized copy and product logic in the feature or its domain modules.
@@ -57,6 +59,12 @@ The images-to-PDF tool reuses the cancellable photo queue. It always re-encodes 
 ## Local PDF compression
 
 The compression action dynamically imports pdf-lib. PDF.js extracts page text before and after the rewrite. The optimizer packs objects, deflates plain content streams and optionally re-encodes unmasked 8-bit DeviceRGB JPEGs sequentially on canvas. Balanced caps the long edge at 2400 px with quality 0.8. Strong uses 1500 px and 0.55. Replace an image only if it shrinks. Skip oversized images and complex decoding. Never rasterize whole pages. Reject recognized signatures, encryption, changed page counts, changed extracted text and files that do not shrink. Cancellation drops stale results between operations. Synchronous compression and library calls may finish before cancellation takes effect.
+
+## Local PDF editing
+
+Merge, split and sign share input validation and output checks in `pdf-edit.ts`. Split loads one document, copies each range into a fresh PDF and checks for extra page objects reachable through links. It processes groups sequentially and caps the total output before offering downloads. The ZIP action stores the prepared PDFs without recompressing them.
+
+The signature preview uses the PDF.js viewport for the selected page. The export maps pad coordinates through the crop box and viewer rotation and adds vector strokes to that page with pdf-lib. The original page content remains selectable. Never persist or log ink, preview images or filenames.
 
 ## Local background removal
 

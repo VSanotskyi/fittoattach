@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { WatermarkTool } from "../../_localized/watermark-tool";
 
-export const metadata = localizedMetadata("it", "watermark-photo");
+const locale = "it";
+export const metadata = localizedMetadata(locale, "watermark-photo");
 
 export default function Page() {
-  return <PageContent locale="it" task="watermark-photo" />;
+  return (
+    <ToolLayout locale={locale} task="watermark-photo">
+      {(props) => <WatermarkTool {...props} />}
+    </ToolLayout>
+  );
 }
