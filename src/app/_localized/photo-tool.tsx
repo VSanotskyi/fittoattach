@@ -1,7 +1,7 @@
 "use client";
 
 import { FilePickerButton } from "./file-picker-button";
-import { ToolMain } from "./tool-main";
+import { ToolHeading, ToolMain } from "./tool-main";
 import { ResizeControls } from "./resize-controls";
 import { resizeCopy } from "./resize-copy";
 import { Alert } from "@/components/ui/alert";
@@ -100,14 +100,18 @@ type ToolProps = {
 };
 
 export function PhotoTool({
-  intro,
+  title,
+  description,
+  suggestion,
   children,
   header,
   help,
   pdf,
   ...props
 }: ToolProps & {
-  intro: ReactNode;
+  title: string;
+  description: string;
+  suggestion?: ReactNode;
   children: ReactNode;
   header: ReactNode;
   help: ReactNode;
@@ -125,11 +129,13 @@ export function PhotoTool({
     <>
       <HasLocalFiles value={hasFiles}>{header}</HasLocalFiles>
       <ToolMain>
-        {props.resizing && hasFiles ? (
-          <h1 className="text-2xl font-semibold">{resizeCopy[locale].menu}</h1>
-        ) : (
-          intro
-        )}
+        <ToolHeading
+          title={props.resizing && hasFiles ? resizeCopy[locale].menu : title}
+          description={description}
+          active={hasFiles}
+        >
+          {suggestion}
+        </ToolHeading>
         <PhotoCard
           {...props}
           batch={batch}

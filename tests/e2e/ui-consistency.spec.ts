@@ -1,5 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
-import { localePath, supportedLocales } from "../../src/app/_localized/locales";
+import {
+  destinations,
+  localePath,
+  supportedLocales,
+} from "../../src/app/_localized/locales";
 import { dictionaries } from "../../src/app/_localized/dictionaries";
 
 async function checkControls(page: Page) {
@@ -132,20 +136,17 @@ test("file selection has the same priority in every editor", async ({
       "base64",
     ),
   };
-  for (const task of [
-    undefined,
-    "resize-image",
-    "blur-photo",
-    "watermark-photo",
-    "remove-exif",
-    "remove-background",
-    "images-to-pdf",
-    "pdf",
-    "compress-pdf",
-    "merge-pdf",
-  ] as const) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const task of destinations) {
+    if (task === "faq") continue;
     const path = localePath("en", task);
     await page.goto(path);
+    const title = page.getByRole("heading", { level: 1 });
+    const intro = page.locator("main h1 + p");
+    await expect(intro, path).toBeVisible();
+    const fontSize = await title.evaluate(
+      (el) => getComputedStyle(el).fontSize,
+    );
     const picker = page.locator("main [data-file-picker]");
     await expect(picker, path).toHaveAttribute("data-variant", "default");
     await expect(picker, path).toHaveAttribute("data-size", "touch");
@@ -158,5 +159,8 @@ test("file selection has the same priority in every editor", async ({
         : photo,
     );
     await expect(picker, path).toHaveAttribute("data-variant", "secondary");
+    await expect(intro, path).toBeHidden();
+    await expect(title, path).toHaveCSS("font-size", fontSize);
+    await expect(title, path).toBeVisible();
   }
 });

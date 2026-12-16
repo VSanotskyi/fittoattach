@@ -1,6 +1,6 @@
 "use client";
 import { FilePickerButton } from "./file-picker-button";
-import { ToolMain } from "./tool-main";
+import { ToolHeading, ToolMain } from "./tool-main";
 import { PageHandle } from "./page-handle";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -137,16 +137,11 @@ export function ImagesTool({
     <>
       <HasLocalFiles value={count > 0}>{header}</HasLocalFiles>
       <ToolMain>
-        <div className="border-l-4 border-primary pl-5 sm:pl-8">
-          <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-            {count ? t.menu : t.title}
-          </h1>
-          {count === 0 && (
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
-              {t.description}
-            </p>
-          )}
-        </div>
+        <ToolHeading
+          title={count ? t.menu : t.title}
+          description={t.description}
+          active={count > 0}
+        />
         <Card className="mt-8 gap-5 p-4 sm:p-6">
           <Input
             hidden
