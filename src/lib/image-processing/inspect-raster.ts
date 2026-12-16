@@ -38,7 +38,8 @@ function fourcc(view: DataView, at: number) {
   );
 }
 
-function inspectWebp(view: DataView): Inspection {
+export type ExifReader = (block: DataView) => void;
+function inspectWebp(view: DataView, readExif?: ExifReader): Inspection {
   const end = view.getUint32(4, true) + 8;
   if (end > view.byteLength || end < 12) return "invalidImage";
   let width = 0,
@@ -54,6 +55,8 @@ function inspectWebp(view: DataView): Inspection {
     const p = offset + 8;
     offset = p + len + (len & 1);
     if (offset > end) return "invalidImage";
+    if (kind === "EXIF")
+      readExif?.(new DataView(view.buffer, view.byteOffset + p, len));
     if (kind === "VP8X" && len >= 10) {
       width = Math.max(width, 1 + u24(p + 4));
       height = Math.max(height, 1 + u24(p + 7));
@@ -221,13 +224,16 @@ function inspectIsoImage(view: DataView): Inspection {
   };
 }
 
-export function inspectAdditionalImage(view: DataView): Inspection {
+export function inspectAdditionalImage(
+  view: DataView,
+  readExif?: ExifReader,
+): Inspection {
   if (
     view.byteLength >= 12 &&
     fourcc(view, 0) === "RIFF" &&
     fourcc(view, 8) === "WEBP"
   )
-    return inspectWebp(view);
+    return inspectWebp(view, readExif);
   if (
     view.byteLength >= 6 &&
     fourcc(view, 0) === "GIF8" &&

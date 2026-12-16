@@ -14,7 +14,7 @@ function html(head: string, robots = "") {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("records a 500 with its Cloudflare ID and still checks all 90 pages exactly once", async () => {
+it("records a 500 with its Cloudflare ID and still checks all 96 pages exactly once", async () => {
   const request = vi.fn(async (target: string) => {
     if (target === url)
       return new Response("server error", {
@@ -25,8 +25,8 @@ it("records a 500 with its Cloudflare ID and still checks all 90 pages exactly o
   });
   vi.stubGlobal("fetch", request);
   const results = await monitor();
-  expect(results).toHaveLength(90);
-  expect(new Set(productionUrls).size).toBe(90);
+  expect(results).toHaveLength(96);
+  expect(new Set(productionUrls).size).toBe(96);
   expect(request.mock.calls.map(([target]) => target)).toEqual(productionUrls);
   expect(request).toHaveBeenCalledWith(
     url,

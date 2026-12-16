@@ -1,6 +1,7 @@
 import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
+import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
 import { resizeGuide } from "./resize-guide";
@@ -39,8 +40,10 @@ function pageCopy(locale: Locale, task?: Destination) {
       };
     case "images-to-pdf":
       return { ...imagesCopy[locale], heading: imagesCopy[locale].title };
+    case "remove-exif":
     case "remove-background": {
-      const copy = backgroundCopy[locale];
+      const copy =
+        task === "remove-exif" ? privacyCopy[locale] : backgroundCopy[locale];
       return {
         title: copy.search,
         description: copy.description,

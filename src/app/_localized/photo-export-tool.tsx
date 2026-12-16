@@ -4,6 +4,7 @@ import {
   Download,
   Fullscreen,
   ImagePlus,
+  ShieldCheck,
   Scissors,
   X,
   LoaderCircle,
@@ -18,8 +19,10 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cleanPhoto, hasGpsTag } from "@/lib/image-processing/photo-privacy";
 import { checkPhoto, cutout } from "@/lib/image-processing/background";
 import { PdfPreview } from "./pdf-preview";
+import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
 import { cropLabels } from "./crop-labels";
 import { HasLocalFiles } from "./workspace-link";
@@ -43,18 +46,25 @@ function usePhoto() {
   ] as const;
 }
 
-export function BackgroundTool({
+export function PhotoExportTool({
+  privacy,
   locale,
   text,
   header,
   help,
 }: {
+  privacy: boolean;
   locale: Locale;
   text: Dictionary["photo"];
   header: ReactNode;
   help: ReactNode;
 }) {
-  const t = backgroundCopy[locale];
+  const copy = privacyCopy[locale];
+  const t = privacy
+    ? { ...copy, pixels: backgroundCopy[locale].pixels }
+    : backgroundCopy[locale];
+  const [tags, setTags] = useState<"none" | "gps" | "exif">("none");
+  const Action = privacy ? ShieldCheck : Scissors;
   const picker = useRef<HTMLInputElement>(null);
   const [source, setSource] = usePhoto();
   const [result, setResult] = usePhoto();
@@ -77,25 +87,38 @@ export function BackgroundTool({
     setError("");
     try {
       if (selecting) {
-        const issue = await checkPhoto(file);
+        let exif = false,
+          gps = false;
+        const issue = await checkPhoto(
+          file,
+          privacy
+            ? (block) => {
+                exif = true;
+                gps ||= hasGpsTag(block);
+              }
+            : undefined,
+        );
         signal.throwIfAborted();
         if (issue) {
           setError(issue === "pixels" ? t.pixels : text.errors[issue]);
           return;
         }
+        setTags(gps ? "gps" : exif ? "exif" : "none");
         setSource(file);
         setResult();
       } else {
-        const png = await cutout(file, signal);
+        const png = await (privacy ? cleanPhoto : cutout)(file, signal);
         signal.throwIfAborted();
         if (typeof png === "string") {
-          setError(t[png]);
+          setError(png === "empty" ? backgroundCopy[locale].empty : t[png]);
           return;
         }
         setResult(
           new File(
             [png],
-            file.name.replace(/\.[^.]*$/, "") + "-transparent.png",
+            privacy
+              ? "photo.png"
+              : file.name.replace(/\.[^.]*$/, "") + "-transparent.png",
             { type: "image/png" },
           ),
         );
@@ -172,6 +195,11 @@ export function BackgroundTool({
                   {formatSize(photo.file.size, locale)}
                 </span>
               </div>
+              {privacy && !busy && (
+                <p role="status" className="text-sm font-medium">
+                  {result && !original ? copy.done : copy[tags]}
+                </p>
+              )}
               <PdfPreview
                 source={{ url: photo.url }}
                 label={label}
@@ -226,7 +254,7 @@ export function BackgroundTool({
                       size="touch"
                       onClick={() => processPhoto(source.file, false)}
                     >
-                      <Scissors data-icon="inline-start" />
+                      <Action data-icon="inline-start" />
                       {t.menu}
                     </Button>
                   )

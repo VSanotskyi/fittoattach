@@ -18,6 +18,7 @@ In this example, a 1.65 MB image fits a 500 KB limit after compression. Open eit
 | What you need                   | How to do it                                                                                                                                                             |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A smaller photo                 | [Compress photos](https://fittoattach.com/) in batches of up to 20. Crop, rotate, or adjust each image and undo edits independently.                                     |
+| A photo without location tags   | [Remove EXIF and GPS](https://fittoattach.com/remove-exif/) from a JPG, PNG or WebP and download a verified PNG copy.                                                    |
 | Exact pixel dimensions          | [Resize an image](https://fittoattach.com/resize-image/) by width, height, or percentage. Set both dimensions and choose how to fit the frame.                           |
 | A JPG for a form                | Convert [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/), or [WebP](https://fittoattach.com/webp-to-jpg/) to JPG.                |
 | A picture of a PDF page         | [Convert PDF to JPG or PNG](https://fittoattach.com/pdf/). Select the pages you need and save them separately or together in a ZIP.                                      |
