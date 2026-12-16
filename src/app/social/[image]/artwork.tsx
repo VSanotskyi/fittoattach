@@ -26,6 +26,7 @@ export function artwork(
     "merge-pdf": "PDF + PDF",
     "compress-pdf": "PDF ↓",
     "images-to-pdf": "JPG → PDF",
+    "remove-background": "AI → PNG",
     "resize-image": "px / %",
     faq: navigationCopy[locale].faq,
   };

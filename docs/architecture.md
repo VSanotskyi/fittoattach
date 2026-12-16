@@ -57,3 +57,13 @@ The images-to-PDF tool reuses the cancellable photo queue. It always re-encodes 
 ## Local PDF compression
 
 The compression action dynamically imports pdf-lib. PDF.js extracts page text before and after the rewrite. The optimizer packs objects, deflates plain content streams and optionally re-encodes unmasked 8-bit DeviceRGB JPEGs sequentially on canvas. Balanced caps the long edge at 2400 px with quality 0.8. Strong uses 1500 px and 0.55. Replace an image only if it shrinks. Skip oversized images and complex decoding. Never rasterize whole pages. Reject recognized signatures, encryption, changed page counts, changed extracted text and files that do not shrink. Cancellation drops stale results between operations. Synchronous compression and library calls may finish before cancellation takes effect.
+
+## Local background removal
+
+The first release accepts one static JPEG, PNG or WebP up to 32 MiB, 16 megapixels and 8,192 pixels per side. The tool inspects the file before offering inference. Choosing a photo does not start a model download.
+
+1. On request, create a 320 × 320 sample over white and send its pixels to a dedicated worker. Serve U²-NetP and the single-threaded ONNX Runtime Web WASM backend from this origin. The first run needs about 16 MB of assets before transfer compression. The build verifies the model checksum and copies the matching runtime files from the locked dependency.
+2. Use the first saliency output as a soft alpha mask. End the worker on success, error, cancellation or timeout. Keep the original available for retry.
+3. Multiply the original alpha by the scaled mask and encode a PNG at the decoded dimensions. Offer comparison and zoom before download. Thin edges, reflections and several overlapping subjects can produce artifacts. A saliency mask cannot guarantee a clean cutout.
+
+Check cold load, cancellation, peak memory and fine edges on physical iOS and Android devices before raising the resolution limit. Model provenance and license notices live in [public/ai](../public/ai/NOTICE.txt).

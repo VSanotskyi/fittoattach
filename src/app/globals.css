@@ -147,3 +147,11 @@ body:has([data-slot="sidebar"][data-collapsible="icon"]) {
     }
   }
 }
+
+.transparency-grid {
+  background-image: repeating-conic-gradient(
+    var(--muted) 0% 25%,
+    var(--background) 25% 50%
+  );
+  background-size: 24px 24px;
+}

@@ -9,6 +9,7 @@ export default defineConfig([
     ".next/**",
     "out/**",
     "public/pdfjs/**",
+    "public/ai/runtime/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
