@@ -10,7 +10,7 @@ for (const locale of supportedLocales) {
       const nav = page.locator("main nav");
       const link = nav.locator('a[href="#compress-pdf"]');
       const active = nav.locator('a[aria-current="location"]');
-      await expect(nav.getByRole("link")).toHaveCount(16);
+      await expect(nav.getByRole("link")).toHaveCount(17);
       const first = await page.locator("main section").first().boundingBox();
       expect((await nav.boundingBox())!.x).toBeGreaterThanOrEqual(
         first!.x + first!.width,

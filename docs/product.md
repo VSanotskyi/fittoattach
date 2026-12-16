@@ -82,3 +82,9 @@ The browser draws the oriented pixels onto a fresh canvas and exports `photo.png
 On the blur page, select one still JPEG, PNG or WebP up to 16 MP, 8192 pixels per edge and 32 MiB. Drag a rectangle over the image to apply the chosen effect. With the canvas focused, use arrows to start or move a rectangle, Shift and arrows to resize it, Enter to apply, or Escape to cancel.
 
 Blur can leave details recognizable. Use an opaque cover for sensitive text and check the result before sharing. Covers stay opaque even where later blurs overlap. Undo, redo and reset work on the current photo. Selecting a new valid photo starts a new history. Prepare the PNG after the last edit, then save the flattened copy. The original stays on the device.
+
+## Watermark photos
+
+Choose up to ten still JPEG, PNG or WebP files, up to 64 MiB combined. Each photo or logo must fit within 16 MP, 8192 pixels per edge and 32 MiB. Type up to 80 characters or choose an image as a logo. Drag the mark, use the arrow keys or choose one of nine positions. Repeating it sets the spacing automatically.
+
+Apply to all copies the current settings to the other photos. Check the placement on each image. Undo, redo and reset affect only the selected photo. Preparing the PNGs processes one photo at a time at its original dimensions. Save each result separately. A visible watermark does not prevent copying.

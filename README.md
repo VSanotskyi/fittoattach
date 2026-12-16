@@ -19,6 +19,7 @@ In this example, a 1.65 MB image fits a 500 KB limit after compression. Open eit
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A smaller photo                 | [Compress photos](https://fittoattach.com/) in batches of up to 20. Crop, rotate, or adjust each image and undo edits independently.                                     |
 | A photo with private details    | [Blur faces or cover sensitive details](https://fittoattach.com/blur-photo/). Undo individual changes and save a flattened PNG.                                          |
+| Photos to sign                  | [Watermark photos](https://fittoattach.com/watermark-photo/) with text or a logo, adjust its position and save individual PNGs.                                          |
 | A photo without location tags   | [Remove EXIF and GPS](https://fittoattach.com/remove-exif/) from a JPG, PNG or WebP and download a verified PNG copy.                                                    |
 | Exact pixel dimensions          | [Resize an image](https://fittoattach.com/resize-image/) by width, height, or percentage. Set both dimensions and choose how to fit the frame.                           |
 | A JPG for a form                | Convert [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/), or [WebP](https://fittoattach.com/webp-to-jpg/) to JPG.                |

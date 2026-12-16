@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- next/og rasterizes the embedded logo at build time. */
 import { blurCopy } from "../../_localized/blur-copy";
+import { watermarkCopy } from "../../_localized/watermark-copy";
 import { navigationCopy } from "../../_localized/navigation-copy";
 import { dictionaries } from "../../_localized/dictionaries";
 import type { Destination, Locale } from "../../_localized/locales";
@@ -28,6 +29,7 @@ export function artwork(
     "compress-pdf": "PDF ↓",
     "images-to-pdf": "JPG → PDF",
     "blur-photo": blurCopy[locale].blur,
+    "watermark-photo": watermarkCopy[locale].menu,
     "remove-exif": "EXIF → PNG",
     "remove-background": "AI → PNG",
     "resize-image": "px / %",

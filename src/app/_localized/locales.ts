@@ -95,6 +95,7 @@ export type Destination =
   | "merge-pdf"
   | "compress-pdf"
   | "blur-photo"
+  | "watermark-photo"
   | "remove-exif"
   | "remove-background"
   | "resize-image"
@@ -105,6 +106,7 @@ export const destinations = [
   undefined,
   ...tools,
   "blur-photo",
+  "watermark-photo",
   "remove-exif",
   "remove-background",
   "resize-image",
@@ -119,6 +121,7 @@ export function localePath(locale: Locale, task?: Destination) {
   const root = locale === defaultLocale ? "/" : `/${locale}/`;
   if (
     task === "blur-photo" ||
+    task === "watermark-photo" ||
     task === "remove-exif" ||
     task === "remove-background" ||
     task === "resize-image" ||
