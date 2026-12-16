@@ -36,7 +36,7 @@ const directions = [
 
 const ranges = [
   ["size", 10, 80, "%"],
-  ["opacity", 5, 100, "%"],
+  ["transparency", 0, 95, "%"],
   ["angle", -180, 180, "°"],
 ] as const;
 

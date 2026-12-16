@@ -3,7 +3,7 @@ export type Mark = {
   logo?: File;
   color: string;
   size: number;
-  opacity: number;
+  transparency: number;
   angle: number;
   repeat: boolean;
   x: number;
@@ -14,7 +14,7 @@ export const defaultMark: Mark = {
   text: "",
   color: "#ffffff",
   size: 32,
-  opacity: 75,
+  transparency: 25,
   angle: 0,
   repeat: false,
   x: 0.5,
@@ -53,7 +53,7 @@ export function renderWatermark(
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(photo, 0, 0, width, height);
   const text = mark.text.trim();
-  if ((!logo && !text) || mark.size <= 0 || mark.opacity <= 0) return;
+  if ((!logo && !text) || mark.size <= 0 || mark.transparency >= 100) return;
 
   ctx.save();
   try {
@@ -87,10 +87,17 @@ export function renderWatermark(
       (width - 2 * padding) / rotatedWidth,
       (height - 2 * padding) / rotatedHeight,
     );
-    ctx.globalAlpha = Math.min(1, mark.opacity / 100);
-    if (!logo) {
-      ctx.fillStyle = mark.color;
-      ctx.shadowColor = "rgba(0,0,0,0.7)";
+    const alpha = Math.min(1, (100 - mark.transparency) / 100);
+    if (logo) {
+      ctx.globalAlpha = alpha;
+    } else {
+      // Encode alpha in the glyph color rather than relying on globalAlpha
+      // for text with shadows. The color input supplies a six-digit hex value.
+      const channel = Math.round(alpha * 255)
+        .toString(16)
+        .padStart(2, "0");
+      ctx.fillStyle = mark.color + channel;
+      ctx.shadowColor = `rgba(0,0,0,${0.7 * alpha})`;
       ctx.shadowBlur = Math.min(h * scale * 0.12, padding);
       ctx.shadowOffsetY = ctx.shadowBlur / 2;
     }

@@ -85,6 +85,6 @@ Blur can leave details recognizable. Use an opaque cover for sensitive text and 
 
 ## Watermark photos
 
-Choose up to ten still JPEG, PNG or WebP files, up to 64 MiB combined. Each photo or logo must fit within 16 MP, 8192 pixels per edge and 32 MiB. Type up to 80 characters or choose an image as a logo. Drag the mark, use the arrow keys or choose one of nine positions. Repeating it sets the spacing automatically.
+Choose up to ten still JPEG, PNG or WebP files, up to 64 MiB combined. Each photo or logo must fit within 16 MP, 8192 pixels per edge and 32 MiB. Type up to 80 characters or choose an image as a logo. Drag the mark, use the arrow keys or choose one of nine positions. Repeating it sets the spacing automatically. Transparency starts at 25%. Set it to 0% for full strength or up to 95% for a faint mark.
 
 Apply to all copies the current settings to the other photos. Check the placement on each image. Undo, redo and reset affect only the selected photo. Preparing the PNGs processes one photo at a time at its original dimensions. Save each result separately. A visible watermark does not prevent copying.
