@@ -1,4 +1,8 @@
-import { inspectAdditionalImage, type ImageInfo } from "./inspect-raster";
+import {
+  inspectAdditionalImage,
+  type ExifReader,
+  type ImageInfo,
+} from "./inspect-raster";
 
 const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
@@ -38,6 +42,7 @@ function exifSwapsAxes(view: DataView, start: number, end: number) {
 
 export function inspectImage(
   bytes: Uint8Array,
+  readExif?: ExifReader,
 ): ImageInfo | "invalidImage" | "unsupportedFormat" {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -56,6 +61,10 @@ export function inspectImage(
       const length = view.getUint32(offset);
       if (length > bytes.length - offset - 12) break;
       const kind = view.getUint32(offset + 4);
+      if (kind === 0x65584966)
+        readExif?.(
+          new DataView(view.buffer, view.byteOffset + offset + 8, length),
+        );
       if (kind === 0x6163544c) animated = true; // acTL
       if (view.getUint32(offset + 4) === 0x49454e44 && length === 0) {
         return {
@@ -71,7 +80,7 @@ export function inspectImage(
   }
 
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8)
-    return inspectAdditionalImage(view);
+    return inspectAdditionalImage(view, readExif);
 
   let offset = 2;
   let swapsAxes: boolean | undefined;
@@ -83,6 +92,15 @@ export function inspectImage(
     const length = view.getUint16(offset);
     if (length < 2 || offset + length > bytes.length) break;
 
+    if (
+      marker === 0xe1 &&
+      length >= 8 &&
+      view.getUint32(offset + 2) === 0x45786966 &&
+      view.getUint16(offset + 6) === 0
+    )
+      readExif?.(
+        new DataView(view.buffer, view.byteOffset + offset + 2, length - 2),
+      );
     if (marker === 0xe1 && swapsAxes === undefined) {
       swapsAxes = exifSwapsAxes(view, offset + 2, offset + length);
     }

@@ -10,6 +10,7 @@ it.each(supportedLocales)(
   (locale) => {
     for (const task of [
       undefined,
+      "remove-exif",
       "remove-background",
       "compress-pdf",
       "merge-pdf",

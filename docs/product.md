@@ -70,3 +70,9 @@ ZIP for ordinary photo batches, per-file output settings, SVG, RAW, portal-speci
 Choose a local PDF of up to 32 MiB and 20 pages at /compress-pdf/. Lossless keeps the embedded images intact. Balanced and Strong also try to recompress eligible RGB JPEGs and may soften small print. Switch modes to retry with the original. The result includes the before and after sizes, savings and a full-screen preview with zoom. Inspect important details before saving. An already optimized PDF may not shrink.
 
 The tool checks page count and extracted text before offering a smaller file. This check cannot guarantee identical rendering or interactive behavior. Keep the original. Password-protected and digitally signed documents are unsupported.
+
+## Remove EXIF and GPS
+
+Choose one static JPEG, PNG or WebP up to 32 MiB, 16 MP and 8192 pixels per edge. The tool reports embedded EXIF and the GPS pointer in the primary TIFF directory without displaying coordinates. A missing tag does not prove the original is anonymous. Addresses, faces and landmarks can remain visible.
+
+The browser draws the oriented pixels onto a fresh canvas and exports `photo.png`. The tool checks PNG dimensions and chunk types before offering a download. The copy may be larger than the original. Compare the original and copy or reset to discard both previews. No model or file upload is required.

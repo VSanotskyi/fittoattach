@@ -1,6 +1,6 @@
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
-import { BackgroundTool } from "./background-tool";
+import { PhotoExportTool } from "./photo-export-tool";
 import { MergeTool } from "./merge-tool";
 import { CompressTool } from "./compress-tool";
 import { resizeGuide } from "./resize-guide";
@@ -53,14 +53,16 @@ export function PageContent({
     | Tool
     | "merge-pdf"
     | "compress-pdf"
+    | "remove-exif"
     | "remove-background"
     | "resize-image"
     | "pdf"
     | "images-to-pdf";
 }) {
-  if (task === "remove-background")
+  if (task === "remove-background" || task === "remove-exif")
     return (
-      <BackgroundTool
+      <PhotoExportTool
+        privacy={task === "remove-exif"}
         locale={locale}
         text={dictionaries[locale].photo}
         header={<SiteHeader locale={locale} task={task} />}
@@ -198,6 +200,7 @@ function HelpLink({
   topic:
     | Tool
     | "merge-pdf"
+    | "remove-exif"
     | "remove-background"
     | "compress-pdf"
     | "resize-image"

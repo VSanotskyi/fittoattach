@@ -1,9 +1,12 @@
 import { inspectImage } from "./inspect";
 import { maskEdge } from "./subject-mask";
 
-export async function checkPhoto(file: File) {
+export async function checkPhoto(
+  file: File,
+  readExif?: (block: DataView) => void,
+) {
   if (file.size > 32 * 1024 * 1024) return "inputTooLarge";
-  const info = inspectImage(new Uint8Array(await file.arrayBuffer()));
+  const info = inspectImage(new Uint8Array(await file.arrayBuffer()), readExif);
   if (typeof info === "string") return info;
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(info.mime) ||

@@ -5,6 +5,7 @@ import {
   SidebarProvider,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
+import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
@@ -13,6 +14,7 @@ import { WorkspaceLink } from "./workspace-link";
 import {
   Files,
   FileDown,
+  ShieldCheck,
   Scissors,
   Scaling,
   Images,
@@ -41,9 +43,17 @@ export function SiteHeader({
   const resize = task === "resize-image";
   const compress = task === "compress-pdf";
   const merge = task === "merge-pdf";
+  const privacy = task === "remove-exif";
   const background = task === "remove-background";
   const photos =
-    !background && !merge && !compress && !resize && !create && !pdf && !faq;
+    !privacy &&
+    !background &&
+    !merge &&
+    !compress &&
+    !resize &&
+    !create &&
+    !pdf &&
+    !faq;
   return (
     <SidebarProvider>
       <header className="relative z-10 border-b border-border/60 bg-background">
@@ -85,6 +95,16 @@ export function SiteHeader({
                 >
                   <Scissors data-icon="inline-start" />
                   <span>{backgroundCopy[locale].menu}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={privacy}>
+                <WorkspaceLink
+                  href={localePath(locale, "remove-exif")}
+                  title={privacyCopy[locale].menu}
+                  aria-current={privacy ? "page" : undefined}
+                >
+                  <ShieldCheck data-icon="inline-start" />
+                  <span>{privacyCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={pdf}>
