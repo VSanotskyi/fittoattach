@@ -150,6 +150,8 @@ test("the saved desktop layout is visible before the React bundles load", async 
   const expanded = await layout();
   await sidebar.getByRole("button", { name: t.collapse }).click();
   await expect(sidebar).toHaveCSS("width", "72px");
+  // Layout width rounds to 72px before the animated body padding settles.
+  await expect(page.locator("body")).toHaveCSS("padding-inline-start", "72px");
   const collapsed = await layout();
   expect(collapsed.width).toBeLessThan(expanded.width);
 
