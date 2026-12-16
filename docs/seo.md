@@ -119,7 +119,7 @@ Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing th
 
 ## Help navigation
 
-Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows its short instructions and related links. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. Technical examples live only in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
+Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows its short instructions and related links. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. The 200 KB and 500 KB pages also show one measured example from the FAQ data below the tool. Keep the full questions in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
 
 The localized home titles and H1s target the 2 MB limit. Keep the strict 1.9 MB shortcut in the home description. Link to PDF conversion by its localized heading in the related tools list on all photo pages. The PDF title names both image formats. The FAQ explains which format to choose for photos or small print. The FAQ links directly to the importer and explains how to crop an imported page. The exported file is an image. The original PDF stays unchanged.
 
