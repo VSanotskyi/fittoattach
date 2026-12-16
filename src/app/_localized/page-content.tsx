@@ -1,8 +1,10 @@
 import { exportGuides } from "./export-guide";
 import { backgroundCopy } from "./background-copy";
+import { blurCopy } from "./blur-copy";
 import { privacyCopy } from "./privacy-copy";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
+import { BlurTool } from "./blur-tool";
 import { PhotoExportTool } from "./photo-export-tool";
 import { MergeTool } from "./merge-tool";
 import { CompressTool } from "./compress-tool";
@@ -56,12 +58,22 @@ export function PageContent({
     | Tool
     | "merge-pdf"
     | "compress-pdf"
+    | "blur-photo"
     | "remove-exif"
     | "remove-background"
     | "resize-image"
     | "pdf"
     | "images-to-pdf";
 }) {
+  if (task === "blur-photo")
+    return (
+      <BlurTool
+        locale={locale}
+        text={dictionaries[locale].photo}
+        header={<SiteHeader locale={locale} task={task} />}
+        help={<HelpLink locale={locale} topic={task} />}
+      />
+    );
   if (task === "remove-background" || task === "remove-exif")
     return (
       <PhotoExportTool
@@ -212,6 +224,7 @@ function HelpLink({
   topic:
     | Tool
     | "merge-pdf"
+    | "blur-photo"
     | "remove-exif"
     | "remove-background"
     | "compress-pdf"
@@ -248,6 +261,7 @@ function PhotoGuide({
       tools.map((key) => [key, toolCopy[locale][key].heading]),
     ),
     "remove-background": backgroundCopy[locale].title,
+    "blur-photo": blurCopy[locale].title,
     "remove-exif": privacyCopy[locale].title,
     "resize-image": resizeCopy[locale].title,
     "images-to-pdf": imagesCopy[locale].title,
@@ -258,6 +272,7 @@ function PhotoGuide({
       ? ([
           "remove-background",
           "remove-exif",
+          "blur-photo",
           "resize-image",
           undefined,
         ] as const)
@@ -267,6 +282,7 @@ function PhotoGuide({
           "resize-image",
           "remove-background",
           "remove-exif",
+          "blur-photo",
           "pdf",
           "images-to-pdf",
         ] as const);

@@ -2,6 +2,7 @@ import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { resizeGuide } from "./resize-guide";
+import { blurCopy } from "./blur-copy";
 import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
@@ -21,7 +22,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
   const { kilobytes, megabytes } = dictionaries[locale].photo;
   const topics = {
     home: copy.photos,
-    pdf: "PDF",
+    pdf: copy.pdfImages,
     kb100: "100 " + kilobytes,
     kb200: "200 " + kilobytes,
     compress: "500 " + kilobytes,
@@ -100,10 +101,19 @@ export function FaqPage({ locale }: { locale: Locale }) {
   groups.splice(2, 0, {
     id: "remove-exif",
     example: <></>,
-    topic: privacy.menu,
+    topic: copy.metadata,
     title: privacy.title,
     href: localePath(locale, "remove-exif"),
     questions: [{ question: privacy.question, answer: privacy.answer }],
+  });
+  const blur = blurCopy[locale];
+  groups.splice(3, 0, {
+    id: "blur-photo",
+    example: <></>,
+    topic: blur.menu,
+    title: blur.title,
+    href: localePath(locale, "blur-photo"),
+    questions: [{ question: blur.question, answer: blur.warning }],
   });
   groups.splice(1, 0, {
     id: "resize-image",

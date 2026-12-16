@@ -15,7 +15,22 @@ for (const locale of supportedLocales) {
       const sheet = page.getByRole("dialog", { name: t.menu });
       await menu.click();
       await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole("link")).toHaveCount(9);
+      await expect(sheet.getByRole("link")).toHaveCount(10);
+      await expect(
+        sheet.getByRole("link", { name: t.metadata, exact: true }),
+      ).toHaveAttribute("href", localePath(locale, "remove-exif"));
+      await expect(
+        sheet.locator('a[href="' + localePath(locale, "blur-photo") + '"]'),
+      ).toBeVisible();
+      expect(
+        await sheet
+          .locator("a span")
+          .evaluateAll((nodes) =>
+            nodes.every(
+              (n) => n.scrollWidth <= n.clientWidth + 1 && n.clientHeight <= 24,
+            ),
+          ),
+      ).toBe(true);
       await expect(
         sheet.getByRole("link", { name: t.photos, exact: true }),
       ).toHaveAttribute("aria-current", "page");
@@ -48,7 +63,7 @@ for (const locale of supportedLocales) {
       await expect(link.locator("span")).toHaveCSS("opacity", "1");
       await page.setViewportSize({ width: 390, height: 740 });
       await menu.click();
-      await sheet.getByRole("link", { name: "PDF", exact: true }).click();
+      await sheet.getByRole("link", { name: t.pdfImages, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(localePath(locale, "pdf") + "$"));
     },
   );
@@ -68,7 +83,7 @@ test("mobile navigation preserves a locally converted document", async ({
   const popup = page.waitForEvent("popup");
   await page
     .getByRole("dialog")
-    .getByRole("link", { name: "Photos", exact: true })
+    .getByRole("link", { name: navigationCopy.en.photos, exact: true })
     .click();
   const tab = await popup;
   await expect(tab.locator("input[type=file]")).toHaveCount(1);

@@ -4,7 +4,8 @@ import {
   modelInput,
   subjectMask,
 } from "../../src/lib/image-processing/subject-mask";
-import { checkPhoto, cutout } from "../../src/lib/image-processing/background";
+import { checkPhoto } from "../../src/lib/image-processing/still-photo";
+import { cutout } from "../../src/lib/image-processing/background";
 const area = maskEdge ** 2;
 it("packs normalized RGB channels in separate planes", () => {
   const pixels = new Uint8ClampedArray(area * 4);

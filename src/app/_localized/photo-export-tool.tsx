@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cleanPhoto, hasGpsTag } from "@/lib/image-processing/photo-privacy";
-import { checkPhoto, cutout } from "@/lib/image-processing/background";
+import { checkPhoto } from "@/lib/image-processing/still-photo";
+import { cutout } from "@/lib/image-processing/background";
 import { PdfPreview } from "./pdf-preview";
 import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
