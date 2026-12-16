@@ -17,12 +17,15 @@ describe("static SEO settings", () => {
     );
     for (const field of ["title", "description"] as const) {
       const values = pages.map((page) => page[field]);
-      expect(new Set(values).size).toBe(108);
+      expect(new Set(values).size).toBe(120);
       for (const value of values) expect(value).toMatch(/\S/);
     }
   });
 
   it.each([
+    ["uk", "compress-pdf", "Стиснути PDF онлайн без завантаження на сервер"],
+    ["en", "split-pdf", "Split PDF online by page range or extract pages"],
+    ["uk", "sign-pdf", "Підписати PDF онлайн від руки"],
     ["uk", "mb1", "Стиснути фото до 1 МБ для анкети"],
     ["de", "heic", "HEIC in JPG umwandeln – bis zu 20 Fotos"],
     ["fr", "pdf", "Convertir un PDF en PNG ou JPG sur votre appareil"],
@@ -70,7 +73,7 @@ describe("static SEO settings", () => {
     expect(sitemap()).toEqual([]);
   });
 
-  it("lists 108 unique URLs and reciprocal home alternates", () => {
+  it("lists 120 unique URLs and reciprocal home alternates", () => {
     vi.stubEnv("SITE_URL", "https://fittoattach.com/");
     vi.stubEnv("SITE_INDEXABLE", "true");
     const expected = {
@@ -89,8 +92,8 @@ describe("static SEO settings", () => {
       });
     }
     const all = sitemap();
-    expect(new Set(all.map(({ url }) => url)).size).toBe(108);
-    expect(all).toHaveLength(108);
+    expect(new Set(all.map(({ url }) => url)).size).toBe(120);
+    expect(all).toHaveLength(120);
     const entries = all.filter(({ url }) =>
       Object.values<string>(expected).includes(url),
     );

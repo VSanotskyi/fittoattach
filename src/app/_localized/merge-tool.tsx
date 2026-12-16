@@ -247,7 +247,7 @@ export function MergeTool({
           )}
           {busy && (
             <div className="flex flex-wrap items-center gap-2">
-              <span role="status">{text.processing}</span>
+              <span role="status">{pdf.processing}</span>
               <Button
                 size="touch"
                 variant="outline"

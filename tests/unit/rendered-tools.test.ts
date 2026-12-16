@@ -1,30 +1,23 @@
-import { createElement } from "react";
+import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { it, expect } from "vitest";
-import { PageContent } from "../../src/app/_localized/page-content";
-import { FaqPage } from "../../src/app/_localized/faq-page";
-import { supportedLocales, localePath } from "../../src/app/_localized/locales";
+import {
+  supportedLocales,
+  localePath,
+  destinations,
+} from "../../src/app/_localized/locales";
+const routes = import.meta.glob<{ default: ComponentType }>(
+  "../../src/app/**/page.tsx",
+);
 
 it.each(supportedLocales)(
   "renders the %s navigation and file controls without client scripts",
-  (locale) => {
-    for (const task of [
-      undefined,
-      "blur-photo",
-      "watermark-photo",
-      "remove-exif",
-      "remove-background",
-      "compress-pdf",
-      "merge-pdf",
-      "images-to-pdf",
-      "pdf",
-      "faq",
-    ] as const) {
-      const html = renderToStaticMarkup(
-        task === "faq"
-          ? createElement(FaqPage, { locale })
-          : createElement(PageContent, { locale, task }),
-      );
+  async (locale) => {
+    for (const task of destinations) {
+      const path =
+        (locale === "en" ? "/(default)" : "") + localePath(locale, task);
+      const route = await routes["../../src/app" + path + "page.tsx"]();
+      const html = renderToStaticMarkup(createElement(route.default));
       const header = html.split("</header>")[0];
       for (const language of supportedLocales) {
         expect(header).toContain('href="' + localePath(language, task) + '"');
@@ -36,7 +29,11 @@ it.each(supportedLocales)(
       expect(inputs).toHaveLength(task === "faq" ? 0 : 1);
       if (task !== "faq")
         expect(inputs[0]).toContain(
-          task === "merge-pdf" || task === "pdf" || task === "compress-pdf"
+          task === "merge-pdf" ||
+            task === "split-pdf" ||
+            task === "sign-pdf" ||
+            task === "pdf" ||
+            task === "compress-pdf"
             ? "application/pdf"
             : "image/jpeg",
         );

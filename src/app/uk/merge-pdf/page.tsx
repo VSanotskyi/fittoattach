@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { MergeTool } from "../../_localized/merge-tool";
 
-export const metadata = localizedMetadata("uk", "merge-pdf");
+const locale = "uk";
+export const metadata = localizedMetadata(locale, "merge-pdf");
 
 export default function Page() {
-  return <PageContent locale="uk" task="merge-pdf" />;
+  return (
+    <ToolLayout locale={locale} task="merge-pdf">
+      {(props) => <MergeTool {...props} />}
+    </ToolLayout>
+  );
 }

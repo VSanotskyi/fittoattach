@@ -138,6 +138,8 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     "pdf",
     "images-to-pdf",
     "merge-pdf",
+    "split-pdf",
+    "sign-pdf",
     "compress-pdf",
   ]);
   const targets = new Map(pages.map((item) => [item.path, item.ids]));

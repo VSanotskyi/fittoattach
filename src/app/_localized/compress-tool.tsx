@@ -39,6 +39,8 @@ export function CompressTool({
   const [file, setFile] = useState<File>();
   const [mode, setMode] = useState<Mode>("balanced");
   const [output, setOutput] = useState<Output>();
+  const [selectionError, setSelectionError] =
+    useState<Extract<Output, string>>();
   const [busy, setBusy] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const [url, setUrl] = useState("");
@@ -50,6 +52,7 @@ export function CompressTool({
   );
   function clear() {
     controller.current?.abort();
+    setSelectionError(undefined);
     setUrl("");
     setBusy(false);
     setOutput(undefined);
@@ -60,6 +63,40 @@ export function CompressTool({
     },
     [],
   );
+  function cancel() {
+    controller.current?.abort();
+    setBusy(false);
+  }
+  async function choose(next: File) {
+    if (next.size > pdfByteLimit) {
+      setSelectionError("large");
+      return;
+    }
+    // Keep a usable file and its download until its replacement has passed validation.
+    if (file && typeof output !== "string") {
+      const job = new AbortController();
+      controller.current = job;
+      setBusy(true);
+      setSelectionError(undefined);
+      try {
+        const { replacementError } = await import("@/lib/pdf-edit");
+        const error = await replacementError(next, job.signal);
+        if (job.signal.aborted) return;
+        // Compression preserves the source form, unlike copying pages.
+        if (error && error !== "form") {
+          setSelectionError(error);
+          return;
+        }
+      } catch {
+        if (!job.signal.aborted) setSelectionError("invalid");
+        return;
+      } finally {
+        if (!job.signal.aborted) setBusy(false);
+      }
+    }
+    clear();
+    setFile(next);
+  }
   async function run(source: File) {
     clear();
     const job = new AbortController();
@@ -96,12 +133,7 @@ export function CompressTool({
             onChange={(e) => {
               const next = e.target.files?.[0];
               e.target.value = "";
-              if (!next) return;
-              clear();
-              if (next.size > pdfByteLimit) {
-                setFile(undefined);
-                setOutput("large");
-              } else setFile(next);
+              if (next) void choose(next);
             }}
           />
           <p className="text-sm text-muted-foreground">{t.hint}</p>
@@ -142,8 +174,12 @@ export function CompressTool({
               }}
             />
           )}
-          {typeof output === "string" && (
-            <p role="alert">{{ ...pdf, ...t }[output]}</p>
+          {selectionError ? (
+            <p role="alert">{{ ...pdf, ...t }[selectionError]}</p>
+          ) : (
+            typeof output === "string" && (
+              <p role="alert">{{ ...pdf, ...t }[output]}</p>
+            )
           )}
           {file && output && typeof output !== "string" && (
             <div className="grid gap-4">
@@ -176,8 +212,8 @@ export function CompressTool({
           <div className="flex flex-wrap items-center gap-2">
             {busy ? (
               <>
-                <span role="status">{text.processing}</span>
-                <Button variant="outline" size="touch" onClick={clear}>
+                <span role="status">{pdf.processing}</span>
+                <Button variant="outline" size="touch" onClick={cancel}>
                   {text.cancel}
                 </Button>
               </>

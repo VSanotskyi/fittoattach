@@ -35,7 +35,15 @@ async function render<T>(
   number: number,
   edge: number,
   signal: AbortSignal,
-  encode: (canvas: HTMLCanvasElement) => T,
+  encode: (
+    canvas: HTMLCanvasElement,
+    view: {
+      viewBox: number[];
+      rotation: number;
+      width: number;
+      height: number;
+    },
+  ) => T,
   rotation = 0,
 ) {
   signal.throwIfAborted();
@@ -61,7 +69,7 @@ async function render<T>(
       signal.removeEventListener("abort", cancel);
     }
     signal.throwIfAborted();
-    return await encode(canvas);
+    return await encode(canvas, viewport);
   } finally {
     canvas.width = canvas.height = 0;
     page.cleanup();
@@ -102,4 +110,18 @@ export async function pageFile(
   return new File([blob], `page-${String(number).padStart(3, "0")}.png`, {
     type: "image/png",
   });
+}
+
+export function signaturePreview(
+  pdf: PDFDocumentProxy,
+  number: number,
+  signal: AbortSignal,
+) {
+  return render(pdf, number, 1280, signal, (canvas, view) => ({
+    image: canvas.toDataURL("image/jpeg", 0.9),
+    aspect: view.width / view.height,
+    box: view.viewBox,
+    rotation: view.rotation,
+    number,
+  }));
 }

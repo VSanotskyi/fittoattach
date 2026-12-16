@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- next/og rasterizes the embedded logo at build time. */
+import { pdfActions } from "../../_localized/pdf-actions-copy";
 import { blurCopy } from "../../_localized/blur-copy";
 import { watermarkCopy } from "../../_localized/watermark-copy";
 import { navigationCopy } from "../../_localized/navigation-copy";
@@ -25,6 +26,8 @@ export function artwork(
     png: "PNG → JPG",
     webp: "WebP → JPG",
     pdf: "PDF → JPG / PNG",
+    "split-pdf": "PDF → 1, 2, 3",
+    "sign-pdf": pdfActions[locale]["sign-pdf"].menu,
     "merge-pdf": "PDF + PDF",
     "compress-pdf": "PDF ↓",
     "images-to-pdf": "JPG → PDF",
@@ -146,7 +149,12 @@ export function artwork(
               alignItems: "center",
               justifyContent: "center",
               marginTop: 34,
-              fontSize: task === "pdf" ? 27 : 36,
+              fontSize:
+                task === "sign-pdf"
+                  ? 22
+                  : task === "pdf" || task === "split-pdf"
+                    ? 27
+                    : 36,
               backgroundColor: "#ffde91",
               color: "#123a34",
               padding: "10px 18px",

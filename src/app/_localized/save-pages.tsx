@@ -38,7 +38,7 @@ export function SavePages({
     <>
       <Button size="touch" disabled={status === "saving"} onClick={save}>
         <FileArchive data-icon="inline-start" />
-        {status === "saving" ? t.rendering : t.zip}
+        {status === "saving" ? t.zip + "…" : t.zip}
       </Button>
       {status === "failed" && <Alert variant="destructive">{t.zipError}</Alert>}
     </>

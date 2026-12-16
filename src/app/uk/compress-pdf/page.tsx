@@ -1,8 +1,14 @@
 import { localizedMetadata } from "../../_localized/metadata";
-import { PageContent } from "../../_localized/page-content";
+import { ToolLayout } from "../../_localized/tool-layout";
+import { CompressTool } from "../../_localized/compress-tool";
 
-export const metadata = localizedMetadata("uk", "compress-pdf");
+const locale = "uk";
+export const metadata = localizedMetadata(locale, "compress-pdf");
 
 export default function Page() {
-  return <PageContent locale="uk" task="compress-pdf" />;
+  return (
+    <ToolLayout locale={locale} task="compress-pdf">
+      {(props) => <CompressTool {...props} />}
+    </ToolLayout>
+  );
 }

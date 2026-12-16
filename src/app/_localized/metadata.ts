@@ -1,3 +1,4 @@
+import { pdfActions } from "./pdf-actions-copy";
 import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
@@ -41,6 +42,11 @@ function pageCopy(locale: Locale, task?: Destination) {
         title: nav.pdfTitle,
         description: nav.pdfDescription,
       };
+    case "split-pdf":
+    case "sign-pdf": {
+      const { title, description, search } = pdfActions[locale][task];
+      return { heading: title, title: search, description };
+    }
     case "merge-pdf":
       return { ...mergeGuide[locale], heading: mergeCopy[locale].title };
     case "compress-pdf":

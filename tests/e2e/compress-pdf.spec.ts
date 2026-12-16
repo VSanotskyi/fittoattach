@@ -158,6 +158,15 @@ test("rejects a rewrite without savings and clears the previous download on repl
   await run.click();
   await expect(download).toBeVisible();
   const previous = await download.getAttribute("href");
+  await picker.setInputFiles({
+    name: "broken.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("broken"),
+  });
+  await expect(page.locator("main [role=alert]")).toHaveText(
+    pdfLabels.en.invalid,
+  );
+  await expect(download).toHaveAttribute("href", previous!);
   const compact = await PDFDocument.create();
   compact.addPage();
   await picker.setInputFiles({
