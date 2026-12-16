@@ -40,14 +40,12 @@ for (const locale of supportedLocales) {
       page.locator(`main ul a[href="${localePath(locale, "resize-image")}"]`),
     ).toHaveText(resizeCopy[locale].title);
 
-    for (const task of tools)
+    for (const task of ["kb100", "kb200", "compress", "mb1"] as const)
       await expect(
         page.locator(`main ul a[href="${localePath(locale, task)}"]`),
       ).toBeVisible();
     await expect(page.locator("main h1 + p")).toContainText("Fit to Attach");
-    await expect(
-      page.locator(`main ul a[href="${localePath(locale, "pdf")}"]`),
-    ).toHaveText(/PDF.*JPG.*PNG/);
+    await expect(page.locator("main [data-related] a")).toHaveCount(5);
     expect(metadata.description).toContain(
       "2 " + dictionaries[locale].photo.megabytes,
     );
@@ -263,9 +261,11 @@ for (const locale of supportedLocales) {
             page.locator(`link[hreflang="${lang}"]`),
           ).toHaveAttribute("href", origin + href);
       }
-      for (const other of ([undefined, ...tools, "pdf"] as const).filter(
-        (other) => other !== task,
-      )) {
+      const siblings =
+        task === "heic" || task === "png" || task === "webp"
+          ? ([undefined, "heic", "png", "webp"] as const)
+          : ([undefined, "kb100", "kb200", "compress", "mb1"] as const);
+      for (const other of siblings.filter((key) => key !== task)) {
         await expect(
           page.locator(`main ul a[href="${localePath(locale, other)}"]`),
         ).toBeVisible();
@@ -534,7 +534,7 @@ for (const locale of supportedLocales) {
       locale,
     async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
-      await page.goto(localePath(locale));
+      await page.goto(localePath(locale, "blur-photo"));
       for (const task of ["remove-background", "remove-exif"] as const) {
         const url = localePath(locale, task);
         await expect(page.locator('main a[href="' + url + '"]')).toBeVisible();

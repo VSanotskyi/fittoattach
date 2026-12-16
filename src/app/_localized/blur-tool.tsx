@@ -59,11 +59,13 @@ export function BlurTool({
   locale,
   header,
   help,
+  children,
   text,
 }: {
   locale: Locale;
   header: ReactNode;
   help: ReactNode;
+  children: ReactNode;
   text: Dictionary["photo"];
 }) {
   const t = blurCopy[locale],
@@ -410,7 +412,7 @@ export function BlurTool({
             )}
           </CardFooter>
         </Card>
-        {help}
+        {photo ? help : children}
       </main>
     </>
   );

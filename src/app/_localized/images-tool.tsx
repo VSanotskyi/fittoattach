@@ -340,8 +340,7 @@ export function ImagesTool({
             </ol>
           )}
         </Card>
-        {help}
-        {count === 0 && children}
+        {count ? help : children}
       </main>
     </>
   );

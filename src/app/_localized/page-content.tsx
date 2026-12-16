@@ -1,3 +1,5 @@
+import { mergeGuide } from "./merge-guide";
+import { toolSteps } from "./tool-steps";
 import { GuideExample } from "./guide-example";
 import { exportGuides } from "./export-guide";
 import { backgroundCopy } from "./background-copy";
@@ -14,7 +16,7 @@ import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
 import { Button } from "@/components/ui/button";
-import { CircleHelp, ArrowRight } from "lucide-react";
+import { CircleHelp, ArrowUpRight, ArrowRight } from "lucide-react";
 import { dictionaries } from "./dictionaries";
 import { LanguageSuggestion } from "./language-navigation";
 import { SiteHeader } from "./site-header";
@@ -26,6 +28,7 @@ import {
   tools,
   type Locale,
   type Tool,
+  type Destination,
 } from "./locales";
 
 import { ImagesTool } from "./images-tool";
@@ -50,92 +53,37 @@ const limits: Record<Tool, number> = {
   webp: 5_000_000,
 };
 
-export function PageContent({
-  locale,
-  task,
-}: {
-  locale: Locale;
-  task?:
-    | Tool
-    | "merge-pdf"
-    | "compress-pdf"
-    | "blur-photo"
-    | "remove-exif"
-    | "remove-background"
-    | "resize-image"
-    | "pdf"
-    | "images-to-pdf";
-}) {
-  if (task === "blur-photo")
-    return (
-      <BlurTool
-        locale={locale}
-        text={dictionaries[locale].photo}
-        header={<SiteHeader locale={locale} task={task} />}
-        help={<HelpLink locale={locale} topic={task} />}
-      />
-    );
+type Task = Exclude<Destination, "faq">;
+type PageProps = { locale: Locale; task?: Task };
+
+export function PageContent({ locale, task }: PageProps) {
+  const common = {
+    locale,
+    text: dictionaries[locale].photo,
+    header: <SiteHeader locale={locale} task={task} />,
+    help: <HelpLink locale={locale} task={task} />,
+  };
+  const guide = <ToolGuide locale={locale} task={task} />;
+  if (task === "blur-photo") return <BlurTool {...common}>{guide}</BlurTool>;
   if (task === "remove-background" || task === "remove-exif")
     return (
-      <PhotoExportTool
-        privacy={task === "remove-exif"}
-        locale={locale}
-        text={dictionaries[locale].photo}
-        header={<SiteHeader locale={locale} task={task} />}
-        help={
-          <>
-            <HelpLink locale={locale} topic={task} />
-            <PhotoGuide
-              locale={locale}
-              task={task}
-              guide={exportGuides[locale][task]}
-            />
-          </>
-        }
-      />
+      <PhotoExportTool {...common} privacy={task === "remove-exif"}>
+        {guide}
+      </PhotoExportTool>
     );
-  if (task === "merge-pdf")
-    return (
-      <MergeTool
-        help={<HelpLink locale={locale} topic={task} />}
-        locale={locale}
-        text={dictionaries[locale].photo}
-        header={<SiteHeader locale={locale} task={task} />}
-      >
-        <PdfLinks locale={locale} current={task} />
-      </MergeTool>
-    );
+  if (task === "merge-pdf") return <MergeTool {...common}>{guide}</MergeTool>;
   if (task === "compress-pdf")
-    return (
-      <CompressTool
-        locale={locale}
-        text={dictionaries[locale].photo}
-        header={<SiteHeader locale={locale} task={task} />}
-        help={<HelpLink locale={locale} topic={task} />}
-      >
-        <PdfLinks locale={locale} current={task} />
-      </CompressTool>
-    );
+    return <CompressTool {...common}>{guide}</CompressTool>;
   if (task === "images-to-pdf")
-    return (
-      <ImagesTool
-        locale={locale}
-        text={dictionaries[locale].photo}
-        header={<SiteHeader locale={locale} task={task} />}
-        help={<HelpLink locale={locale} topic={task} />}
-      >
-        <PdfLinks locale={locale} current={task} />
-      </ImagesTool>
-    );
+    return <ImagesTool {...common}>{guide}</ImagesTool>;
   if (task === "resize-image") {
     const { title, description } = resizeCopy[locale];
     return (
       <PhotoTool
-        header={<SiteHeader locale={locale} task={task} />}
+        {...common}
         resizing
         pdf={false}
-        text={dictionaries[locale].photo}
-        locale={locale}
+
         intro={
           <div className="border-l-4 border-primary pl-5 sm:pl-8">
             <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
@@ -146,9 +94,8 @@ export function PageContent({
             </p>
           </div>
         }
-        help={<HelpLink locale={locale} topic={task} />}
       >
-        <PhotoGuide locale={locale} task={task} guide={resizeGuide[locale]} />
+        {guide}
       </PhotoTool>
     );
   }
@@ -158,11 +105,10 @@ export function PageContent({
 
   return (
     <PhotoTool
-      header={<SiteHeader locale={locale} task={task} />}
+      {...common}
       pdf={pdf}
       initialLimit={task && !pdf ? limits[task] : undefined}
-      text={dictionaries[locale].photo}
-      locale={locale}
+
       intro={
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
@@ -176,87 +122,126 @@ export function PageContent({
           )}
         </div>
       }
-      help={<HelpLink locale={locale} topic={task ?? "home"} />}
     >
-      {pdf && <PdfLinks locale={locale} current="pdf" />}
-      {text && task !== "pdf" && (
-        <PhotoGuide locale={locale} task={task} guide={text.guide} />
-      )}
+      {guide}
     </PhotoTool>
   );
 }
 
-function PdfLinks({
-  locale,
-  current,
-}: {
-  locale: Locale;
-  current: "merge-pdf" | "compress-pdf" | "pdf" | "images-to-pdf";
-}) {
-  const labels = {
-    pdf: navigationCopy[locale].pdfHeading,
-    "images-to-pdf": imagesCopy[locale].title,
-    "merge-pdf": mergeCopy[locale].menu,
-    "compress-pdf": compressCopy[locale].menu,
-  };
-  return (
-    <ul className="mt-4 grid justify-items-start">
-      {(["merge-pdf", "compress-pdf", "pdf", "images-to-pdf"] as const)
-        .filter((target) => target !== current)
-        .map((target) => (
-          <li key={target} className="min-w-0 max-w-full">
-            <Button asChild variant="link" size="touch" className="max-w-full">
-              <a href={localePath(locale, target)}>
-                <ArrowRight data-icon="inline-start" />
-                {labels[target]}
-              </a>
-            </Button>
-          </li>
-        ))}
-    </ul>
-  );
-}
+const allQuestions = {
+  en: "View all questions",
+  uk: "Усі запитання",
+  es: "Ver todas las preguntas",
+  it: "Tutte le domande",
+  de: "Alle Fragen ansehen",
+  fr: "Voir toutes les questions",
+} satisfies Record<Locale, string>;
 
-function HelpLink({
-  locale,
-  topic,
-}: {
-  locale: Locale;
-  topic:
-    | Tool
-    | "merge-pdf"
-    | "blur-photo"
-    | "remove-exif"
-    | "remove-background"
-    | "compress-pdf"
-    | "resize-image"
-    | "images-to-pdf"
-    | "home"
-    | "pdf";
-}) {
+function HelpLink({ locale, task, full }: PageProps & { full?: boolean }) {
   return (
     <Button asChild variant="link" size="touch" className="mt-4 max-w-full">
       <a
-        href={localePath(locale, "faq") + "#" + topic}
+        href={localePath(locale, "faq") + "#" + (task ?? "home")}
         target="_blank"
         rel="noopener"
       >
         <CircleHelp data-icon="inline-start" />
-        {navigationCopy[locale].title}
+        {full ? allQuestions[locale] : navigationCopy[locale].title}
+        <ArrowUpRight data-icon="inline-end" />
       </a>
     </Button>
   );
 }
 
-function PhotoGuide({
-  locale,
-  task,
-  guide,
-}: {
-  locale: Locale;
-  task?: Tool | "resize-image" | "remove-background" | "remove-exif";
-  guide: { heading: string; steps: readonly string[] };
-}) {
+function guidance(
+  locale: Locale,
+  task?: Task,
+): readonly [
+  { heading: string; steps: readonly string[] },
+  { question: string; answer: string },
+] {
+  const home = dictionaries[locale].guide;
+  const steps = toolSteps[locale];
+  switch (task) {
+    case "blur-photo":
+      return [
+        steps[task],
+        {
+          question: blurCopy[locale].question,
+          answer: blurCopy[locale].warning,
+        },
+      ];
+    case "remove-background":
+      return [exportGuides[locale][task], backgroundCopy[locale]];
+    case "remove-exif":
+      return [exportGuides[locale][task], privacyCopy[locale]];
+    case "resize-image":
+      return [resizeGuide[locale], resizeGuide[locale].questions[0]];
+    case "pdf":
+      return [steps[task], navigationCopy[locale].formatChoice];
+    case "merge-pdf":
+      return [steps[task], mergeGuide[locale].questions[1]];
+    case "compress-pdf":
+      return [steps[task], compressCopy[locale].savings];
+    case "images-to-pdf":
+      return [steps[task], imagesCopy[locale]];
+    default: {
+      const guide = task ? toolCopy[locale][task].guide : home;
+      // The measured examples already explain strict 200 KB and pixel dimensions.
+      const question =
+        task === "kb200"
+          ? home.questions[2]
+          : task === "compress"
+            ? guide.questions[1]
+            : guide.questions[0];
+      return [guide, question];
+    }
+  }
+}
+
+function relatedTasks(task?: Task): (Task | undefined)[] {
+  switch (task) {
+    case "merge-pdf":
+    case "compress-pdf":
+    case "images-to-pdf":
+    case "pdf":
+      return (
+        ["pdf", "images-to-pdf", "compress-pdf", "merge-pdf"] as const
+      ).filter((item) => item !== task);
+    case "remove-exif":
+    case "remove-background":
+    case "blur-photo":
+      return (
+        [
+          "blur-photo",
+          "remove-exif",
+          "remove-background",
+          "resize-image",
+          undefined,
+        ] as const
+      ).filter((item) => item !== task);
+    case "heic":
+    case "png":
+    case "webp":
+      return (
+        ["heic", "png", "webp", "resize-image", undefined] as const
+      ).filter((item) => item !== task);
+    default:
+      return (
+        [
+          "kb100",
+          "kb200",
+          "compress",
+          "mb1",
+          undefined,
+          "resize-image",
+        ] as const
+      ).filter((item) => item !== task);
+  }
+}
+
+function ToolGuide({ locale, task }: PageProps) {
+  const [guide, faq] = guidance(locale, task);
   const labels: Record<string, string> = {
     ...Object.fromEntries(
       tools.map((key) => [key, toolCopy[locale][key].heading]),
@@ -266,31 +251,14 @@ function PhotoGuide({
     "remove-exif": privacyCopy[locale].title,
     "resize-image": resizeCopy[locale].title,
     "images-to-pdf": imagesCopy[locale].title,
+    "merge-pdf": mergeCopy[locale].menu,
+    "compress-pdf": compressCopy[locale].menu,
     pdf: navigationCopy[locale].pdfHeading,
   };
-  const related =
-    task === "remove-background" || task === "remove-exif"
-      ? ([
-          "remove-background",
-          "remove-exif",
-          "blur-photo",
-          "resize-image",
-          undefined,
-        ] as const)
-      : ([
-          undefined,
-          ...tools,
-          "resize-image",
-          "remove-background",
-          "remove-exif",
-          "blur-photo",
-          "pdf",
-          "images-to-pdf",
-        ] as const);
   const copy = toolCopy[locale];
   return (
     <>
-      <section className="mt-12 border-t pt-8">
+      <section data-guide="" className="mt-12 border-t pt-8">
         <h2 className="text-xl font-semibold tracking-tight">
           {guide.heading}
         </h2>
@@ -305,22 +273,33 @@ function PhotoGuide({
           <GuideExample locale={locale} task={task} />
         )}
       </section>
-      <section className="mt-10 border-t pt-6">
+      <section data-related="" className="mt-10 border-t pt-6">
         <h2 className="text-xl font-semibold tracking-tight">{copy.related}</h2>
-        <ul className="mt-3 divide-y divide-border/60">
-          {related
-            .filter((other) => other !== task)
-            .map((other) => (
-              <li key={other ?? "home"}>
-                <a
-                  className="flex min-h-11 items-center py-2 font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  href={localePath(locale, other)}
-                >
-                  {!other ? dictionaries[locale].heading : labels[other]}
+        <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+          {relatedTasks(task).map((other) => (
+            <li key={other ?? "home"}>
+              <Button
+                asChild
+                variant="link"
+                size="touch"
+                className="justify-start"
+              >
+                <a href={localePath(locale, other)}>
+                  <ArrowRight data-icon="inline-start" />
+                  {other ? labels[other] : dictionaries[locale].heading}
                 </a>
-              </li>
-            ))}
+              </Button>
+            </li>
+          ))}
         </ul>
+      </section>
+      <section data-question="" className="mt-10 border-t pt-6">
+        <h2 className="text-xl font-semibold tracking-tight">
+          {navigationCopy[locale].title}
+        </h2>
+        <h3 className="mt-4 font-semibold">{faq.question}</h3>
+        <p className="mt-2 leading-relaxed text-foreground/80">{faq.answer}</p>
+        <HelpLink full locale={locale} task={task} />
       </section>
     </>
   );
