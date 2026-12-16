@@ -54,14 +54,47 @@ it("rejects stale branches, failed fetches and unresolved conflicts, then accept
     git(root, "clone", remote, work);
     git(work, "switch", "-c", "feature");
     commit(work, "local");
-    copyFileSync(
-      resolve(".githooks/pre-commit"),
-      join(work, ".git/hooks/pre-commit"),
-    );
+    for (const file of ["pre-commit", "pre-merge-commit", "check-markers.mjs"])
+      copyFileSync(resolve(".githooks", file), join(work, ".git/hooks", file));
     const stub = join(root, "pnpm");
     writeFileSync(stub, "#!/bin/sh\nexit 0\n");
     chmodSync(stub, 0o755);
     expect(hook().status).toBe(0);
+    git(work, "config", "user.name", "Test");
+    git(work, "config", "user.email", "test@example.org");
+    writeFileSync(join(work, "README.md"), "Heading\n=======\n");
+    git(work, "add", "README.md");
+    git(work, "commit", "-m", "valid heading");
+    writeFileSync(join(work, "README.md"), "Heading\n=======\n>>>>>>> other\n");
+    git(work, "add", "README.md");
+    expect(hook().stderr).toContain("conflict markers");
+    git(work, "restore", "--staged", "--worktree", "README.md");
+
+    git(work, "branch", "stale", "main");
+    writeFileSync(join(remote, "extra"), "new");
+    git(remote, "add", "extra");
+    git(
+      remote,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.org",
+      "commit",
+      "-m",
+      "advance",
+    );
+    git(work, "fetch", "origin");
+    git(work, "merge", "--no-ff", "origin/main", "-m", "sync");
+    expect(git(work, "rev-parse", "HEAD^2")).toBe(
+      git(remote, "rev-parse", "HEAD"),
+    );
+    git(work, "branch", "old-feature", "HEAD^1");
+    git(work, "switch", "stale");
+    expect(() =>
+      git(work, "merge", "--no-ff", "old-feature", "-m", "stale merge"),
+    ).toThrow(/missing commits/);
+    git(work, "merge", "--abort");
+    git(work, "switch", "feature");
     commit(remote, "upstream");
     writeFileSync(join(work, "staged"), "pending");
     git(work, "add", "staged");
