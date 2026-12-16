@@ -124,3 +124,42 @@ for (const mimeType of ["image/webp", "image/png"])
       }),
     ).toEqual([255, 0]);
   });
+
+test("keeps the verified download after an invalid replacement and clears it on reset", async ({
+  page,
+}) => {
+  await page.goto("/remove-exif/");
+  const main = page.locator("main");
+  const input = main.locator("input");
+  const buffer = Buffer.from(
+    await page.evaluate(
+      () => document.createElement("canvas").toDataURL().split(",")[1],
+    ),
+    "base64",
+  );
+  const file = { buffer, mimeType: "image/png", name: "personal.png" };
+  await input.setInputFiles(file);
+  await main
+    .getByRole("button", { name: privacyCopy.en.menu, exact: true })
+    .click();
+  const link = main.locator("a[download]");
+  await expect(link).toBeVisible();
+  const url = await link.getAttribute("href");
+  await input.setInputFiles({
+    ...file,
+    buffer: Buffer.concat([buffer.subarray(0, 33), buffer.subarray(-12)]),
+  });
+  await expect(main.getByRole("alert")).toBeVisible();
+  await expect(link).toHaveAttribute("href", url!);
+  const download = page.waitForEvent("download");
+  await link.click();
+  const saved = await download;
+  expect(saved.suggestedFilename()).toBe("photo.png");
+  expect(await saved.failure()).toBeNull();
+  await main.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(link).toHaveCount(0);
+  await expect(main.locator("img")).toHaveCount(0);
+  await expect(main.getByRole("alert")).toHaveCount(0);
+  await input.setInputFiles(file);
+  await expect(main.getByRole("status")).toHaveText(privacyCopy.en.none);
+});
