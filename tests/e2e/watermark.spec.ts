@@ -42,25 +42,32 @@ async function openEditor(page: Page, locale: Locale, batch = false) {
 }
 
 // Decode the actual output instead of checking only the editor preview.
-async function inspect(link: Locator) {
-  return link.evaluate(async (el: HTMLAnchorElement) => {
-    const blob = await (await fetch(el.href)).blob();
-    const bitmap = await createImageBitmap(blob);
-    const c = document.createElement("canvas");
-    c.width = bitmap.width;
-    c.height = bitmap.height;
+async function inspect(target: Locator) {
+  return target.evaluate(async (el) => {
+    let c: HTMLCanvasElement;
+    if (el instanceof HTMLCanvasElement) c = el;
+    else {
+      const blob = await (await fetch((el as HTMLAnchorElement).href)).blob();
+      if (blob.type !== "image/png") throw Error("Expected PNG");
+      const bitmap = await createImageBitmap(blob);
+      c = document.createElement("canvas");
+      c.width = bitmap.width;
+      c.height = bitmap.height;
+      c.getContext("2d")!.drawImage(bitmap, 0, 0);
+      bitmap.close();
+    }
     const ctx = c.getContext("2d")!;
-    ctx.drawImage(bitmap, 0, 0);
-    bitmap.close();
+    let darkest = 255;
     const { data } = ctx.getImageData(0, 0, c.width, c.height);
     let changed = 0,
       blue = 0;
     for (let i = 0; i < data.length; i += 4) {
+      darkest = Math.min(darkest, data[i]);
       if (data[i] !== 128 || data[i + 1] !== 128 || data[i + 2] !== 128)
         changed++;
       if (data[i + 2] > data[i] + 10) blue++;
     }
-    return { width: c.width, height: c.height, type: blob.type, changed, blue };
+    return { width: c.width, height: c.height, darkest, changed, blue };
   });
 }
 
@@ -121,7 +128,7 @@ test("applies text to a batch, keeps separate histories and marks both PNGs", as
   ]);
   expect(outputs.map((o) => o.width).sort()).toEqual([320, 400]);
   for (const output of outputs) {
-    expect(output).toMatchObject({ height: 240, type: "image/png" });
+    expect(output).toMatchObject({ height: 240 });
     expect(output.changed).toBeGreaterThan(10);
     expect(output.changed).toBeLessThan(output.width * output.height);
   }
@@ -139,7 +146,7 @@ test("renders the selected logo in the saved PNG", async ({ page }) => {
   const link = main.locator("a[download]");
   await expect(link).toBeVisible();
   const output = await inspect(link);
-  expect(output).toMatchObject({ width: 400, height: 240, type: "image/png" });
+  expect(output).toMatchObject({ width: 400, height: 240 });
   expect(output.blue).toBeGreaterThan(10);
   expect(output.changed).toBeLessThan(400 * 240);
 
@@ -244,4 +251,43 @@ test.describe("touch positioning", () => {
     await expect(center).toHaveAttribute("aria-checked", "true");
     await expect(text).toHaveValue("© Studio");
   });
+});
+
+test("transparency fades rotated, repeated black text in the preview and the saved PNG", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { main, text, button, prepare } = await openEditor(page, "uk");
+  const t = watermarkCopy.uk;
+  await text.fill("Fit to attach");
+  await main.locator('input[type="color"]').fill("#000000");
+  await button(t.repeat).click();
+  const slider = (name: string) =>
+    main.getByRole("slider", { name, exact: true });
+  for (let i = 0; i < 7; i++) await slider(t.size).press("ArrowLeft");
+  for (let i = 0; i < 4; i++) await slider(t.angle).press("PageDown");
+  await expect(slider(t.angle)).toHaveAttribute("aria-valuenow", "-40");
+  const transparency = slider("Прозорість");
+  await expect(transparency).toHaveAttribute("aria-valuenow", "25");
+  // On a gray (128) background, the darkest pixels should approach gray
+  // as the mark fades. Inspect the rendered pixels, not just the slider value.
+  for (const [key, value, min, max] of [
+    ["Home", 0, 0, 12],
+    ["End", 95, 117, 126],
+  ] as const) {
+    await transparency.press(key);
+    await expect(transparency).toHaveAttribute("aria-valuenow", String(value));
+    const preview = main.locator("canvas");
+    await expect
+      .poll(async () => {
+        const v = (await inspect(preview)).darkest;
+        return v >= min && v <= max;
+      })
+      .toBe(true);
+    await prepare.click();
+    const { darkest: saved } = await inspect(main.locator("a[download]"));
+    expect(saved).toBeGreaterThanOrEqual(min);
+    expect(saved).toBeLessThanOrEqual(max);
+    expect((await inspect(preview)).darkest).toBe(saved);
+  }
 });

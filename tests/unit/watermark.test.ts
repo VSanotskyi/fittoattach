@@ -49,8 +49,8 @@ it.each([1, 4])("centers the ink and scales the same text at %ix", (factor) => {
   expect(a).toBeCloseTo(1.28 * factor);
   expect(d).toBe(a);
   expect([x, y]).toEqual([400 * factor, 300 * factor]);
-  expect(ctx.globalAlpha).toBe(0.75);
-  expect(ctx.fillStyle).toBe(defaultMark.color);
+  expect(ctx.globalAlpha).toBe(1);
+  expect(ctx.fillStyle).toBe("#ffffffbf");
   expect(ctx.shadowBlur).toBeGreaterThan(0);
   expect(ctx.restore).toHaveBeenCalledOnce();
 });
@@ -64,6 +64,7 @@ it.each([0, 45, -90, 180])(
       { ...defaultMark, text: "unused", angle, size: 90, x: 1, y: 0 },
       logo,
     );
+    expect(ctx.globalAlpha).toBe(0.75);
     expect(ctx.fillText).not.toHaveBeenCalled();
     expect(ctx.drawImage).toHaveBeenLastCalledWith(logo, -50, -25);
     const [a, b, c, d, x, y] = ctx.setTransform.mock.calls[0];
