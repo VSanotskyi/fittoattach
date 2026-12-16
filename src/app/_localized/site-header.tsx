@@ -5,6 +5,7 @@ import {
   SidebarProvider,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
+import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
@@ -12,6 +13,7 @@ import { WorkspaceLink } from "./workspace-link";
 import {
   Files,
   FileDown,
+  Scissors,
   Scaling,
   Images,
   FilePlus2,
@@ -39,7 +41,9 @@ export function SiteHeader({
   const resize = task === "resize-image";
   const compress = task === "compress-pdf";
   const merge = task === "merge-pdf";
-  const photos = !merge && !compress && !resize && !create && !pdf && !faq;
+  const background = task === "remove-background";
+  const photos =
+    !background && !merge && !compress && !resize && !create && !pdf && !faq;
   return (
     <SidebarProvider>
       <header className="relative z-10 border-b border-border/60 bg-background">
@@ -71,6 +75,16 @@ export function SiteHeader({
                 >
                   <Scaling data-icon="inline-start" />
                   <span>{resizeCopy[locale].menu}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={background}>
+                <WorkspaceLink
+                  href={localePath(locale, "remove-background")}
+                  title={backgroundCopy[locale].menu}
+                  aria-current={background ? "page" : undefined}
+                >
+                  <Scissors data-icon="inline-start" />
+                  <span>{backgroundCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={pdf}>

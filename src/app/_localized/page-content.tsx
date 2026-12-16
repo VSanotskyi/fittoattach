@@ -1,5 +1,6 @@
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
+import { BackgroundTool } from "./background-tool";
 import { MergeTool } from "./merge-tool";
 import { CompressTool } from "./compress-tool";
 import { resizeGuide } from "./resize-guide";
@@ -52,10 +53,20 @@ export function PageContent({
     | Tool
     | "merge-pdf"
     | "compress-pdf"
+    | "remove-background"
     | "resize-image"
     | "pdf"
     | "images-to-pdf";
 }) {
+  if (task === "remove-background")
+    return (
+      <BackgroundTool
+        locale={locale}
+        text={dictionaries[locale].photo}
+        header={<SiteHeader locale={locale} task={task} />}
+        help={<HelpLink locale={locale} topic={task} />}
+      />
+    );
   if (task === "merge-pdf")
     return (
       <MergeTool
@@ -187,6 +198,7 @@ function HelpLink({
   topic:
     | Tool
     | "merge-pdf"
+    | "remove-background"
     | "compress-pdf"
     | "resize-image"
     | "images-to-pdf"

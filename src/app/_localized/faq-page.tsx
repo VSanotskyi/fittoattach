@@ -2,6 +2,7 @@ import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { resizeGuide } from "./resize-guide";
+import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
 import { imagesCopy } from "./images-copy";
 import { GuideExample } from "./guide-example";
@@ -84,6 +85,15 @@ export function FaqPage({ locale }: { locale: Locale }) {
       { question: images.question, answer: images.answer },
       ...photoPdfQuestions[locale],
     ],
+  });
+  const background = backgroundCopy[locale];
+  groups.splice(1, 0, {
+    id: "remove-background",
+    example: <></>,
+    topic: background.menu,
+    title: background.title,
+    href: localePath(locale, "remove-background"),
+    questions: [{ question: background.question, answer: background.answer }],
   });
   groups.splice(1, 0, {
     id: "resize-image",
