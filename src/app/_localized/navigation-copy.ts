@@ -88,11 +88,11 @@ export const navigationCopy: Record<Locale, Copy> = {
     closeMenu: "Fermer le menu",
     collapse: "Réduire la barre latérale",
     expand: "Développer la barre latérale",
-    pdfTitle: "Convertir un PDF en JPG ou PNG en ligne",
+    pdfTitle: "Convertir un PDF en PNG ou JPG sur votre appareil",
     formatChoice: {
-      question: "Faut-il convertir un PDF en JPG ou en PNG ?",
+      question: "PNG ou JPG pour un document scanné ?",
       answer:
-        "Choisissez JPG pour les pages avec des photos si le poids du fichier est important. Essayez PNG pour le texte, les schémas ou les captures d’écran. Vérifiez que les petits caractères restent lisibles après l’enregistrement.",
+        "Le JPG convient aux pages contenant surtout des photos. Pour du texte ou des schémas, essayez le PNG. Zoomez sur le résultat pour vérifier que les petits caractères restent lisibles avant l’envoi.",
     },
     pdfDescription:
       "Convertissez jusqu’à 20 pages PDF en JPG ou PNG sur votre appareil. Zoomez pour lire le texte, recadrez et enregistrez les images séparément ou en ZIP.",

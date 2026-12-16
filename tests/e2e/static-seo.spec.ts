@@ -171,7 +171,34 @@ for (const locale of supportedLocales) {
             () => document.documentElement.scrollWidth <= innerWidth,
           ),
         ).toBe(true);
+      } else if (locale === "uk" && task === "mb1") {
+        await expect(page.locator("main h1")).toHaveText(
+          "Стиснути фото до 1 МБ",
+        );
+        await expect(page.locator("[data-guide] h2")).toHaveText(
+          "Як зменшити розмір фото до 1 МБ",
+        );
+        await expect(example).toHaveCount(1);
+        await expect(example).toContainText(formatSize(10_498_543, locale));
+        await expect(example).toContainText("1600 × 2400 px");
+        await expect(example).toContainText(formatSize(882_419, locale));
+        await expect(example).toContainText("1200 × 1800 px");
+        await expect(page.locator("main figure + p a")).toHaveAttribute(
+          "href",
+          localePath(locale, "compress"),
+        );
       } else await expect(example).toHaveCount(0);
+      if (locale === "de" && task === "heic") {
+        await expect(page.locator("[data-guide] h2")).toHaveText(
+          "Mehrere HEIC-Dateien in JPG umwandeln",
+        );
+        await expect(page.locator("[data-guide] ol")).toContainText(
+          /20 HEIC.*500\u00a0KB.*500\u00a0KB statt 5\u00a0MB/,
+        );
+        await expect(page.locator("[data-question] p")).toContainText(
+          "ohne Konto",
+        );
+      }
       await expect(
         page.locator(`main ul a[href="${localePath(locale, "resize-image")}"]`),
       ).toHaveText(resizeCopy[locale].title);
@@ -388,7 +415,18 @@ for (const locale of supportedLocales) {
     const meta = localizedMetadata(locale, "pdf");
     expect((await page.goto(path))?.status()).toBe(200);
     await expect(page).toHaveTitle(String(meta.title));
-    await expect(page).toHaveTitle(/PDF.*JPG.*PNG.*Fit to Attach/);
+    if (locale === "fr") {
+      await expect(page).toHaveTitle(/PDF en PNG ou JPG.*Fit to Attach/);
+      await expect(page.locator("[data-guide] h2")).toHaveText(
+        "Comment convertir un PDF en PNG ?",
+      );
+      await expect(page.locator("[data-guide] ol")).toContainText(
+        /PNG.*JPG.*20 pages.*ZIP/,
+      );
+      await expect(page.locator("[data-question] h3")).toHaveText(
+        "PNG ou JPG pour un document scanné ?",
+      );
+    } else await expect(page).toHaveTitle(/PDF.*JPG.*PNG.*Fit to Attach/);
     await expect(page.locator("main h1")).toHaveText(/PDF.*JPG.*PNG/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",

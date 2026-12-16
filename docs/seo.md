@@ -74,6 +74,18 @@ When changing headings or the card layout, review long translations and Cyrillic
 
 After Google recrawls the root page, filter Search Console web queries using the custom regular expression `(?i)fit[ -]*to[ -]*attach`. Compare branded impressions and clicks by country with the previous period. Inspect the Pages tab for the landing URLs. Record an empty query table as insufficient evidence because [Search Console omits anonymized queries](https://support.google.com/webmasters/answer/7576553). A `site:` result alone cannot establish visibility for a brand query.
 
+## Localized search tests
+
+The 2026-12-16 OpenSEO keyword research informed three changes to existing pages. Keep the same canonical URL for variants of each query.
+
+| Market  | Query                 | Change to evaluate                                                               |
+| ------- | --------------------- | -------------------------------------------------------------------------------- |
+| Ukraine | стиснути фото до 1 мб | Explain the preset for application forms and show the measured portrait example. |
+| Germany | heic in jpg umwandeln | Explain batch conversion, the per-photo limit and individual downloads.          |
+| France  | pdf en png            | Lead the search title with PNG and explain how to switch from the JPG default.   |
+
+Record the actual deployment and Google recrawl dates for each URL. In Search Console, compare 28 days before deployment with 28 days after recrawl, filtering by page, country and device. Check impressions and clicks first. Compare CTR only for the same query at similar positions and with enough impressions. Track French “pdf en jpg” separately to catch any loss of visibility. Keep estimated market search volumes separate from site impressions.
+
 ## Measured examples
 
 The FAQ pages show one browser result per photo task. We used Chromium 159.0.8154.6 on 2026-12-14 with the default JPEG output and each page’s initial limit. To reproduce the measurements, use the fixtures in `tests/e2e/photo-tool.spec.ts` with the exported site.
@@ -123,7 +135,7 @@ Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing th
 
 ## Help navigation
 
-Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows short instructions, three to five related tools and one practical answer with a link to the localized FAQ. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. The 200 KB and 500 KB pages also show one measured example from the FAQ data below the tool. Keep the full question list in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
+Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows short instructions, three to five related tools and one practical answer with a link to the localized FAQ. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. The 200 KB and 500 KB pages and the Ukrainian 1 MB page also show one measured example from the FAQ data below the tool. Keep the full question list in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
 
 The localized home titles and H1s target the 2 MB limit. Keep the strict 1.9 MB shortcut in the home description. Keep related links within the same workflow. The sidebar and FAQ connect photo and PDF tools. The PDF title names both image formats. The FAQ explains which format to choose for photos or small print. The FAQ links directly to the importer and explains how to crop an imported page. The exported file is an image. The original PDF stays unchanged.
 

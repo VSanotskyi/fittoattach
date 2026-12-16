@@ -34,11 +34,11 @@ const published = {
 };
 const contentDates: Record<Locale, Record<Destination | "home", string>> = {
   en: published,
-  de: published,
-  fr: published,
+  de: { ...published, heic: "2026-12-16" },
+  fr: { ...published, pdf: "2026-12-16" },
   it: published,
   es: published,
-  uk: published,
+  uk: { ...published, mb1: "2026-12-16" },
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
