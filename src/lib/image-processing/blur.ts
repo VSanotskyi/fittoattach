@@ -117,20 +117,31 @@ export function renderEdits(
   }
 }
 
-export async function exportEdits(canvas: HTMLCanvasElement) {
+async function nativePng(canvas: HTMLCanvasElement, signal: AbortSignal) {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/png"),
   );
+  signal.throwIfAborted();
   if (
-    blob?.type !== "image/png" ||
-    !verifiedPng(
+    blob?.type === "image/png" &&
+    verifiedPng(
       new Uint8Array(await blob.arrayBuffer()),
       canvas.width,
       canvas.height,
     )
   )
-    throw Error("PNG export failed");
-  return blob;
+    return blob;
+}
+
+export async function exportEdits(
+  canvas: HTMLCanvasElement,
+  signal: AbortSignal,
+) {
+  const png = await nativePng(canvas, signal).catch(() => undefined);
+  signal.throwIfAborted();
+  if (png) return png;
+  const { encodeStrips } = await import("./png-strips");
+  return encodeStrips(canvas, signal);
 }
 
 // A reset is an undoable history entry. Store only rectangles, never pixel snapshots.

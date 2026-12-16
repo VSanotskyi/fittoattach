@@ -141,7 +141,7 @@ export function BlurTool({
         setPhoto(next);
         renderEdits(surface, next, []);
       } else {
-        const blob = await exportEdits(canvas.current!);
+        const blob = await exportEdits(canvas.current!, signal);
         if (!signal.aborted) setUrl(URL.createObjectURL(blob));
       }
     } catch {
