@@ -1,6 +1,19 @@
 #!/bin/sh
 set -eu
 
+if ! command -v pnpm >/dev/null 2>&1 || ! command -v node >/dev/null 2>&1; then
+  PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+  export PATH
+fi
+
+incoming_parents=
+if [ "${1:-}" = "--automatic-merge" ]; then
+  # During automatic merges Git exports the incoming commits before writing MERGE_HEAD.
+  incoming_parents=$(node -e 'for (const key of Object.keys(process.env)) {
+  if (/^GITHEAD_([a-f0-9]{40}|[a-f0-9]{64})$/.test(key)) console.log(key.slice(8))
+}')
+fi
+
 check_main() {
   if [ -n "$(git ls-files --unmerged)" ]; then
     echo 'Resolve conflicts and stage the resolved files before committing.' >&2
@@ -8,7 +21,7 @@ check_main() {
   fi
 
   # Catch conflict markers even if the file was already staged.
-  if ! git -c core.whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab diff --cached --check; then
+  if ! node "$(dirname "$0")/check-markers.mjs"; then
     echo 'Check the staged changes for leftover conflict markers.' >&2
     exit 1
   fi
@@ -22,6 +35,11 @@ check_main() {
     return 0
   fi
   # While completing a merge, HEAD alone does not include the incoming commits.
+  for parent in $incoming_parents; do
+    if git merge-base --is-ancestor refs/remotes/origin/main "$parent"; then
+      return 0
+    fi
+  done
   merge_heads=$(git rev-parse --git-path MERGE_HEAD)
   if [ -f "$merge_heads" ]; then
     while read -r parent; do
@@ -36,11 +54,6 @@ check_main() {
 }
 
 check_main
-
-if ! command -v pnpm >/dev/null 2>&1; then
-  PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-  export PATH
-fi
 
 if ! command -v pnpm >/dev/null 2>&1; then
   printf '%s\n' 'Fit to Attach: pnpm is required for pre-commit. See README.md.' >&2
