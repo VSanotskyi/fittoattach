@@ -73,11 +73,13 @@ export function MergeTool({
   locale,
   text,
   header,
+  help,
   children,
 }: {
   locale: Locale;
   text: Dictionary["photo"];
   header: ReactNode;
+  help: ReactNode;
   children: ReactNode;
 }) {
   const t = mergeCopy[locale],
@@ -416,6 +418,7 @@ export function MergeTool({
             </div>
           )}
         </Card>
+        {help}
         {!pages.length && children}
       </main>
     </>
