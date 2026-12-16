@@ -1,4 +1,5 @@
 "use client";
+import { PageHandle } from "./page-handle";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -6,7 +7,6 @@ import {
   ArrowUp,
   Download,
   Fullscreen,
-  GripVertical,
   ImagePlus,
   Trash2,
 } from "lucide-react";
@@ -241,40 +241,14 @@ export function ImagesTool({
                     }
                   >
                     <div className="flex items-center gap-2">
-                      <Button
-                        size="icon-touch"
-                        variant="ghost"
-                        className="touch-none cursor-grab"
-                        aria-label={t.move + " · " + label}
+                      <PageHandle
+                        i={i}
+                        label={t.move + " · " + label}
                         disabled={count < 2}
-                        onPointerDown={(e) => {
-                          if (e.button === 0)
-                            e.currentTarget.setPointerCapture(e.pointerId);
-                        }}
-                        onPointerMove={(e) => {
-                          if (!e.currentTarget.hasPointerCapture(e.pointerId))
-                            return;
-                          const row = document
-                            .elementFromPoint(e.clientX, e.clientY)
-                            ?.closest<HTMLElement>("li[data-page]");
-                          setTarget(row ? Number(row.dataset.page) : undefined);
-                          if (e.clientY < 50 || e.clientY > innerHeight - 50)
-                            window.scrollBy(0, e.clientY < 50 ? -20 : 20);
-                        }}
-                        onPointerUp={() => {
-                          if (target !== undefined) batch.move(i, target);
-                          setTarget(undefined);
-                        }}
-                        onLostPointerCapture={() => setTarget(undefined)}
-                        onKeyDown={(e) => {
-                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                            e.preventDefault();
-                            batch.move(i, i + (e.key === "ArrowUp" ? -1 : 1));
-                          }
-                        }}
-                      >
-                        <GripVertical />
-                      </Button>
+                        move={batch.move}
+                        target={target}
+                        setTarget={setTarget}
+                      />
                       {thumbnail && (
                         // eslint-disable-next-line @next/next/no-img-element -- Local page thumbnail
                         <img

@@ -1,4 +1,6 @@
+import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
+import { MergeTool } from "./merge-tool";
 import { CompressTool } from "./compress-tool";
 import { resizeGuide } from "./resize-guide";
 import { resizeCopy } from "./resize-copy";
@@ -46,8 +48,24 @@ export function PageContent({
   task,
 }: {
   locale: Locale;
-  task?: Tool | "compress-pdf" | "resize-image" | "pdf" | "images-to-pdf";
+  task?:
+    | Tool
+    | "merge-pdf"
+    | "compress-pdf"
+    | "resize-image"
+    | "pdf"
+    | "images-to-pdf";
 }) {
+  if (task === "merge-pdf")
+    return (
+      <MergeTool
+        locale={locale}
+        text={dictionaries[locale].photo}
+        header={<SiteHeader locale={locale} task={task} />}
+      >
+        <PdfLinks locale={locale} current={task} />
+      </MergeTool>
+    );
   if (task === "compress-pdf")
     return (
       <CompressTool
@@ -134,16 +152,17 @@ function PdfLinks({
   current,
 }: {
   locale: Locale;
-  current: "compress-pdf" | "pdf" | "images-to-pdf";
+  current: "merge-pdf" | "compress-pdf" | "pdf" | "images-to-pdf";
 }) {
   const labels = {
     pdf: navigationCopy[locale].pdfHeading,
     "images-to-pdf": imagesCopy[locale].title,
+    "merge-pdf": mergeCopy[locale].menu,
     "compress-pdf": compressCopy[locale].menu,
   };
   return (
     <ul className="mt-4 grid justify-items-start">
-      {(["compress-pdf", "pdf", "images-to-pdf"] as const)
+      {(["merge-pdf", "compress-pdf", "pdf", "images-to-pdf"] as const)
         .filter((target) => target !== current)
         .map((target) => (
           <li key={target} className="min-w-0 max-w-full">

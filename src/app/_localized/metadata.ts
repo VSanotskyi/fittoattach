@@ -1,3 +1,4 @@
+import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { resizeCopy } from "./resize-copy";
 import { resizeGuide } from "./resize-guide";
@@ -26,6 +27,8 @@ function pageCopy(locale: Locale, task?: Destination) {
         title: nav.pdfTitle,
         description: nav.pdfDescription,
       };
+    case "merge-pdf":
+      return { ...mergeCopy[locale], heading: mergeCopy[locale].title };
     case "compress-pdf":
       return {
         title: compressCopy[locale].searchTitle,

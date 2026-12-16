@@ -22,8 +22,8 @@ import type { Locale } from "./locales";
 import { pdfLabels } from "./pdf-labels";
 
 type Source =
-  | { file: File; count: number }
-  | { pdf: PDFDocumentProxy; number: number }
+  | { file: File; count: number; single?: { number: number; rotation: number } }
+  | { pdf: PDFDocumentProxy; number: number; rotation?: number }
   | { url: string };
 type Props = {
   source: Source;
@@ -64,6 +64,14 @@ function Pages(props: Props) {
     return () => controller.abort();
   }, [file]);
   if (!("file" in source)) return <Reader {...props} />;
+  if (source.single)
+    return (
+      <Reader
+        {...props}
+        source={doc ? { pdf: doc, ...source.single } : source}
+        loadFailed={doc === null}
+      />
+    );
   const t = pdfLabels[locale];
   return (
     <Reader
@@ -129,8 +137,10 @@ function Reader({
   const image = useRef<HTMLImageElement>(null);
   const area = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
-  const url = "url" in source ? source.url : rendered;
+  const url =
+    "file" in source ? undefined : "url" in source ? source.url : rendered;
   const pdf = "pdf" in source ? source.pdf : undefined;
+  const rotation = "rotation" in source ? source.rotation : 0;
   const number = "number" in source ? source.number : undefined;
 
   // Only the open dialog renders a full page. The batch owns result URLs.
@@ -138,7 +148,7 @@ function Reader({
     if (!pdf || !number) return;
     const controller = new AbortController();
     let owned: string | undefined;
-    pageFile(pdf, number, controller.signal)
+    pageFile(pdf, number, controller.signal, rotation)
       .then((file) => {
         if (controller.signal.aborted) return;
         owned = URL.createObjectURL(file);
@@ -151,7 +161,7 @@ function Reader({
       controller.abort();
       if (owned) URL.revokeObjectURL(owned);
     };
-  }, [pdf, number]);
+  }, [pdf, number, rotation]);
 
   useEffect(() => {
     const observer = new ResizeObserver(() => setView(fit));
