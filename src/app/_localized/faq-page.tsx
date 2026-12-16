@@ -1,3 +1,5 @@
+import { mergeGuide } from "./merge-guide";
+import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { resizeGuide } from "./resize-guide";
 import { resizeCopy } from "./resize-copy";
@@ -50,6 +52,14 @@ export function FaqPage({ locale }: { locale: Locale }) {
       copy.cropPage,
       copy.formatChoice,
     ],
+  });
+  groups.splice(2, 0, {
+    id: "merge-pdf",
+    example: <></>,
+    topic: mergeCopy[locale].menu,
+    title: mergeCopy[locale].title,
+    href: localePath(locale, "merge-pdf"),
+    questions: mergeGuide[locale].questions,
   });
   const compress = compressCopy[locale];
   groups.splice(2, 0, {
