@@ -36,6 +36,7 @@ async function render<T>(
   edge: number,
   signal: AbortSignal,
   encode: (canvas: HTMLCanvasElement) => T,
+  rotation = 0,
 ) {
   signal.throwIfAborted();
   const page = await pdf.getPage(number);
@@ -47,6 +48,7 @@ async function render<T>(
       throw new Error("Invalid page size");
     const viewport = page.getViewport({
       scale: edge / Math.max(width, height),
+      rotation: page.rotate + rotation,
     });
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
@@ -80,6 +82,7 @@ export async function pageFile(
   pdf: PDFDocumentProxy,
   number: number,
   signal: AbortSignal,
+  rotation = 0,
 ) {
   const blob = await render(
     pdf,
@@ -94,6 +97,7 @@ export async function pageFile(
           "image/png",
         );
       }),
+    rotation,
   );
   return new File([blob], `page-${String(number).padStart(3, "0")}.png`, {
     type: "image/png",

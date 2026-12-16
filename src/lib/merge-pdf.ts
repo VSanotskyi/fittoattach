@@ -1,4 +1,5 @@
 import {
+  degrees,
   EncryptedPDFError,
   PDFDict,
   PDFDocument,
@@ -8,7 +9,7 @@ import {
 import { pageLimit, pdfByteLimit } from "./pdf-pages";
 
 // Page numbers match the one-based numbers shown by PDF.js.
-export type MergePage = { file: File; number: number };
+export type MergePage = { file: File; number: number; rotation?: number };
 const name = PDFName.of;
 
 function unsupported(doc: PDFDocument) {
@@ -74,7 +75,12 @@ export async function mergePdfs(
         ordered[position] = copies[index++];
     }
     signal.throwIfAborted();
-    for (const page of ordered) output.addPage(page);
+    for (const [index, page] of ordered.entries()) {
+      const rotation = pages[index].rotation ?? 0;
+      if (rotation)
+        page.setRotation(degrees((page.getRotation().angle + rotation) % 360));
+      output.addPage(page);
+    }
     // Internal destinations can pull in pages outside the selection.
     const selected = new Set(ordered.map((page) => page.ref));
     for (const [ref, object] of output.context.enumerateIndirectObjects()) {

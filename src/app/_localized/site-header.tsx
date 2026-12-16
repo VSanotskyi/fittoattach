@@ -1,3 +1,4 @@
+import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import {
   Sidebar,
@@ -9,6 +10,7 @@ import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
 
 import {
+  Files,
   FileDown,
   Scaling,
   Images,
@@ -36,7 +38,8 @@ export function SiteHeader({
   const create = task === "images-to-pdf";
   const resize = task === "resize-image";
   const compress = task === "compress-pdf";
-  const photos = !compress && !resize && !create && !pdf && !faq;
+  const merge = task === "merge-pdf";
+  const photos = !merge && !compress && !resize && !create && !pdf && !faq;
   return (
     <SidebarProvider>
       <header className="relative z-10 border-b border-border/60 bg-background">
@@ -98,6 +101,16 @@ export function SiteHeader({
                 >
                   <FileDown data-icon="inline-start" />
                   <span>{compressCopy[locale].menu}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={merge}>
+                <WorkspaceLink
+                  href={localePath(locale, "merge-pdf")}
+                  title={mergeCopy[locale].menu}
+                  aria-current={merge ? "page" : undefined}
+                >
+                  <Files data-icon="inline-start" />
+                  <span>{mergeCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={faq}>
