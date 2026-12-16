@@ -7,8 +7,8 @@ Help people prepare a file that meets an upload form's format, size and dimensio
 | 1 · Released       | PDF to JPG or PNG          | Preview pages, select a batch, edit each image, apply a byte limit and save individual files or a ZIP.  |
 | 2 · Released       | Images to PDF              | Reorder photos, choose paper size and margins, preview and save one document.                           |
 | 3 · Released       | Resize to exact dimensions | Enter pixel dimensions, lock the aspect ratio and detect conflicts with the byte limit.                 |
-| 4 · In development | Compress PDF               | Reduce document size and check readability, actual bytes and retained text before saving.               |
-| 5                  | Merge PDFs                 | Reorder documents and pages, remove unwanted pages and export one PDF.                                  |
+| 4 · Released       | Compress PDF               | Reduce document size and check readability, actual bytes and retained text before saving.               |
+| 5 · In development | Merge PDFs                 | Reorder documents and pages, remove unwanted pages and export one PDF.                                  |
 | 6                  | Remove backgrounds         | Evaluate on-device models for download cost, memory, edge quality and transparency.                     |
 | 7                  | Remove EXIF and GPS        | Inspect metadata locally, remove it while preserving orientation and verify the exported file.          |
 | 8                  | Blur sensitive areas       | Select areas, undo changes and flatten the result. Explain why blur is unsuitable for secure redaction. |

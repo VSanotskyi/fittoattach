@@ -23,6 +23,7 @@ export function artwork(
     png: "PNG → JPG",
     webp: "WebP → JPG",
     pdf: "PDF → JPG / PNG",
+    "merge-pdf": "PDF + PDF",
     "compress-pdf": "PDF ↓",
     "images-to-pdf": "JPG → PDF",
     "resize-image": "px / %",

@@ -11,6 +11,7 @@ it.each(supportedLocales)(
     for (const task of [
       undefined,
       "compress-pdf",
+      "merge-pdf",
       "images-to-pdf",
       "pdf",
       "faq",
@@ -31,7 +32,7 @@ it.each(supportedLocales)(
       expect(inputs).toHaveLength(task === "faq" ? 0 : 1);
       if (task !== "faq")
         expect(inputs[0]).toContain(
-          task === "pdf" || task === "compress-pdf"
+          task === "merge-pdf" || task === "pdf" || task === "compress-pdf"
             ? "application/pdf"
             : "image/jpeg",
         );
