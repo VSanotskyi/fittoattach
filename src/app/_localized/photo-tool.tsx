@@ -1,5 +1,7 @@
 "use client";
 
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import { ResizeControls } from "./resize-controls";
 import { resizeCopy } from "./resize-copy";
 import { Alert } from "@/components/ui/alert";
@@ -122,7 +124,7 @@ export function PhotoTool({
   return (
     <>
       <HasLocalFiles value={hasFiles}>{header}</HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         {props.resizing && hasFiles ? (
           <h1 className="text-2xl font-semibold">{resizeCopy[locale].menu}</h1>
         ) : (
@@ -136,7 +138,7 @@ export function PhotoTool({
           setPending={setPending}
         />
         {hasFiles ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }
@@ -280,17 +282,15 @@ function PhotoCard({
             }}
           />
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <Button
+            <FilePickerButton
               id="photos"
               ref={picker}
-              type="button"
-              variant={entries.length ? "secondary" : "default"}
-              size="touch"
+              hasFiles={Boolean(entries.length)}
               aria-describedby="photo-file-status photo-batch-limit photo-formats"
               onClick={() => input.current?.click()}
             >
               {text.choose}
-            </Button>
+            </FilePickerButton>
             <span
               id="photo-file-status"
               aria-live="polite"

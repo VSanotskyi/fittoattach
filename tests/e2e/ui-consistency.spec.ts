@@ -44,6 +44,8 @@ for (const locale of supportedLocales) {
         exact: true,
       });
       await expect(choose).toHaveAttribute("data-variant", "default");
+      const shortcut = page.getByRole("button", { name: text.strictLimit });
+      expect(await shortcut.textContent()).toMatch(/1[.,]9\u00a0(MB|Mo|МБ)/);
       await summary.click();
       await expect(summary.locator("svg.lucide-globe")).toHaveCount(1);
       await expect(
@@ -88,3 +90,73 @@ for (const locale of supportedLocales) {
     },
   );
 }
+
+for (const locale of supportedLocales) {
+  test("skips navigation on tools and FAQ in " + locale, async ({ page }) => {
+    for (const task of ["images-to-pdf", "faq"] as const) {
+      await page.goto(localePath(locale, task));
+      const skip = page.locator('a[href="#main-content"]');
+      await page.keyboard.press("Tab");
+      await expect(skip).toBeFocused();
+      await expect(skip).toBeInViewport();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("main")).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(page.locator("main :focus")).toHaveCount(1);
+    }
+  });
+}
+
+test("file selection has the same priority in every editor", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  const { PDFDocument } = await import("pdf-lib");
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  const documentFile = {
+    name: "sample.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await pdf.save()),
+  };
+  const photo = {
+    name: "sample.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      await page.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d")!;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL().split(",")[1];
+      }),
+      "base64",
+    ),
+  };
+  for (const task of [
+    undefined,
+    "resize-image",
+    "blur-photo",
+    "watermark-photo",
+    "remove-exif",
+    "remove-background",
+    "images-to-pdf",
+    "pdf",
+    "compress-pdf",
+    "merge-pdf",
+  ] as const) {
+    const path = localePath("en", task);
+    await page.goto(path);
+    const picker = page.locator("main [data-file-picker]");
+    await expect(picker, path).toHaveAttribute("data-variant", "default");
+    await expect(picker, path).toHaveAttribute("data-size", "touch");
+    const opened = page.waitForEvent("filechooser");
+    await picker.click();
+    const chooser = await opened;
+    await chooser.setFiles(
+      task === "pdf" || task === "compress-pdf" || task === "merge-pdf"
+        ? documentFile
+        : photo,
+    );
+    await expect(picker, path).toHaveAttribute("data-variant", "secondary");
+  }
+});

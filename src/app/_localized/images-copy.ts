@@ -16,6 +16,8 @@ export const imagesCopy = {
     move: "Drag to reorder",
     up: "Move up",
     down: "Move down",
+    confirmRemoval:
+      "You can’t undo this action. Your original files stay on your device.",
     remove: "Remove",
     preview: "Preview PDF",
     save: "Save PDF",
@@ -41,6 +43,8 @@ export const imagesCopy = {
     move: "Zum Sortieren ziehen",
     up: "Nach oben",
     down: "Nach unten",
+    confirmRemoval:
+      "Du kannst diese Aktion nicht rückgängig machen. Die Originaldateien bleiben auf deinem Gerät.",
     remove: "Entfernen",
     preview: "PDF-Vorschau",
     save: "PDF speichern",
@@ -67,6 +71,8 @@ export const imagesCopy = {
     move: "Faire glisser pour déplacer",
     up: "Monter",
     down: "Descendre",
+    confirmRemoval:
+      "Cette action est irréversible. Vos fichiers d’origine resteront sur votre appareil.",
     remove: "Retirer",
     preview: "Aperçu du PDF",
     save: "Enregistrer le PDF",
@@ -93,6 +99,8 @@ export const imagesCopy = {
     move: "Trascina per riordinare",
     up: "Sposta su",
     down: "Sposta giù",
+    confirmRemoval:
+      "Non puoi annullare questa azione. I file originali resteranno sul dispositivo.",
     remove: "Rimuovi",
     preview: "Anteprima PDF",
     save: "Salva PDF",
@@ -118,6 +126,8 @@ export const imagesCopy = {
     move: "Arrastra para reordenar",
     up: "Subir",
     down: "Bajar",
+    confirmRemoval:
+      "No puedes deshacer esta acción. Los archivos originales se conservarán en tu dispositivo.",
     remove: "Quitar",
     preview: "Vista previa del PDF",
     save: "Guardar PDF",
@@ -143,6 +153,8 @@ export const imagesCopy = {
     move: "Перетягни для зміни порядку",
     up: "Вище",
     down: "Нижче",
+    confirmRemoval:
+      "Цю дію не можна скасувати. Оригінали файлів залишаться на пристрої.",
     remove: "Видалити",
     preview: "Переглянути PDF",
     save: "Зберегти PDF",

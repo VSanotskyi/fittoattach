@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { inspectImage } from "../../src/lib/image-processing/inspect";
 import { test, expect, type Page, type Locator } from "@playwright/test";
 
 async function sample(page: Page, transparent = false) {
@@ -376,4 +378,33 @@ test("photo help opens separately without replacing the active photo", async ({
   await expect(help.locator("#compress figure")).toContainText("Chromium");
   await help.close();
   await expect(link).toHaveAttribute("href", url!);
+});
+
+test("imports, crops and downloads a JPEG on a narrow screen @smoke", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const chooser = page.waitForEvent("filechooser");
+  await button(page, "Choose a photo").click();
+  const picker = await chooser;
+  await picker.setFiles(await sample(page));
+  await button(page, "Edit").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name: "1:1", exact: true }).click();
+  await button(dialog, "Apply").click();
+  await expect(dialog).toHaveCount(0);
+  const save = page.getByRole("link", { name: "Save JPEG", exact: true });
+  await expect.poll(() => dimensions(save)).toEqual([120, 120]);
+  const downloading = page.waitForEvent("download");
+  await save.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/\.jpe?g$/i);
+  const bytes = await readFile(await download.path());
+  expect(bytes.length).toBeLessThanOrEqual(2_000_000);
+  expect(inspectImage(bytes)).toMatchObject({
+    mime: "image/jpeg",
+    width: 120,
+    height: 120,
+  });
 });

@@ -1,4 +1,6 @@
 "use client";
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Download,
@@ -145,7 +147,7 @@ export function PhotoExportTool({
   return (
     <>
       <HasLocalFiles value={!!source}>{header}</HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {t.title}
@@ -262,14 +264,13 @@ export function PhotoExportTool({
                     </Button>
                   )
                 )}
-                <Button
-                  variant={source ? "outline" : "default"}
-                  size="touch"
+                <FilePickerButton
+                  hasFiles={Boolean(source)}
                   onClick={() => picker.current?.click()}
                 >
                   <ImagePlus data-icon="inline-start" />
                   {text.choose}
-                </Button>
+                </FilePickerButton>
                 {source && (
                   <Button
                     variant="ghost"
@@ -289,7 +290,7 @@ export function PhotoExportTool({
           </CardFooter>
         </Card>
         {source ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }

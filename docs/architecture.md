@@ -38,7 +38,7 @@ An edit replaces the affected job and revokes its previous download URL. The que
 
 - Review the HEIC decoder’s [upstream license](https://github.com/hoppergee/heic-to) and distribution requirements before publishing the browser bundle.
 
-- Run `pnpm lint`, `pnpm typecheck`, and `pnpm build`. Check all eight pages in each of the six locales, including `html lang`, canonical URLs, and reciprocal hreflang links. Set the real `SITE_URL` for release builds.
+- Run `pnpm lint`, `pnpm typecheck`, and `pnpm build`. For a release, set the production `SITE_URL` and `SITE_INDEXABLE=true` before building. Run `pnpm exec playwright test tests/e2e/export-links.spec.ts` with the same settings to verify every destination in all six locales, including `html lang`, canonical URLs, reciprocal hreflang links and structured data.
 - Use these fixtures for image processing: a compliant JPEG, a large portrait JPEG with EXIF orientation and small text, a transparent PNG, an unreadable file, WebP, AVIF, BMP, animated GIF, and synthetic HEIC. Force the native HEIC decoder to fail in a browser test and verify the fallback JPEG. Check byte counts, output types, and errors. Add focused automated checks with the implementation.
 - In Safari on a real iPhone, choose an untouched photo through Photos and Files, record the file type received through each picker, and complete the flow through reattachment. Run repeated selections of the synthetic 48-megapixel EXIF JPEG in Safari on the device and check for tab reloads, memory pressure, upright text, and a reattachable JPEG within the byte limit. Emulation does not replace this check.
 

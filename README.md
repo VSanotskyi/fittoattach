@@ -108,13 +108,14 @@ Examples: `feat: add WebP output`, `fix: prevent stale download links`, `docs: d
 ## Tests and CI
 
 - Formatting: `pnpm format:check` to verify; `pnpm format` to fix.
-- Unit tests: `pnpm test`. Coverage: `pnpm test:coverage` (HTML report in `coverage/`). The V8 report includes every TypeScript and TSX file under `src/`. See `coverage/coverage-summary.json` for per-file totals. Playwright exercises the exported app separately and does not contribute to unit coverage.
+- Unit tests: `pnpm test`. Coverage: `pnpm test:coverage` (HTML report in `coverage/`). The V8 report includes every TypeScript and TSX file under `src/`. See `coverage/coverage-summary.json` for per-file totals. Playwright exercises the exported app separately and does not contribute to unit coverage. Vitest enforces minimum percentages for the whole source tree and for processing logic under `src/lib/`. See `vitest.config.mts` for the thresholds and `AGENTS.md` for the regression and UI checklist.
 - Browser tests: install Chromium with `pnpm exec playwright install chromium`, then run `pnpm build` and `pnpm test:e2e`. Python 3 serves the local static export during the test.
 - Full suite: `pnpm test:all` runs unit tests with coverage, builds the static site, then runs browser tests. Install Chromium once as described above.
 - Local commits and automatic merge commits run the same checks. Fast-forward merges create no commit. Markdown heading underlines such as `=======` following a title are allowed.
 - The hook fetches `origin/main` before the checks and again after the test suite. It blocks commits if the fetch fails, the index contains unresolved conflicts or newly staged conflict markers, or the proposed parents do not include the latest main commit. It leaves your staged files and working tree untouched. Save local edits, merge or rebase onto `origin/main`, resolve conflicts and stage the resolutions before retrying. A merge in progress can supply the latest main commit through its incoming parent.
 - The local pre-commit hook runs formatting, lint, type checks, and the full suite. `pnpm install` enables the hook in a new checkout. If needed, run `pnpm hooks:install`. If Git already has custom hooks, keep them and call `.githooks/pre-commit` from your existing pre-commit hook.
-- GitHub Actions runs these checks on pull requests and pushes to `main`. CI does not deploy.
+- GitHub Actions runs these checks on pull requests and pushes to `main`. It also runs a WebKit smoke test and verifies both SEO suites against an indexable export using a reserved example origin. CI retains Playwright traces and error contexts for seven days on failure. Use synthetic inputs only. CI does not deploy.
+- To reproduce the WebKit check after a build, install the browser with `pnpm exec playwright install webkit` and run `pnpm exec playwright test --browser=webkit --grep @smoke`. On Linux, install missing system libraries with Playwright’s `--with-deps` option. [Real iPhone release checks](docs/architecture.md#release-checks) remain separate.
 
 ## Production monitoring
 

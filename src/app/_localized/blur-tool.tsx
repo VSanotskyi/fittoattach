@@ -1,4 +1,6 @@
 "use client";
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import {
   useState,
   useRef,
@@ -212,7 +214,7 @@ export function BlurTool({
   return (
     <>
       <HasLocalFiles value={!!photo}>{header}</HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {t.title}
@@ -400,20 +402,19 @@ export function BlurTool({
                       {t.prepare}
                     </Button>
                   ))}
-                <Button
-                  size="touch"
-                  variant={photo ? "outline" : "default"}
+                <FilePickerButton
+                  hasFiles={Boolean(photo)}
                   onClick={() => picker.current?.click()}
                 >
-                  <ImagePlus />
+                  <ImagePlus data-icon="inline-start" />
                   {text.choose}
-                </Button>
+                </FilePickerButton>
               </>
             )}
           </CardFooter>
         </Card>
         {photo ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }

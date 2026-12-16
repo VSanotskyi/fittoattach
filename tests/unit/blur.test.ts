@@ -1,6 +1,7 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   activeEdits,
+  renderEdits,
   exportEdits,
   selection,
   keyboardArea,
@@ -75,4 +76,38 @@ it("stops reading edited pixels on cancellation between strips", async () => {
     name: "AbortError",
   });
   expect(reads).toBe(1);
+});
+
+it("covers sensitive pixels before sampling and restores opaque edges after blur", () => {
+  const order: string[] = [];
+  const image = { data: new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 255, 0]) };
+  const scratch = {
+    width: 0,
+    height: 0,
+    getContext: () => ({
+      drawImage: () => order.push("sample"),
+      getImageData: () => image,
+      putImageData: vi.fn(),
+    }),
+  };
+  vi.stubGlobal("document", { createElement: () => scratch });
+  const canvas = {
+    getContext: () => ({
+      clearRect: vi.fn(),
+      drawImage: (item: unknown) =>
+        order.push(item === scratch ? "blur" : "source"),
+      fillRect: () => order.push("cover"),
+    }),
+  } as unknown as HTMLCanvasElement;
+  try {
+    renderEdits(canvas, { width: 16, height: 8 } as ImageBitmap, [
+      { mode: "blur", x: 0, y: 0, width: 1, height: 1 },
+      { mode: "cover", x: 0, y: 0, width: 0.5, height: 1 },
+    ]);
+    expect(order).toEqual(["source", "cover", "sample", "blur", "cover"]);
+    expect([...image.data]).toEqual([255, 0, 0, 128, 255, 0, 0, 128]);
+    expect([scratch.width, scratch.height]).toEqual([0, 0]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

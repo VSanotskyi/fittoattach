@@ -1,4 +1,6 @@
 "use client";
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import { PageHandle } from "./page-handle";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -11,6 +13,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { mergeCopy } from "./merge-copy";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Choice } from "./choice";
@@ -97,6 +107,13 @@ export function ImagesTool({
   const batch = usePhotoBatch(true);
   const { entries } = batch;
   const t = imagesCopy[locale];
+  const clear = mergeCopy[locale].clear;
+  const addButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
+  const [removal, setRemoval] = useState<{
+    id: number | "all";
+    title: string;
+  }>();
   const picker = useRef<HTMLInputElement>(null);
   const [layout, setLayout] = useState<Layout>({
     paper: "A4",
@@ -119,7 +136,7 @@ export function ImagesTool({
   return (
     <>
       <HasLocalFiles value={count > 0}>{header}</HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {count ? t.menu : t.title}
@@ -146,15 +163,15 @@ export function ImagesTool({
             }}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <Button
-              size="touch"
-              variant={count ? "secondary" : "default"}
+            <FilePickerButton
+              ref={addButton}
+              hasFiles={Boolean(count)}
               disabled={count >= pageLimit}
               onClick={() => picker.current?.click()}
             >
               <ImagePlus data-icon="inline-start" />
               {t.add}
-            </Button>
+            </FilePickerButton>
             <span
               className="text-sm text-muted-foreground"
               role={overflow ? "alert" : "status"}
@@ -165,12 +182,13 @@ export function ImagesTool({
               <Button
                 variant="ghost"
                 size="touch"
-                onClick={() => {
-                  batch.replace([], "image/jpeg", budget);
-                  setOverflow(false);
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  returnFocus.current = event.currentTarget;
+                  setRemoval({ id: "all", title: clear });
                 }}
               >
-                {text.cancel}
+                {clear}
               </Button>
             )}
           </div>
@@ -287,9 +305,10 @@ export function ImagesTool({
                         variant="ghost"
                         size="icon-touch"
                         aria-label={t.remove + " · " + label}
-                        onClick={() => {
-                          batch.remove(id, pageBudget(limit, count - 1));
-                          setOverflow(false);
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          returnFocus.current = event.currentTarget;
+                          setRemoval({ id, title: t.remove + " · " + label });
                         }}
                       >
                         <Trash2 />
@@ -340,8 +359,47 @@ export function ImagesTool({
             </ol>
           )}
         </Card>
+        <Dialog
+          open={!!removal}
+          onOpenChange={(open) => {
+            if (!open) setRemoval(undefined);
+          }}
+        >
+          <DialogContent
+            className="max-h-[90dvh] overflow-y-auto overscroll-contain"
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              (returnFocus.current ?? addButton.current)?.focus();
+            }}
+          >
+            <DialogTitle>{removal?.title}</DialogTitle>
+            <DialogDescription>{t.confirmRemoval}</DialogDescription>
+            <div className="flex flex-wrap justify-end gap-2">
+              <DialogClose asChild>
+                <Button size="touch" variant="outline">
+                  {text.cancel}
+                </Button>
+              </DialogClose>
+              <Button
+                size="touch"
+                variant="destructive"
+                onClick={() => {
+                  if (!removal) return;
+                  returnFocus.current = null;
+                  if (removal.id === "all")
+                    batch.replace([], "image/jpeg", budget);
+                  else batch.remove(removal.id, pageBudget(limit, count - 1));
+                  setOverflow(false);
+                  setRemoval(undefined);
+                }}
+              >
+                {removal?.id === "all" ? clear : t.remove}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
         {count ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }

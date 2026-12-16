@@ -62,7 +62,11 @@ In Search Console, filter Web Search by country and landing page separately. A l
 
 Use “Fit to Attach” consistently in the header, page titles and Open Graph metadata. The indexable root page provides a single WebSite object with “FitToAttach” and the canonical hostname as alternative names. [Google’s site name guidance](https://developers.google.com/search/docs/appearance/site-names) covers the label shown above a result. Google chooses that label automatically. This markup cannot guarantee rankings.
 
+Each indexable tool page also describes the free browser tool with a [WebApplication](https://schema.org/WebApplication) JSON-LD object. Its name, description, language and URL follow the page’s H1, meta description, HTML language and canonical URL. FAQ pages omit the application object. Preview builds omit both types of structured data.
+
 ### Social previews
+
+Open Graph uses a language and territory for each locale and lists the five other translations in `og:locale:alternate`. Keep these social tags separate from language-only hreflang links.
 
 The static build generates a 1200 × 630 PNG for every locale and destination under `out/social/`. Each card uses the localized H1, the brand mark and a tool label. A valid HTTPS `SITE_URL` enables absolute Open Graph and Twitter image URLs. Keep preview indexing disabled. The images are metadata only and do not need entries in the page sitemap.
 
