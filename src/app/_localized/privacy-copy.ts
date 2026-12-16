@@ -4,7 +4,7 @@ export const privacyCopy = {
     title: "Remove EXIF and GPS from photos",
     search: "Remove EXIF and GPS metadata from photos online",
     description:
-      "Check a JPG, PNG or WebP for EXIF and GPS tags in your browser. Save a verified PNG copy without those tags. Your original stays on your device.",
+      "Check a JPG, PNG or WebP for GPS tags. Remove EXIF location data in your browser and save a verified PNG copy without uploading your photo.",
     hint: "Up to 16 MP and 32 MiB. The PNG may be larger.",
     gps: "EXIF with a GPS tag detected",
     exif: "EXIF detected",
@@ -20,7 +20,7 @@ export const privacyCopy = {
     title: "EXIF- und GPS-Daten aus Fotos entfernen",
     search: "EXIF und GPS online aus Fotos entfernen",
     description:
-      "Prüfe JPG, PNG und WebP im Browser auf EXIF- und GPS-Tags. Speichere eine geprüfte PNG-Kopie ohne diese Tags. Das Original bleibt auf deinem Gerät.",
+      "Prüfe JPG, PNG oder WebP auf GPS-Tags. Entferne EXIF-Standortdaten direkt im Browser und speichere eine geprüfte PNG-Kopie ohne Foto-Upload.",
     hint: "Bis 16 MP und 32 MiB. Die PNG-Datei kann größer sein.",
     gps: "EXIF mit GPS-Tag erkannt",
     exif: "EXIF erkannt",
@@ -36,7 +36,7 @@ export const privacyCopy = {
     title: "Supprimer les données EXIF et GPS des photos",
     search: "Supprimer les métadonnées EXIF et GPS en ligne",
     description:
-      "Vérifiez les balises EXIF et GPS de vos JPG, PNG et WebP dans le navigateur. Enregistrez une copie PNG vérifiée sans ces balises. L’original reste sur votre appareil.",
+      "Vérifiez les balises GPS d’un JPG, PNG ou WebP. Retirez les données EXIF de localisation et enregistrez un PNG vérifié sans envoyer la photo en ligne.",
     hint: "Jusqu’à 16 Mpx et 32 Mio. Le PNG peut être plus lourd.",
     gps: "Données EXIF avec balise GPS détectées",
     exif: "Données EXIF détectées",
@@ -52,7 +52,7 @@ export const privacyCopy = {
     title: "Rimuovi i dati EXIF e GPS dalle foto",
     search: "Rimuovi metadati EXIF e GPS dalle foto online",
     description:
-      "Controlla i tag EXIF e GPS di JPG, PNG e WebP nel browser. Salva una copia PNG verificata senza questi tag. L’originale resta sul dispositivo.",
+      "Controlla i tag GPS di un JPG, PNG o WebP. Rimuovi i dati EXIF di geolocalizzazione nel browser e salva un PNG verificato senza caricare la foto online.",
     hint: "Fino a 16 MP e 32 MiB. Il PNG può essere più grande.",
     gps: "Rilevati dati EXIF con tag GPS",
     exif: "Dati EXIF rilevati",
@@ -68,7 +68,7 @@ export const privacyCopy = {
     title: "Elimina los datos EXIF y GPS de tus fotos",
     search: "Eliminar metadatos EXIF y GPS de fotos en línea",
     description:
-      "Comprueba las etiquetas EXIF y GPS de JPG, PNG y WebP en tu navegador. Guarda una copia PNG verificada sin esas etiquetas. El original queda en tu dispositivo.",
+      "Comprueba las etiquetas GPS de un JPG, PNG o WebP. Elimina los datos EXIF de ubicación en el navegador y guarda un PNG verificado sin subir la foto.",
     hint: "Hasta 16 MP y 32 MiB. El PNG puede ocupar más espacio.",
     gps: "Datos EXIF con etiqueta GPS detectados",
     exif: "Datos EXIF detectados",
@@ -84,7 +84,7 @@ export const privacyCopy = {
     title: "Видали EXIF і GPS із фото",
     search: "Видалити метадані EXIF і GPS із фото онлайн",
     description:
-      "Перевір JPG, PNG або WebP на наявність тегів EXIF і GPS у браузері. Збережи перевірену PNG-копію без цих тегів. Оригінал залишається на пристрої.",
+      "Перевір теги GPS у JPG, PNG або WebP. Видали дані EXIF про місце зйомки й збережи перевірену PNG-копію в браузері без надсилання фото на сервер.",
     hint: "До 16 Мп і 32 МіБ. PNG може бути більшим за оригінал.",
     gps: "Виявлено EXIF із тегом GPS",
     exif: "Виявлено EXIF",

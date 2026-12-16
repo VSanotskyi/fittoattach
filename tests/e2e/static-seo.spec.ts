@@ -492,3 +492,57 @@ test("merge help is reciprocal and localized without JavaScript", async ({
     );
   }
 });
+
+for (const locale of supportedLocales) {
+  test(
+    "links photo exports and renders localized guidance without JavaScript in " +
+      locale,
+    async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto(localePath(locale));
+      for (const task of ["remove-background", "remove-exif"] as const) {
+        const url = localePath(locale, task);
+        await expect(page.locator('main a[href="' + url + '"]')).toBeVisible();
+      }
+      for (const task of ["remove-background", "remove-exif"] as const) {
+        const path = localePath(locale, task);
+        expect((await page.goto(path))?.status()).toBe(200);
+        const metadata = localizedMetadata(locale, task);
+        await expect(page).toHaveTitle(String(metadata.title));
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+          "content",
+          metadata.description!,
+        );
+        await expect(page.locator("main ol li")).toHaveCount(3);
+        await expect(page.locator("main ol")).toContainText(
+          task === "remove-exif" ? "GPS" : "PNG",
+        );
+        const sibling =
+          task === "remove-exif" ? "remove-background" : "remove-exif";
+        for (const related of [sibling, "resize-image", undefined] as const)
+          await expect(
+            page.locator('main a[href="' + localePath(locale, related) + '"]'),
+          ).toBeVisible();
+        await expect(page.locator('main a[href="' + path + '"]')).toHaveCount(
+          0,
+        );
+        const { origin, languages } = siteSeo(task);
+        if (origin) {
+          await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+            "href",
+            origin + path,
+          );
+          for (const lang of [...supportedLocales, "x-default"])
+            await expect(
+              page.locator('link[hreflang="' + lang + '"]'),
+            ).toHaveAttribute("href", languages![lang]);
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+      }
+    },
+  );
+}
