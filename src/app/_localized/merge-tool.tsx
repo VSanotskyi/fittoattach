@@ -1,9 +1,12 @@
 "use client";
+import { ConfirmReplacement } from "./confirm-replacement";
+import type { organizerLabels } from "./organize-copy";
 import { FilePickerButton } from "./file-picker-button";
 import { ToolHeading, ToolMain } from "./tool-main";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Files,
+  ListOrdered,
   FilePlus2,
   Download,
   Fullscreen,
@@ -72,12 +75,14 @@ async function readPages(files: File[], pages: Entry[], signal: AbortSignal) {
 }
 
 export function MergeTool({
+  organize,
   locale,
   text,
   header,
   help,
   children,
 }: {
+  organize?: ReturnType<typeof organizerLabels>;
   locale: Locale;
   text: Dictionary["photo"];
   header: ReactNode;
@@ -105,6 +110,10 @@ export function MergeTool({
   const [error, setError] = useState<keyof typeof messages>();
   const [output, setOutput] = useState<Output>();
   const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<Entry[]>();
+  const opener = useRef<HTMLButtonElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  const previews = useRef<(HTMLButtonElement | null)[]>([]);
   const picker = useRef<HTMLInputElement>(null);
   const job = useRef<AbortController | null>(null);
   useEffect(() => () => job.current?.abort(), []);
@@ -119,6 +128,10 @@ export function MergeTool({
     setError(undefined);
     setStep(index);
   }
+  function replace(next: Entry[]) {
+    setHistory([next]);
+    select(0);
+  }
   function change(next: Entry[]) {
     const previous = history.slice(Math.max(0, step - 48), step + 1);
     // Evict old snapshots if removed files would exceed the local input budget.
@@ -129,6 +142,14 @@ export function MergeTool({
       previous.shift();
     setHistory([...previous, next]);
     select(previous.length);
+  }
+  function removePages(index?: number) {
+    const next = pages.filter((_, i) => index !== undefined && i !== index);
+    change(next);
+    requestAnimationFrame(() => {
+      if (index === undefined || !next.length) undo.current?.focus();
+      else previews.current[Math.min(index, next.length - 1)]?.focus();
+    });
   }
   function move(from: number, to: number) {
     if (from === to || !pages[to]) return;
@@ -145,10 +166,25 @@ export function MergeTool({
     setError(undefined);
     try {
       if (files) {
-        const added = await readPages(files, pages, signal);
+        if (organize) {
+          if (files.length !== 1) {
+            setError("invalid");
+            return;
+          }
+          const { replacementError } = await import("@/lib/pdf-edit");
+          const reason = await replacementError(files[0], signal);
+          signal.throwIfAborted();
+          if (reason) {
+            setError(reason);
+            return;
+          }
+        }
+        const added = await readPages(files, organize ? [] : pages, signal);
         signal.throwIfAborted();
         if (typeof added === "string") setError(added);
-        else change([...pages, ...added]);
+        else if (!organize) change([...pages, ...added]);
+        else if (pages.length || history.length > 1) setPending(added);
+        else replace(added);
       } else {
         const { mergePdfs } = await import("@/lib/merge-pdf");
         const result = await mergePdfs(pages, signal);
@@ -177,15 +213,15 @@ export function MergeTool({
       </HasLocalFiles>
       <ToolMain>
         <ToolHeading
-          title={t.title}
-          description={t.description}
+          title={organize?.title ?? t.title}
+          description={organize?.description ?? t.description}
           active={pages.length > 0}
         />
         <Card className="mt-8 gap-4 p-4 sm:p-6">
           <Input
             type="file"
             hidden
-            multiple
+            multiple={!organize}
             ref={picker}
             accept="application/pdf,.pdf"
             disabled={busy}
@@ -195,21 +231,38 @@ export function MergeTool({
               if (files.length) void run(files);
             }}
           />
-          <p className="text-sm text-muted-foreground">{t.limit}</p>
+          {organize && (
+            <ConfirmReplacement
+              open={!!pending}
+              opener={opener}
+              title={organize.replace}
+              confirm={organize.confirm}
+              cancel={text.cancel}
+              dismiss={() => setPending(undefined)}
+              accept={() => {
+                if (pending) replace(pending);
+              }}
+            />
+          )}
+          <p className="text-sm text-muted-foreground">
+            {organize ? compressCopy[locale].hint : t.limit}
+          </p>
           <div className="flex flex-wrap items-center gap-2">
             <FilePickerButton
+              ref={opener}
               hasFiles={Boolean(pages.length)}
               disabled={busy}
               onClick={() => picker.current?.click()}
             >
               <FilePlus2 data-icon="inline-start" />
-              {t.add}
+              {organize ? pdf.choose : t.add}
             </FilePickerButton>
             {history.length > 1 && (
               <>
                 <Button
                   size="icon-touch"
                   variant="outline"
+                  ref={undo}
                   title={edit.undo}
                   aria-label={edit.undo}
                   disabled={busy || !step}
@@ -234,7 +287,7 @@ export function MergeTool({
                 variant="ghost"
                 size="touch"
                 disabled={busy}
-                onClick={() => change([])}
+                onClick={() => removePages()}
               >
                 {t.clear}
               </Button>
@@ -300,6 +353,9 @@ export function MergeTool({
                         text={text}
                       >
                         <Button
+                          ref={(button) => {
+                            previews.current[i] = button;
+                          }}
                           size="preview"
                           variant="preview"
                           className="size-20 sm:h-20"
@@ -373,7 +429,7 @@ export function MergeTool({
                         title={labels.remove}
                         aria-label={labels.remove + " · " + label}
                         disabled={busy}
-                        onClick={() => change(pages.filter((p) => p !== item))}
+                        onClick={() => removePages(i)}
                       >
                         <Trash2 />
                       </Button>
@@ -385,14 +441,21 @@ export function MergeTool({
           )}
           {pages.length > 0 && !busy && !output && (
             <Button size="touch" className="self-start" onClick={() => run()}>
-              <Files data-icon="inline-start" />
-              {t.menu}
+              {organize ? (
+                <ListOrdered data-icon="inline-start" />
+              ) : (
+                <Files data-icon="inline-start" />
+              )}
+              {organize?.prepare ?? t.menu}
             </Button>
           )}
           {output && (
             <div className="flex flex-wrap items-center gap-2">
               <Button size="touch" asChild>
-                <a download={output.file.name} href={output.url}>
+                <a
+                  download={organize ? "organized.pdf" : output.file.name}
+                  href={output.url}
+                >
                   <Download data-icon="inline-start" />
                   {labels.save}
                 </a>

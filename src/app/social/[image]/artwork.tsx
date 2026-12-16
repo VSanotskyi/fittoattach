@@ -28,6 +28,7 @@ export function artwork(
     pdf: "PDF → JPG / PNG",
     "split-pdf": "PDF → 1, 2, 3",
     "sign-pdf": pdfActions[locale]["sign-pdf"].menu,
+    "organize-pdf": "3 → 1 → 2",
     "merge-pdf": "PDF + PDF",
     "compress-pdf": "PDF ↓",
     "images-to-pdf": "JPG → PDF",
@@ -35,6 +36,7 @@ export function artwork(
     "watermark-photo": watermarkCopy[locale].menu,
     "remove-exif": "EXIF → PNG",
     "remove-background": "AI → PNG",
+    "id-photo": "600 × 600",
     "resize-image": "px / %",
     faq: navigationCopy[locale].faq,
   };

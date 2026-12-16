@@ -29,7 +29,8 @@ it.each(supportedLocales)(
       expect(inputs).toHaveLength(task === "faq" ? 0 : 1);
       if (task !== "faq")
         expect(inputs[0]).toContain(
-          task === "merge-pdf" ||
+          task === "organize-pdf" ||
+            task === "merge-pdf" ||
             task === "split-pdf" ||
             task === "sign-pdf" ||
             task === "pdf" ||

@@ -1,3 +1,4 @@
+import { organizerLabels } from "@/app/_localized/organize-copy";
 import { expect, it, vi, afterEach } from "vitest";
 import { userEvent, page } from "vitest/browser";
 import { PDFDocument } from "pdf-lib";
@@ -208,5 +209,76 @@ it("validates a replacement before discarding the current compression input", as
   expect(document.body.textContent).toContain("example.pdf");
   select(new File([await sample(2)], "replacement.pdf"));
   await expect.element(page.getByText("replacement.pdf")).toBeVisible();
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+});
+
+it("organizes a single PDF with reversible page edits, invalidation and safe replacement", async () => {
+  mount(<MergeTool {...props} organize={organizerLabels("en")} />);
+  const rows = () => Array.from(document.querySelectorAll("li[data-page]"));
+  const doc = await sample();
+  const destroy = preview();
+  select(doc);
+  await expect.poll(() => rows().length).toBe(3);
+  expect(destroy).toHaveBeenCalledOnce();
+  await button("Move down · Page 1").click();
+  await button("Rotate 90° · Page 1").click();
+  await button("Remove · Page 2").click();
+  expect(rows()).toHaveLength(2);
+  await expect.element(button("Preview PDF · Page 2")).toHaveFocus();
+  await button("Undo").click();
+  expect(rows()).toHaveLength(3);
+  await button("Redo").click();
+  await button("Prepare PDF").click();
+  await expect.poll(() => links().length).toBe(1);
+  const file = await download();
+  expect(file.type).toBe("application/pdf");
+  expect(links()[0].download).toBe("organized.pdf");
+  const output = await PDFDocument.load(await file.arrayBuffer());
+  expect(
+    output.getPages().map((p) => [p.getWidth(), p.getRotation().angle]),
+  ).toEqual([
+    [202, 90],
+    [203, 0],
+  ]);
+  const url = links()[0].href;
+  select(new File(["bad"], "bad.pdf"));
+  await expect.element(page.getByRole("alert")).toBeVisible();
+  expect(links()[0].href).toBe(url);
+  preview(1);
+  select(await sample(1));
+  await expect.element(button("Cancel")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(button("Choose PDF")).toHaveFocus();
+  expect(links()[0].href).toBe(url);
+  await button("Clear all").click();
+  expect(rows()).toHaveLength(0);
+  await expect.element(button("Undo")).toHaveFocus();
+  expect(links()).toHaveLength(0);
+  await button("Undo").click();
+  expect(rows()).toHaveLength(2);
+  preview(1);
+  select(await sample(1));
+  await button("Replace PDF").click();
+  await expect.poll(() => rows().length).toBe(1);
+  await expect.element(button("Undo")).not.toBeInTheDocument();
+});
+it("cancels organization without applying a stale replacement", async () => {
+  mount(<MergeTool {...props} organize={organizerLabels("en")} />);
+  const slow = await sample();
+  const pending = Promise.withResolvers<ArrayBuffer>();
+  vi.spyOn(slow, "arrayBuffer").mockReturnValue(pending.promise);
+  select(slow);
+  await button("Cancel").click();
+  preview(1);
+  select(await sample(1));
+  await expect.element(button("Prepare PDF")).toBeVisible();
+  pending.resolve(new ArrayBuffer(0));
+  await button("Prepare PDF").click();
+  await expect.poll(() => links().length).toBe(1);
+  expect(
+    (
+      await PDFDocument.load(await (await download()).arrayBuffer())
+    ).getPageCount(),
+  ).toBe(1);
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });

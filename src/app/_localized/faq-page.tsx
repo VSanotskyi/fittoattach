@@ -1,3 +1,5 @@
+import { idPhotoCopy } from "./id-photo-copy";
+import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
 import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
@@ -66,9 +68,12 @@ export function FaqPage({ locale }: { locale: Locale }) {
     href: localePath(locale, "merge-pdf"),
     questions: mergeGuide[locale].questions,
   });
-  for (const id of ["split-pdf", "sign-pdf"] as const) {
-    const { menu, title, question, answer } = pdfActions[locale][id];
-    groups.splice(id === "split-pdf" ? 3 : 4, 0, {
+  for (const [index, id] of (
+    ["organize-pdf", "split-pdf", "sign-pdf"] as const
+  ).entries()) {
+    const { menu, title, question, answer } =
+      id === "organize-pdf" ? organizeCopy[locale] : pdfActions[locale][id];
+    groups.splice(index + 3, 0, {
       id,
       example: <></>,
       topic: menu,
@@ -100,6 +105,15 @@ export function FaqPage({ locale }: { locale: Locale }) {
       { question: images.question, answer: images.answer },
       ...photoPdfQuestions[locale],
     ],
+  });
+  const portrait = idPhotoCopy[locale];
+  groups.splice(1, 0, {
+    id: "id-photo",
+    topic: portrait.menu,
+    example: <></>,
+    title: portrait.title,
+    href: localePath(locale, "id-photo"),
+    questions: [{ question: portrait.question, answer: portrait.answer }],
   });
   const background = backgroundCopy[locale];
   groups.splice(1, 0, {

@@ -1,3 +1,5 @@
+import { idPhotoCopy } from "./id-photo-copy";
+import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
 import type { ReactNode } from "react";
 import { socialCard } from "./metadata";
@@ -123,6 +125,8 @@ function guidance(
       return [exportGuides[locale][task], backgroundCopy[locale]];
     case "remove-exif":
       return [exportGuides[locale][task], privacyCopy[locale]];
+    case "id-photo":
+      return [idPhotoCopy[locale], idPhotoCopy[locale]];
     case "resize-image":
       return [resizeGuide[locale], resizeGuide[locale].questions[0]];
     case "pdf":
@@ -130,6 +134,8 @@ function guidance(
     case "split-pdf":
     case "sign-pdf":
       return [pdfActions[locale][task], pdfActions[locale][task]];
+    case "organize-pdf":
+      return [organizeCopy[locale], organizeCopy[locale]];
     case "merge-pdf":
       return [steps[task], mergeGuide[locale].questions[1]];
     case "compress-pdf":
@@ -155,6 +161,7 @@ function relatedTasks(task?: Task): (Task | undefined)[] {
     case "split-pdf":
     case "sign-pdf":
     case "merge-pdf":
+    case "organize-pdf":
     case "compress-pdf":
     case "images-to-pdf":
     case "pdf":
@@ -162,12 +169,20 @@ function relatedTasks(task?: Task): (Task | undefined)[] {
         [
           "pdf",
           "images-to-pdf",
+          "organize-pdf",
           "compress-pdf",
           "merge-pdf",
           "split-pdf",
           "sign-pdf",
         ] as const
-      ).filter((item) => item !== task);
+      ).filter(
+        (item) =>
+          item !== task &&
+          item !==
+            (task === "pdf" || task === "images-to-pdf"
+              ? "sign-pdf"
+              : "images-to-pdf"),
+      );
     case "remove-exif":
     case "remove-background":
     case "watermark-photo":
@@ -182,6 +197,16 @@ function relatedTasks(task?: Task): (Task | undefined)[] {
           undefined,
         ] as const
       ).filter((item) => item !== task);
+    case "id-photo":
+      return [
+        "resize-image",
+        "remove-background",
+        "remove-exif",
+        "kb100",
+        "kb200",
+      ];
+    case "resize-image":
+      return ["id-photo", "kb100", "kb200", "compress", undefined];
     case "heic":
     case "png":
     case "webp":
@@ -212,10 +237,12 @@ function ToolGuide({ locale, task }: PageProps) {
     "blur-photo": blurCopy[locale].title,
     "watermark-photo": watermarkCopy[locale].title,
     "remove-exif": privacyCopy[locale].title,
+    "id-photo": idPhotoCopy[locale].menu,
     "resize-image": resizeCopy[locale].title,
     "images-to-pdf": imagesCopy[locale].title,
     "split-pdf": pdfActions[locale]["split-pdf"].menu,
     "sign-pdf": pdfActions[locale]["sign-pdf"].menu,
+    "organize-pdf": organizeCopy[locale].menu,
     "merge-pdf": mergeCopy[locale].menu,
     "compress-pdf": compressCopy[locale].menu,
     pdf: navigationCopy[locale].pdfHeading,

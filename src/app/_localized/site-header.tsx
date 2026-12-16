@@ -1,3 +1,5 @@
+import { idPhotoCopy } from "./id-photo-copy";
+import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
@@ -15,7 +17,9 @@ import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
 
 import {
+  ContactRound,
   Files,
+  ListOrdered,
   Split,
   PenLine,
   FileDown,
@@ -54,6 +58,7 @@ export function SiteHeader({
   const entries = [
     [undefined, copy.photos, Images],
     ["resize-image", resizeCopy[locale].menu, Scaling],
+    ["id-photo", idPhotoCopy[locale].menu, ContactRound],
     ["remove-background", backgroundCopy[locale].menu, Scissors],
     ["remove-exif", copy.metadata, ShieldCheck],
     ["blur-photo", blurCopy[locale].menu, Blend],
@@ -62,6 +67,7 @@ export function SiteHeader({
     ["images-to-pdf", imagesCopy[locale].menu, FilePlus2],
     ["compress-pdf", compressCopy[locale].menu, FileDown],
     ["merge-pdf", mergeCopy[locale].menu, Files],
+    ["organize-pdf", organizeCopy[locale].menu, ListOrdered],
     ["split-pdf", pdfActions[locale]["split-pdf"].menu, Split],
     ["sign-pdf", pdfActions[locale]["sign-pdf"].menu, PenLine],
   ] as const;
