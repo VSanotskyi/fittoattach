@@ -13,6 +13,13 @@ export async function checkPhoto(file: File) {
   if (!info.width || !info.height) return "invalidImage";
   if (Math.max(info.width, info.height) > 8192) return "sourceEdgeTooLarge";
   if (info.width * info.height > 16_000_000) return "pixels";
+  // Decode before replacing the current photo and its downloadable result.
+  try {
+    const bitmap = await createImageBitmap(file);
+    bitmap.close();
+  } catch {
+    return "invalidImage";
+  }
 }
 
 async function infer(pixels: Uint8ClampedArray, signal: AbortSignal) {

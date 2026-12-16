@@ -103,6 +103,19 @@ test("runs the real model on-device and preserves source transparency", async ({
     ];
   });
   expect(data).toEqual(["image/png", 480, 360, 0, 255, 0]);
+  // A valid PNG header alone is insufficient to replace a finished photo.
+  const previous = await link.getAttribute("href");
+  const { buffer } = await sample(page);
+  await main.locator("input").setInputFiles({
+    name: "incomplete.png",
+    mimeType: "image/png",
+    buffer: Buffer.concat([buffer.subarray(0, 33), buffer.subarray(-12)]),
+  });
+  await expect(main.getByRole("alert")).toHaveText(
+    dictionaries.en.photo.errors.invalidImage,
+  );
+  await expect(link).toHaveAttribute("href", previous!);
+  await expect(main.locator("img")).toHaveAttribute("src", previous!);
   await main.getByRole("radio", { name: "Original" }).click();
   await expect(main.locator("img")).toHaveAttribute("alt", "Original");
   await main.getByRole("radio", { name: "PNG" }).click();
