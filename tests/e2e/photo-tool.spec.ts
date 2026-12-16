@@ -396,8 +396,17 @@ test("requires confirmation before keeping only the first GIF frame", async ({
 test("keeps an unchanged JPEG local without offering a copy", async ({
   page,
 }) => {
+  const favicon = new URL("/brand.svg", page.url()).href;
   const requests: string[] = [];
   page.on("request", (request) => {
+    // Chromium can request the favicon after the page load event.
+    if (
+      request.resourceType() === "other" &&
+      request.method() === "GET" &&
+      request.url() === favicon &&
+      request.postData() === null
+    )
+      return;
     if (/^https?:/.test(request.url())) requests.push(request.url());
   });
   const input = await fixture(page, "jpeg");

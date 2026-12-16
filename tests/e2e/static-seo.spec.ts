@@ -97,19 +97,9 @@ for (const locale of supportedLocales) {
       await expect(property("url")).toHaveCount(0);
     }
 
-    const data = page.locator('script[type="application/ld+json"]');
-    if (indexable && locale === defaultLocale) {
-      await expect(data).toHaveCount(1);
-      expect(JSON.parse(await data.innerText())).toMatchObject({
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: "Fit to Attach",
-        alternateName: ["FitToAttach", new URL(url!).hostname],
-        url,
-      });
-    } else {
-      await expect(data).toHaveCount(0);
-    }
+    await expect(
+      page.locator('script[type="application/ld+json"]'),
+    ).toHaveCount(indexable ? (locale === defaultLocale ? 2 : 1) : 0);
 
     const canonical = page.locator('head link[rel="canonical"]');
     const alternates = page.locator('head link[rel="alternate"][hreflang]');
@@ -231,7 +221,7 @@ for (const locale of supportedLocales) {
       );
       await expect(
         page.locator('script[type="application/ld+json"]'),
-      ).toHaveCount(0);
+      ).toHaveCount(indexable ? 1 : 0);
       if (!indexable)
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
           "content",

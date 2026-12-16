@@ -1,3 +1,4 @@
+import { FilePickerButton } from "./file-picker-button";
 import { useEffect, useRef, useState } from "react";
 import { PdfPreview } from "./pdf-preview";
 import type { Dictionary } from "./dictionaries";
@@ -158,15 +159,14 @@ export function PdfImport({
         }}
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button
-          size="touch"
-          variant={replacing || pdf ? "secondary" : "default"}
+        <FilePickerButton
+          hasFiles={Boolean(replacing || pdf)}
           disabled={!!busy}
           onClick={() => picker.current?.click()}
         >
           <FileText data-icon="inline-start" />
           {t.choose}
-        </Button>
+        </FilePickerButton>
         {(!replacing || pending) && (
           <ToggleGroup
             type="single"

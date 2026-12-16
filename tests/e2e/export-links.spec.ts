@@ -22,6 +22,9 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
   page,
 }) => {
   const { origin, indexable } = siteSeo();
+  if (process.env.SITE_INDEXABLE === "true") {
+    expect(indexable, "The release check needs a valid SITE_URL").toBe(true);
+  }
   const routes = supportedLocales.flatMap((locale) =>
     destinations.map((task) => ({
       path: localePath(locale, task),
@@ -68,6 +71,9 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
             (node.textContent ?? "").trim(),
           );
         pages.push({
+          skip: texts('body > a:first-of-type[href="#main-content"]'),
+          mainCount: doc.querySelectorAll('main#main-content[tabindex="-1"]')
+            .length,
           footers: texts("footer"),
           steps: texts("main section[data-guide] ol li"),
           related: Array.from(
@@ -89,6 +95,15 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
           descriptions: Array.from(
             doc.querySelectorAll<HTMLMetaElement>('meta[name="description"]'),
             (node) => node.content,
+          ),
+          structuredData: texts('script[type="application/ld+json"]').map(
+            (json) => JSON.parse(json),
+          ),
+          ogLocales: Array.from(
+            doc.querySelectorAll<HTMLMetaElement>(
+              'meta[property="og:locale"],meta[property="og:locale:alternate"]',
+            ),
+            (meta) => [meta.getAttribute("property"), meta.content],
           ),
           socialUrl: doc.querySelector<HTMLMetaElement>(
             'meta[property="og:url"]',
@@ -133,6 +148,52 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     expect(item.headings, path).toEqual([card.heading]);
     expect(item.descriptions, path).toEqual([card.description]);
     expect(item.socialUrl, path).toBe(origin ? origin + path : undefined);
+    const locales = {
+      en: "en_US",
+      de: "de_DE",
+      fr: "fr_FR",
+      it: "it_IT",
+      es: "es_ES",
+      uk: "uk_UA",
+    };
+    expect(item.ogLocales.sort(), path).toEqual(
+      supportedLocales
+        .map((lang) => [
+          lang === locale ? "og:locale" : "og:locale:alternate",
+          locales[lang],
+        ])
+        .sort(),
+    );
+    const expectedData = [];
+    if (indexable && task !== "faq") {
+      if (path === "/")
+        expectedData.push(
+          expect.objectContaining({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Fit to Attach",
+            alternateName: ["FitToAttach", new URL(origin!).hostname],
+            url: origin + path,
+          }),
+        );
+      expectedData.push(
+        expect.objectContaining({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          url: origin + path,
+          name: item.headings[0],
+          description: item.descriptions[0],
+          inLanguage: locale,
+          isAccessibleForFree: true,
+        }),
+      );
+    }
+    expect(item.structuredData, path).toHaveLength(expectedData.length);
+    expect(item.structuredData, path).toEqual(
+      expect.arrayContaining(expectedData),
+    );
+    expect(item.skip, path).toEqual([expect.stringMatching(/\S/)]);
+    expect(item.mainCount, path).toBe(1);
     expect(item.footers, path).toHaveLength(1);
     expect(item.footers[0], path).toContain("©");
     expect(item.footers[0], path).toContain("Fit to Attach");

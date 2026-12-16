@@ -1,3 +1,5 @@
+import { socialCard } from "./metadata";
+import { siteSeo } from "./seo";
 import { mergeGuide } from "./merge-guide";
 import { toolSteps } from "./tool-steps";
 import { GuideExample } from "./guide-example";
@@ -59,6 +61,37 @@ type Task = Exclude<Destination, "faq">;
 type PageProps = { locale: Locale; task?: Task };
 
 export function PageContent({ locale, task }: PageProps) {
+  const { indexable, languages } = siteSeo(task);
+  const tool = <ToolContent locale={locale} task={task} />;
+  if (!indexable || !languages) return tool;
+
+  const { heading, description } = socialCard(locale, task);
+  const application = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: heading,
+    description,
+    url: languages[locale],
+    inLanguage: locale,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any",
+    isAccessibleForFree: true,
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(application).replace(/</g, "\\u003c"),
+        }}
+      />
+      {tool}
+    </>
+  );
+}
+
+function ToolContent({ locale, task }: PageProps) {
   const common = {
     locale,
     text: dictionaries[locale].photo,

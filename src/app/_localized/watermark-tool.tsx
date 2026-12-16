@@ -1,4 +1,6 @@
 "use client";
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import {
   useCallback,
   useEffect,
@@ -150,20 +152,19 @@ export function WatermarkTool({
   }
   const canPrepare = photos.every((item) => hasMark(item.states[item.index]));
   const chooseButton = (
-    <Button
-      size="touch"
-      variant={current ? "outline" : "default"}
+    <FilePickerButton
+      hasFiles={Boolean(current)}
       disabled={busy}
       onClick={() => picker.current?.click()}
     >
       <ImagePlus data-icon="inline-start" />
       {t.choose}
-    </Button>
+    </FilePickerButton>
   );
   return (
     <>
       <HasLocalFiles value={!!current}>{header}</HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {t.title}
@@ -378,7 +379,7 @@ export function WatermarkTool({
           )}
         </Card>
         {current ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }

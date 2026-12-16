@@ -1,4 +1,6 @@
 "use client";
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Download, FileText, Fullscreen, FileDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -79,7 +81,7 @@ export function CompressTool({
   return (
     <>
       <HasLocalFiles value={!!file}>{header}</HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {t.title}
@@ -192,20 +194,19 @@ export function CompressTool({
                     {t.menu}
                   </Button>
                 )}
-                <Button
-                  variant={file ? "outline" : "default"}
-                  size="touch"
+                <FilePickerButton
+                  hasFiles={Boolean(file)}
                   onClick={() => picker.current?.click()}
                 >
                   <FileText data-icon="inline-start" />
                   {pdf.choose}
-                </Button>
+                </FilePickerButton>
               </>
             )}
           </div>
         </Card>
         {file ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }

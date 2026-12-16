@@ -19,7 +19,11 @@ export default function GlobalNotFound() {
           <span>Fit to Attach</span>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20"
+      >
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="text-3xl leading-tight font-semibold tracking-tight sm:text-6xl">
             Page not found

@@ -25,12 +25,24 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:all
+      - name: Verify photo editing and download in WebKit
+        run: pnpm exec playwright test --browser=webkit --grep @smoke
       - name: Verify an indexable export with a reserved example origin
         env:
           SITE_URL: https://release.example.org
           SITE_INDEXABLE: "true"
         run: |
           pnpm build
-          pnpm exec playwright test tests/e2e/export-links.spec.ts
+          pnpm exec playwright test tests/e2e/export-links.spec.ts tests/e2e/static-seo.spec.ts
+      - name: Save browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-failure-${{ github.run_attempt }}
+          path: |
+            test-results/**/trace.zip
+            test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 7

@@ -12,10 +12,19 @@ import { navigationCopy } from "./navigation-copy";
 import type { Metadata } from "next";
 import { dictionaries } from "./dictionaries";
 import { toolCopy } from "./tool-copy";
-import { type Locale, type Destination } from "./locales";
+import { supportedLocales, type Locale, type Destination } from "./locales";
 import { siteName, siteSeo } from "./seo";
 
 export const cardSize = { width: 1200, height: 630 };
+
+const openGraphLocales = {
+  en: "en_US",
+  de: "de_DE",
+  fr: "fr_FR",
+  it: "it_IT",
+  es: "es_ES",
+  uk: "uk_UA",
+} satisfies Record<Locale, string>;
 
 function pageCopy(locale: Locale, task?: Destination) {
   const nav = navigationCopy[locale];
@@ -94,6 +103,10 @@ export function localizedMetadata(
     description,
     openGraph: {
       type: "website",
+      locale: openGraphLocales[locale],
+      alternateLocale: supportedLocales
+        .filter((other) => other !== locale)
+        .map((other) => openGraphLocales[other]),
       siteName,
       title,
       description,

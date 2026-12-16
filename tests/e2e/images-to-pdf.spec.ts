@@ -75,6 +75,20 @@ for (const locale of supportedLocales) {
     await expect(
       page.locator('main [data-slot="card"] ol li').first(),
     ).toContainText("blue.jpg");
+    const remove = page.getByRole("button", {
+      name: t.remove + " · " + pdfLabels[locale].page + " 1",
+    });
+    await remove.tap();
+    const confirm = page.getByRole("dialog");
+    await expect(confirm).toHaveAccessibleDescription(t.confirmRemoval);
+    const cancel = confirm.getByRole("button", {
+      name: dictionaries[locale].photo.cancel,
+      exact: true,
+    });
+    await expect(cancel).toBeFocused();
+    await cancel.tap();
+    await expect(remove).toBeFocused();
+    await expect(page.locator("li[data-page]")).toHaveCount(2);
     await page.getByRole("button", { name: t.preview }).tap();
     expect(await previewColor(page)).toBe("blue");
     await page
@@ -144,8 +158,24 @@ test("rebuilds after drag, page edits, layout, limit, and invalid file removal",
     .last()
     .getByRole("button", { name: /Remove/ })
     .click();
+  await expect(modal.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await modal.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(link).toBeVisible();
-  await page.getByRole("button", { name: "Cancel" }).click();
+  const url = await link.getAttribute("href");
+  const clear = page.getByRole("button", { name: "Clear all", exact: true });
+  await clear.click();
+  await expect(modal.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(clear).toBeFocused();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("blue.png");
+  await expect(
+    rows.first().getByRole("button", { name: c.undo }),
+  ).toBeEnabled();
+  await expect(link).toHaveAttribute("href", url!);
+  await clear.click();
+  await modal.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByRole("button", { name: "Add photos" })).toBeFocused();
   await expect(rows).toHaveCount(0);
   await expect(page.locator("main [data-guide] ol li")).toHaveCount(3);
   await expect(link).toHaveCount(0);

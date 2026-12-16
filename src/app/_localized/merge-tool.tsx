@@ -1,4 +1,6 @@
 "use client";
+import { FilePickerButton } from "./file-picker-button";
+import { ToolMain } from "./tool-main";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Files,
@@ -173,7 +175,7 @@ export function MergeTool({
       <HasLocalFiles value={busy || history.length > 1 || !!pages.length}>
         {header}
       </HasLocalFiles>
-      <main className="mx-auto max-w-3xl px-5 py-12 sm:px-12 sm:py-20">
+      <ToolMain>
         <div className="border-l-4 border-primary pl-5 sm:pl-8">
           <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
             {t.title}
@@ -200,15 +202,14 @@ export function MergeTool({
           />
           <p className="text-sm text-muted-foreground">{t.limit}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="touch"
-              variant={pages.length ? "outline" : "default"}
+            <FilePickerButton
+              hasFiles={Boolean(pages.length)}
               disabled={busy}
               onClick={() => picker.current?.click()}
             >
               <FilePlus2 data-icon="inline-start" />
               {t.add}
-            </Button>
+            </FilePickerButton>
             {history.length > 1 && (
               <>
                 <Button
@@ -419,7 +420,7 @@ export function MergeTool({
           )}
         </Card>
         {pages.length ? help : children}
-      </main>
+      </ToolMain>
     </>
   );
 }

@@ -136,7 +136,11 @@ export function FaqPage({ locale }: { locale: Locale }) {
   return (
     <>
       <SiteHeader locale={locale} task="faq" />
-      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-12 sm:py-16 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:gap-x-8 lg:px-6 xl:gap-x-12 xl:px-12">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-3xl px-5 py-10 sm:px-12 sm:py-16 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_13rem] lg:items-start lg:gap-x-8 lg:px-6 xl:gap-x-12 xl:px-12"
+      >
         <div>
           <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
             {copy.faqTitle}
