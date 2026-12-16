@@ -142,11 +142,11 @@ export const toolSteps: Record<Locale, Record<Task, Guide>> = {
       ],
     },
     pdf: {
-      heading: "Comment enregistrer des pages PDF en images",
+      heading: "Comment convertir un PDF en PNG ?",
       steps: [
-        "Ouvrez un PDF sans mot de passe. Choisissez JPG pour les photos ou PNG pour le texte.",
+        "Ouvrez un PDF sans mot de passe. Choisissez PNG à la place du format JPG proposé par défaut.",
         "Sélectionnez jusqu’à 20 pages et importez-les.",
-        "Vérifiez les images et enregistrez-les séparément ou dans une archive ZIP.",
+        "Vérifiez la lisibilité du texte. Enregistrez chaque page séparément ou téléchargez les images dans une archive ZIP.",
       ],
     },
     "images-to-pdf": {

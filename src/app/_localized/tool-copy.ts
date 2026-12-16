@@ -352,21 +352,26 @@ export const toolCopy: Record<
     },
     heic: {
       heading: "HEIC in JPG umwandeln",
-      title: "HEIC in JPG umwandeln für iPhone-Fotos",
+      title: "HEIC in JPG umwandeln – bis zu 20 Fotos",
       description:
-        "Wandle HEIC und HEIF im Browser in JPG um. Prüfe die Ausrichtung und lege vor dem Speichern ein Limit für dein iPhone-Foto fest.",
+        "Wandle bis zu 20 HEIC- oder HEIF-Fotos kostenlos in JPG um. Lege ein Größenlimit pro Bild fest und speichere jedes JPG direkt auf deinem Gerät.",
       nextStep:
         "Darf das JPG höchstens 500 KB groß sein? Verwende das HEIC-Original direkt mit diesem Limit.",
       introduction:
         "Wähle HEIC- oder HEIF-Dateien vom Handy oder Computer. JPEG und ein Limit von 5 MB pro Foto sind voreingestellt.",
       guide: {
-        heading: "So speicherst du iPhone-Fotos als JPG",
+        heading: "Mehrere HEIC-Dateien in JPG umwandeln",
         steps: [
-          "Wähle die HEIC-Originale auf dem iPhone aus „Fotos“ oder „Dateien“ oder öffne sie aus einem Ordner auf dem Computer.",
-          "Lass JPEG ausgewählt. Für kleinere Anhänge kannst du das Limit auf 2 MB oder 500 KB pro Bild setzen.",
-          "Speichere jedes JPEG und hänge die neue JPG-Datei an. Bewahre das HEIC-Original für spätere Änderungen auf.",
+          "Wähle bis zu 20 HEIC- oder HEIF-Fotos aus. Auf dem iPhone findest du die Originale in „Fotos“ oder „Dateien“.",
+          "Lass JPEG als Ausgabeformat eingestellt. Erlaubt das Formular nur 500\u00a0KB pro Foto, wähle 500\u00a0KB statt 5\u00a0MB. Das Limit gilt für jedes Bild einzeln.",
+          "Prüfe die Ausrichtung und speichere jedes JPG einzeln. Bewahre die Originale für spätere Änderungen auf.",
         ],
         questions: [
+          {
+            question: "Kann ich HEIC kostenlos in JPG umwandeln?",
+            answer:
+              "Ja, du kannst die Fotos kostenlos und ohne Konto umwandeln. Sie bleiben auf deinem Gerät.",
+          },
           {
             question: "Reicht es, .heic in .jpg umzubenennen?",
             answer:
@@ -984,24 +989,24 @@ export const toolCopy: Record<
     },
     mb1: {
       heading: "Стиснути фото до 1 МБ",
-      title: "Стиснути кілька фото до 1 МБ кожне",
+      title: "Стиснути фото до 1 МБ для анкети",
       description:
-        "Зменш до 20 зображень у браузері з лімітом 1 МБ на кожне. Порівняй результат з оригіналом і перевір загальний розмір вкладень.",
-      nextStep: "На два фото разом є лише 1 МБ?",
+        "Стисни фото до 1 МБ для анкети прямо в браузері. Обери до 20 фото за раз. Ліміт діє на кожен файл окремо, а оригінали залишаються на пристрої.",
+      nextStep: "На два фото разом є лише 1\u00a0МБ?",
       introduction:
         "Кожне фото має окремий ліміт 1 МБ, тобто 1 000 000 байтів.",
       guide: {
-        heading: "Як додати кілька фото до листа",
+        heading: "Як зменшити розмір фото до 1\u00a0МБ",
         steps: [
-          "Перевір, чи ліміт діє на кожен файл окремо, чи на весь лист.",
-          "Обери оригінали разом, щоб не стискати те саме фото двічі.",
-          "Перевір загальний розмір і залиш запас для кодування вкладень.",
+          "Обери оригінал фото для анкети. Ліміт 1\u00a0МБ уже встановлено для кожного файлу.",
+          "Порівняй фото з оригіналом і перевір, чи добре видно обличчя та дрібні деталі.",
+          "Збережи копію. Якщо анкета вимагає певної ширини й висоти, перевір розміри збереженого фото в пікселях.",
         ],
         questions: [
           {
-            question: "Як умістити два фото в 1 МБ?",
+            question: "Як умістити два фото в 1\u00a0МБ?",
             answer:
-              "Спробуй ліміт 500 КБ на кожне фото. Якщо обмеження діє на весь лист, залиш додаткове місце для тексту й кодування.",
+              "Обери обидва оригінали й установи ліміт 500\u00a0КБ на кожне фото. Якщо 1\u00a0МБ — це ліміт усього листа, перевір загальний розмір вкладень і залиш запас для тексту й кодування.",
           },
         ],
       },

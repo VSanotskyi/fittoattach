@@ -297,6 +297,13 @@ function ToolGuide({ locale, task }: PageProps) {
         {(task === "kb200" || task === "compress") && (
           <GuideExample locale={locale} task={task} />
         )}
+        {locale === "uk" && task === "mb1" && (
+          <GuideExample
+            locale={locale}
+            task={task}
+            nextStep={copy.mb1.nextStep}
+          />
+        )}
       </section>
       <section data-related="" className="mt-10 border-t pt-6">
         <h2 className="text-xl font-semibold tracking-tight">{copy.related}</h2>

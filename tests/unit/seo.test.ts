@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { localizedMetadata } from "../../src/app/_localized/metadata";
 import {
+  localePath,
   supportedLocales,
   destinations,
 } from "../../src/app/_localized/locales";
@@ -20,6 +21,30 @@ describe("static SEO settings", () => {
       for (const value of values) expect(value).toMatch(/\S/);
     }
   });
+
+  it.each([
+    ["uk", "mb1", "Стиснути фото до 1 МБ для анкети"],
+    ["de", "heic", "HEIC in JPG umwandeln – bis zu 20 Fotos"],
+    ["fr", "pdf", "Convertir un PDF en PNG ou JPG sur votre appareil"],
+  ] as const)(
+    "publishes the localized search title for %s/%s",
+    (locale, task, title) => {
+      const origin = "https://fittoattach.com";
+      vi.stubEnv("SITE_URL", origin);
+      vi.stubEnv("SITE_INDEXABLE", "true");
+      const url = origin + localePath(locale, task);
+      const branded = title + " | Fit to Attach";
+      expect(localizedMetadata(locale, task)).toMatchObject({
+        title: branded,
+        openGraph: { title: branded, url },
+        twitter: { title: branded },
+        alternates: { canonical: url },
+      });
+      expect(sitemap().find((entry) => entry.url === url)?.lastModified).toBe(
+        "2026-12-16",
+      );
+    },
+  );
 
   it.each([
     undefined,
