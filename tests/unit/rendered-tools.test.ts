@@ -11,6 +11,7 @@ it.each(supportedLocales)(
     for (const task of [
       undefined,
       "blur-photo",
+      "watermark-photo",
       "remove-exif",
       "remove-background",
       "compress-pdf",

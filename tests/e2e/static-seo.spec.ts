@@ -1,3 +1,4 @@
+import { watermarkCopy } from "../../src/app/_localized/watermark-copy";
 import { formatSize } from "../../src/app/_localized/format-size";
 import { navigationCopy } from "../../src/app/_localized/navigation-copy";
 import { mergeGuide } from "../../src/app/_localized/merge-guide";
@@ -535,11 +536,16 @@ for (const locale of supportedLocales) {
     async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 });
       await page.goto(localePath(locale, "blur-photo"));
-      for (const task of ["remove-background", "remove-exif"] as const) {
+      const exportTasks = [
+        "remove-background",
+        "remove-exif",
+        "watermark-photo",
+      ] as const;
+      for (const task of exportTasks) {
         const url = localePath(locale, task);
         await expect(page.locator('main a[href="' + url + '"]')).toBeVisible();
       }
-      for (const task of ["remove-background", "remove-exif"] as const) {
+      for (const task of exportTasks) {
         const path = localePath(locale, task);
         expect((await page.goto(path))?.status()).toBe(200);
         const metadata = localizedMetadata(locale, task);
@@ -549,12 +555,21 @@ for (const locale of supportedLocales) {
           metadata.description!,
         );
         await expect(page.locator("main ol li")).toHaveCount(3);
-        await expect(page.locator("main ol")).toContainText(
-          task === "remove-exif" ? "GPS" : "PNG",
-        );
-        const sibling =
-          task === "remove-exif" ? "remove-background" : "remove-exif";
-        for (const related of [sibling, "resize-image", undefined] as const)
+        if (task === "watermark-photo")
+          await expect(page.locator("main ol li")).toHaveText([
+            ...watermarkCopy[locale].steps,
+          ]);
+        else
+          await expect(page.locator("main ol")).toContainText(
+            task === "remove-exif" ? "GPS" : "PNG",
+          );
+        const siblings = exportTasks.filter((other) => other !== task);
+        for (const related of [
+          ...siblings,
+          "blur-photo",
+          "resize-image",
+          undefined,
+        ] as const)
           await expect(
             page.locator('main a[href="' + localePath(locale, related) + '"]'),
           ).toBeVisible();

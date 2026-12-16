@@ -15,12 +15,17 @@ for (const locale of supportedLocales) {
       const sheet = page.getByRole("dialog", { name: t.menu });
       await menu.click();
       await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole("link")).toHaveCount(10);
+      await expect(sheet.getByRole("link")).toHaveCount(11);
       await expect(
         sheet.getByRole("link", { name: t.metadata, exact: true }),
       ).toHaveAttribute("href", localePath(locale, "remove-exif"));
       await expect(
         sheet.locator('a[href="' + localePath(locale, "blur-photo") + '"]'),
+      ).toBeVisible();
+      await expect(
+        sheet.locator(
+          'a[href="' + localePath(locale, "watermark-photo") + '"]',
+        ),
       ).toBeVisible();
       expect(
         await sheet
@@ -145,6 +150,8 @@ test("the saved desktop layout is visible before the React bundles load", async 
   const expanded = await layout();
   await sidebar.getByRole("button", { name: t.collapse }).click();
   await expect(sidebar).toHaveCSS("width", "72px");
+  // Layout width rounds to 72px before the animated body padding settles.
+  await expect(page.locator("body")).toHaveCSS("padding-inline-start", "72px");
   const collapsed = await layout();
   expect(collapsed.width).toBeLessThan(expanded.width);
 

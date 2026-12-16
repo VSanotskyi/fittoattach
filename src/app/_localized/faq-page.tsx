@@ -3,6 +3,7 @@ import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { resizeGuide } from "./resize-guide";
 import { blurCopy } from "./blur-copy";
+import { watermarkCopy } from "./watermark-copy";
 import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
@@ -114,6 +115,15 @@ export function FaqPage({ locale }: { locale: Locale }) {
     title: blur.title,
     href: localePath(locale, "blur-photo"),
     questions: [{ question: blur.question, answer: blur.warning }],
+  });
+  const watermark = watermarkCopy[locale];
+  groups.splice(4, 0, {
+    id: "watermark-photo",
+    example: <></>,
+    topic: watermark.menu,
+    title: watermark.title,
+    href: localePath(locale, "watermark-photo"),
+    questions: [{ question: watermark.question, answer: watermark.answer }],
   });
   groups.splice(1, 0, {
     id: "resize-image",

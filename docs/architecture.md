@@ -67,3 +67,9 @@ The first release accepts one static JPEG, PNG or WebP up to 32 MiB, 16 megapixe
 3. Multiply the original alpha by the scaled mask and encode a PNG at the decoded dimensions. Offer comparison and zoom before download. Thin edges, reflections and several overlapping subjects can produce artifacts. A saliency mask cannot guarantee a clean cutout.
 
 Check cold load, cancellation, peak memory and fine edges on physical iOS and Android devices before raising the resolution limit. Model provenance and license notices live in [public/ai](../public/ai/NOTICE.txt).
+
+## Photo watermarks
+
+The editor retains the selected files and up to 50 recent edits per photo plus its initial state. Settings store references to local logo files. Only the active preview needs decoded images, sampled to a 1280 px long edge. Preview and export share the same canvas renderer and normalized coordinates.
+
+Prepare PNG renders each original sequentially and closes decoded bitmaps before encoding. It reuses the verified PNG export and fallback encoder from the blur tool. Cancellation discards unfinished results. Editing invalidates prepared links and releases their object URLs. Test a mixed portrait and landscape batch with a transparent logo, cancellation, undo and downloads in mobile Safari.

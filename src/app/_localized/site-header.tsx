@@ -6,6 +6,7 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { blurCopy } from "./blur-copy";
+import { watermarkCopy } from "./watermark-copy";
 
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
@@ -16,6 +17,7 @@ import {
   Files,
   FileDown,
   Blend,
+  Stamp,
   ShieldCheck,
   Scissors,
   Scaling,
@@ -46,10 +48,12 @@ export function SiteHeader({
   const compress = task === "compress-pdf";
   const merge = task === "merge-pdf";
   const blur = task === "blur-photo";
+  const watermark = task === "watermark-photo";
   const privacy = task === "remove-exif";
   const background = task === "remove-background";
   const photos =
     !blur &&
+    !watermark &&
     !privacy &&
     !background &&
     !merge &&
@@ -119,6 +123,16 @@ export function SiteHeader({
                 >
                   <Blend data-icon="inline-start" />
                   <span>{blurCopy[locale].menu}</span>
+                </WorkspaceLink>
+              </SidebarMenuButton>
+              <SidebarMenuButton isActive={watermark}>
+                <WorkspaceLink
+                  href={localePath(locale, "watermark-photo")}
+                  title={watermarkCopy[locale].menu}
+                  aria-current={watermark ? "page" : undefined}
+                >
+                  <Stamp data-icon="inline-start" />
+                  <span>{watermarkCopy[locale].menu}</span>
                 </WorkspaceLink>
               </SidebarMenuButton>
               <SidebarMenuButton isActive={pdf}>

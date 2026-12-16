@@ -2,6 +2,7 @@ import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { blurCopy } from "./blur-copy";
+import { watermarkCopy } from "./watermark-copy";
 import { privacyCopy } from "./privacy-copy";
 import { backgroundCopy } from "./background-copy";
 import { resizeCopy } from "./resize-copy";
@@ -41,6 +42,10 @@ function pageCopy(locale: Locale, task?: Destination) {
       };
     case "images-to-pdf":
       return { ...imagesCopy[locale], heading: imagesCopy[locale].title };
+    case "watermark-photo": {
+      const { title, search, description } = watermarkCopy[locale];
+      return { heading: title, title: search, description };
+    }
     case "blur-photo": {
       const { title, description } = blurCopy[locale];
       return { heading: title, title, description };

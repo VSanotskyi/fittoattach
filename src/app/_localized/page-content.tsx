@@ -4,10 +4,12 @@ import { GuideExample } from "./guide-example";
 import { exportGuides } from "./export-guide";
 import { backgroundCopy } from "./background-copy";
 import { blurCopy } from "./blur-copy";
+import { watermarkCopy } from "./watermark-copy";
 import { privacyCopy } from "./privacy-copy";
 import { mergeCopy } from "./merge-copy";
 import { compressCopy } from "./compress-copy";
 import { BlurTool } from "./blur-tool";
+import { WatermarkTool } from "./watermark-tool";
 import { PhotoExportTool } from "./photo-export-tool";
 import { MergeTool } from "./merge-tool";
 import { CompressTool } from "./compress-tool";
@@ -64,6 +66,8 @@ export function PageContent({ locale, task }: PageProps) {
     help: <HelpLink locale={locale} task={task} />,
   };
   const guide = <ToolGuide locale={locale} task={task} />;
+  if (task === "watermark-photo")
+    return <WatermarkTool {...common}>{guide}</WatermarkTool>;
   if (task === "blur-photo") return <BlurTool {...common}>{guide}</BlurTool>;
   if (task === "remove-background" || task === "remove-exif")
     return (
@@ -163,6 +167,8 @@ function guidance(
   const home = dictionaries[locale].guide;
   const steps = toolSteps[locale];
   switch (task) {
+    case "watermark-photo":
+      return [watermarkCopy[locale], watermarkCopy[locale]];
     case "blur-photo":
       return [
         steps[task],
@@ -210,10 +216,12 @@ function relatedTasks(task?: Task): (Task | undefined)[] {
       ).filter((item) => item !== task);
     case "remove-exif":
     case "remove-background":
+    case "watermark-photo":
     case "blur-photo":
       return (
         [
           "blur-photo",
+          "watermark-photo",
           "remove-exif",
           "remove-background",
           "resize-image",
@@ -248,6 +256,7 @@ function ToolGuide({ locale, task }: PageProps) {
     ),
     "remove-background": backgroundCopy[locale].title,
     "blur-photo": blurCopy[locale].title,
+    "watermark-photo": watermarkCopy[locale].title,
     "remove-exif": privacyCopy[locale].title,
     "resize-image": resizeCopy[locale].title,
     "images-to-pdf": imagesCopy[locale].title,

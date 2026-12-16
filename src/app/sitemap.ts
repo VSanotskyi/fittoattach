@@ -14,6 +14,7 @@ export const dynamic = "force-static";
 // entries when only one translation or workflow changes.
 const published = {
   "blur-photo": "2026-12-16",
+  "watermark-photo": "2026-12-16",
   "remove-exif": "2026-12-16",
   "remove-background": "2026-12-16",
   "resize-image": "2026-12-15",
