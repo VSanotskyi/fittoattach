@@ -63,7 +63,19 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
           doc.querySelectorAll<HTMLAnchorElement>("a[href]"),
           (a) => a.getAttribute("href")!,
         );
+        const texts = (selector: string) =>
+          Array.from(doc.querySelectorAll(selector), (node) =>
+            (node.textContent ?? "").trim(),
+          );
         pages.push({
+          footers: texts("footer"),
+          steps: texts("main section[data-guide] ol li"),
+          related: Array.from(
+            doc.querySelectorAll("main section[data-related] ul a"),
+            (a) => a.getAttribute("href"),
+          ),
+          questions: texts("main section[data-question] h3"),
+          answers: texts("main section[data-question] p"),
           path,
           lang: doc.documentElement.lang,
           titles: Array.from(
@@ -107,6 +119,12 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     indexable ? routes.map(({ path }) => origin! + path).sort() : [],
   );
   const base = new URL(page.url()).origin;
+  const pdfTools = new Set([
+    "pdf",
+    "images-to-pdf",
+    "merge-pdf",
+    "compress-pdf",
+  ]);
   const targets = new Map(pages.map((item) => [item.path, item.ids]));
   for (const [i, { path, locale, task }] of routes.entries()) {
     const item = pages[i];
@@ -115,8 +133,30 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     expect(item.headings, path).toEqual([card.heading]);
     expect(item.descriptions, path).toEqual([card.description]);
     expect(item.socialUrl, path).toBe(origin ? origin + path : undefined);
-    if (task === "merge-pdf" || task === "compress-pdf")
-      expect(item.help, path).toBe(localePath(locale, "faq") + "#" + task);
+    expect(item.footers, path).toHaveLength(1);
+    expect(item.footers[0], path).toContain("©");
+    expect(item.footers[0], path).toContain("Fit to Attach");
+    if (task !== "faq") {
+      expect(item.steps, path).toHaveLength(3);
+      expect(item.steps, path).not.toContain("");
+      expect(item.questions, path).toEqual([expect.stringMatching(/\S/)]);
+      expect(item.answers, path).toEqual([expect.stringMatching(/\S/)]);
+      expect(item.help, path).toBe(
+        localePath(locale, "faq") + "#" + (task ?? "home"),
+      );
+      const allowed = destinations
+        .filter(
+          (other) =>
+            other !== task &&
+            other !== "faq" &&
+            pdfTools.has(other ?? "home") === pdfTools.has(task ?? "home"),
+        )
+        .map((other) => localePath(locale, other));
+      expect(item.related.length, path).toBeGreaterThanOrEqual(3);
+      expect(item.related.length, path).toBeLessThanOrEqual(5);
+      expect(new Set(item.related).size, path).toBe(item.related.length);
+      for (const href of item.related) expect(allowed, path).toContain(href);
+    }
     expect(item.lang, path).toBe(locale);
     expect(item.noindex, path).toBe(!indexable);
     expect(item.canonical, path).toEqual(origin ? [origin + path] : []);

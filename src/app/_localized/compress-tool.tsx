@@ -204,8 +204,7 @@ export function CompressTool({
             )}
           </div>
         </Card>
-        {help}
-        {!file && children}
+        {file ? help : children}
       </main>
     </>
   );

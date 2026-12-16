@@ -72,7 +72,9 @@ for (const locale of supportedLocales) {
         name: t.down + " · " + pdfLabels[locale].page + " 1",
       })
       .tap();
-    await expect(page.locator("ol li").first()).toContainText("blue.jpg");
+    await expect(
+      page.locator('main [data-slot="card"] ol li').first(),
+    ).toContainText("blue.jpg");
     await page.getByRole("button", { name: t.preview }).tap();
     expect(await previewColor(page)).toBe("blue");
     await page
@@ -98,7 +100,7 @@ test("rebuilds after drag, page edits, layout, limit, and invalid file removal",
   const link = page.locator("a[download]");
   await expect(link).toBeVisible();
   await input.setInputFiles(await photo(page, "blue"));
-  const rows = page.locator("ol li");
+  const rows = page.locator('main [data-slot="card"] ol li');
   await expect(link).toBeVisible();
   await rows.first().getByRole("button", { name: /Drag/ }).dragTo(rows.last());
   await expect(rows.first()).toContainText("blue.png");
@@ -145,6 +147,7 @@ test("rebuilds after drag, page edits, layout, limit, and invalid file removal",
   await expect(link).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(rows).toHaveCount(0);
+  await expect(page.locator("main [data-guide] ol li")).toHaveCount(3);
   await expect(link).toHaveCount(0);
 });
 
@@ -197,7 +200,7 @@ test("rejects a twenty-first photo without losing the existing document", async 
     dictionaries.en.photo.batchLimit,
   );
   await expect(download).toHaveAttribute("href", previous!);
-  await expect(page.locator("main ol li")).toHaveCount(19);
+  await expect(page.locator('main [data-slot="card"] ol li')).toHaveCount(19);
   await input.setInputFiles(images[19]);
   await expect(page.locator("main").getByRole("alert")).toHaveCount(0);
   await expect(

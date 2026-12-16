@@ -418,8 +418,7 @@ export function MergeTool({
             </div>
           )}
         </Card>
-        {help}
-        {!pages.length && children}
+        {pages.length ? help : children}
       </main>
     </>
   );

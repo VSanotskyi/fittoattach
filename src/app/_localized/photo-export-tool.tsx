@@ -53,12 +53,14 @@ export function PhotoExportTool({
   text,
   header,
   help,
+  children,
 }: {
   privacy: boolean;
   locale: Locale;
   text: Dictionary["photo"];
   header: ReactNode;
   help: ReactNode;
+  children: ReactNode;
 }) {
   const copy = privacyCopy[locale];
   const t = privacy
@@ -286,7 +288,7 @@ export function PhotoExportTool({
             )}
           </CardFooter>
         </Card>
-        {help}
+        {source ? help : children}
       </main>
     </>
   );

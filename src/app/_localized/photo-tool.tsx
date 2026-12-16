@@ -135,8 +135,7 @@ export function PhotoTool({
           pending={pending}
           setPending={setPending}
         />
-        {help}
-        {!hasFiles && children}
+        {hasFiles ? help : children}
       </main>
     </>
   );
