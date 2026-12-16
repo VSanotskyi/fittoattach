@@ -1,3 +1,4 @@
+import { GuideExample } from "./guide-example";
 import { exportGuides } from "./export-guide";
 import { backgroundCopy } from "./background-copy";
 import { blurCopy } from "./blur-copy";
@@ -300,6 +301,9 @@ function PhotoGuide({
             </li>
           ))}
         </ol>
+        {(task === "kb200" || task === "compress") && (
+          <GuideExample locale={locale} task={task} />
+        )}
       </section>
       <section className="mt-10 border-t pt-6">
         <h2 className="text-xl font-semibold tracking-tight">{copy.related}</h2>

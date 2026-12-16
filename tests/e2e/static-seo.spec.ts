@@ -1,3 +1,4 @@
+import { formatSize } from "../../src/app/_localized/format-size";
 import { navigationCopy } from "../../src/app/_localized/navigation-copy";
 import { mergeGuide } from "../../src/app/_localized/merge-guide";
 import { resizeCopy } from "../../src/app/_localized/resize-copy";
@@ -148,7 +149,40 @@ for (const locale of supportedLocales) {
       const { origin, indexable } = siteSeo();
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
-      await expect(page.locator("main figure, main details")).toHaveCount(0);
+      const example = page.locator("main figure");
+      await expect(page.locator("main details, main dl")).toHaveCount(0);
+      if (task === "kb200" || task === "compress") {
+        await expect(example).toHaveCount(1);
+        await expect(example).toContainText(formatSize(10_498_543, locale));
+        await expect(example).toContainText("1600 × 2400 px");
+        const strict = task === "kb200";
+        await expect(example).toContainText(
+          formatSize(strict ? 159_992 : 498_654, locale),
+        );
+        await expect(example).toContainText(
+          strict ? "506 × 759 px" : "900 × 1350 px",
+        );
+        const tip = page.locator("main figure + p");
+        if (strict) {
+          await expect(tip).toContainText(
+            dictionaries[locale].photo.customLimit,
+          );
+          await expect(tip).toContainText("190");
+          await expect(tip.locator("a")).toHaveCount(0);
+        } else {
+          await expect(tip.locator("a")).toHaveAttribute(
+            "href",
+            localePath(locale, "resize-image"),
+          );
+          await expect(tip.locator("a")).toHaveText(resizeCopy[locale].title);
+        }
+        await page.setViewportSize({ width: 320, height: 720 });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+      } else await expect(example).toHaveCount(0);
       await expect(
         page.locator(`main ul a[href="${localePath(locale, "resize-image")}"]`),
       ).toHaveText(resizeCopy[locale].title);

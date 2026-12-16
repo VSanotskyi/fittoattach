@@ -1,3 +1,5 @@
+import { dictionaries } from "./dictionaries";
+import { resizeCopy } from "./resize-copy";
 import { formatSize } from "./format-size";
 import { localePath, type Locale, type Tool } from "./locales";
 import { toolCopy } from "./tool-copy";
@@ -99,15 +101,57 @@ const examples: Record<
   },
 };
 
-export function GuideExample({
-  locale,
-  task,
-  nextStep,
-}: {
-  locale: Locale;
-  task?: Tool;
-  nextStep: string;
-}) {
+const limitHints = {
+  en: {
+    strict: (custom: string, unit: string) =>
+      `For strictly less than 200 KB, choose “${custom}”, select ${unit} and enter 190.`,
+    pixels:
+      "500 KB limits the file size. Pixels specify the width and height of the image.",
+  },
+  de: {
+    strict: (custom: string, unit: string) =>
+      `Für weniger als 200 KB wähle „${custom}“, stelle die Einheit auf ${unit} und gib 190 ein.`,
+    pixels:
+      "500 KB begrenzen die Dateigröße. Pixel geben die Breite und Höhe des Bildes an.",
+  },
+  fr: {
+    strict: (custom: string, unit: string) =>
+      `Pour rester strictement sous 200 Ko, choisissez « ${custom} », sélectionnez ${unit} et saisissez 190.`,
+    pixels:
+      "La limite de 500 Ko concerne le poids du fichier. Les pixels indiquent la largeur et la hauteur de l’image.",
+  },
+  it: {
+    strict: (custom: string, unit: string) =>
+      `Per restare sotto i 200 KB, scegli «${custom}», seleziona ${unit} e inserisci 190.`,
+    pixels:
+      "Il limite di 500 KB riguarda il peso del file. I pixel indicano la larghezza e l’altezza dell’immagine.",
+  },
+  es: {
+    strict: (custom: string, unit: string) =>
+      `Si el formulario exige menos de 200 KB, elige «${custom}», selecciona ${unit} y escribe 190.`,
+    pixels:
+      "El límite de 500 KB se aplica al tamaño del archivo. Los píxeles indican el ancho y el alto de la imagen.",
+  },
+  uk: {
+    strict: (custom: string, unit: string) =>
+      `Якщо форма вимагає менше ніж 200 КБ, обери «${custom}», перемкни одиниці на ${unit} і введи 190.`,
+    pixels:
+      "500 КБ — це обмеження розміру файлу. У пікселях вимірюють ширину й висоту зображення.",
+  },
+} satisfies Record<
+  Locale,
+  { strict: (custom: string, unit: string) => string; pixels: string }
+>;
+
+type ExampleProps = { locale: Locale } & (
+  | { task?: Tool; nextStep: string }
+  | { task: "kb200" | "compress"; nextStep?: never }
+);
+
+export function GuideExample({ locale, task, nextStep }: ExampleProps) {
+  const photo = dictionaries[locale].photo;
+  const hint = limitHints[locale];
+  const strict = nextStep === undefined && task === "kb200";
   const { input, bytes, width, height, next } = examples[task ?? "home"];
   const { heading, note } = labels[locale];
   return (
@@ -126,13 +170,24 @@ export function GuideExample({
         <p className="mt-2 text-sm leading-relaxed">{note}</p>
       </figure>
       <p className="mt-3 leading-relaxed">
-        {nextStep}{" "}
-        <a
-          href={localePath(locale, next)}
-          className="font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-        >
-          {toolCopy[locale][next].heading}
-        </a>
+        {strict ? (
+          hint.strict(photo.customLimit, photo.kilobytes)
+        ) : (
+          <>
+            {nextStep ?? hint.pixels}{" "}
+            <a
+              href={localePath(
+                locale,
+                nextStep === undefined ? "resize-image" : next,
+              )}
+              className="font-medium text-primary underline underline-offset-4 hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              {nextStep === undefined
+                ? resizeCopy[locale].title
+                : toolCopy[locale][next].heading}
+            </a>
+          </>
+        )}
       </p>
     </div>
   );
