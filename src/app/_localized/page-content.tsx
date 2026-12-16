@@ -120,17 +120,8 @@ function ToolContent({ locale, task }: PageProps) {
         {...common}
         resizing
         pdf={false}
-
-        intro={
-          <div className="border-l-4 border-primary pl-5 sm:pl-8">
-            <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-              {title}
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
-              {description}
-            </p>
-          </div>
-        }
+        title={title}
+        description={description}
       >
         {guide}
       </PhotoTool>
@@ -145,19 +136,11 @@ function ToolContent({ locale, task }: PageProps) {
       {...common}
       pdf={pdf}
       initialLimit={task && !pdf ? limits[task] : undefined}
-
-      intro={
-        <div className="border-l-4 border-primary pl-5 sm:pl-8">
-          <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-            {text?.heading ?? navigationCopy[locale].pdfHeading}
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
-            {text?.introduction ?? navigationCopy[locale].pdfDescription}
-          </p>
-          {!task && locale === defaultLocale && (
-            <LanguageSuggestion labels={suggestions} />
-          )}
-        </div>
+      title={text?.heading ?? navigationCopy[locale].pdfHeading}
+      description={text?.introduction ?? navigationCopy[locale].pdfDescription}
+      suggestion={
+        !task &&
+        locale === defaultLocale && <LanguageSuggestion labels={suggestions} />
       }
     >
       {guide}

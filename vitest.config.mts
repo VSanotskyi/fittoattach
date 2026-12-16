@@ -1,7 +1,9 @@
+import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  optimizeDeps: { include: ["pdf-lib"] },
   plugins: [
     {
       name: "test-photo-size-limit",
@@ -15,15 +17,36 @@ export default defineConfig({
     },
   ],
   test: {
-    include: ["tests/unit/**/*.test.ts"],
+    projects: [
+      {
+        extends: true,
+        test: { name: "node", include: ["tests/unit/**/*.test.ts"] },
+      },
+      {
+        extends: true,
+        test: {
+          name: "components",
+          expect: { poll: { timeout: 5000 } },
+          testTimeout: 10000,
+          include: ["tests/unit/**/*.test.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+            screenshotFailures: false,
+          },
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       thresholds: {
-        lines: 59,
-        branches: 45,
-        statements: 56,
-        functions: 46,
+        lines: 70,
+        branches: 60,
+        statements: 70,
+        functions: 65,
         "src/lib/**/*.ts": {
           lines: 92,
           branches: 81,

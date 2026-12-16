@@ -45,6 +45,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",

@@ -1,6 +1,6 @@
 "use client";
 import { FilePickerButton } from "./file-picker-button";
-import { ToolMain } from "./tool-main";
+import { ToolHeading, ToolMain } from "./tool-main";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Download, FileText, Fullscreen, FileDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -82,16 +82,11 @@ export function CompressTool({
     <>
       <HasLocalFiles value={!!file}>{header}</HasLocalFiles>
       <ToolMain>
-        <div className="border-l-4 border-primary pl-5 sm:pl-8">
-          <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-            {t.title}
-          </h1>
-          {!file && (
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
-              {t.description}
-            </p>
-          )}
-        </div>
+        <ToolHeading
+          title={t.title}
+          description={t.description}
+          active={!!file}
+        />
         <Card className="mt-8 gap-5 p-4 sm:p-6">
           <Input
             type="file"

@@ -1,6 +1,6 @@
 "use client";
 import { FilePickerButton } from "./file-picker-button";
-import { ToolMain } from "./tool-main";
+import { ToolHeading, ToolMain } from "./tool-main";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Download,
@@ -148,16 +148,11 @@ export function PhotoExportTool({
     <>
       <HasLocalFiles value={!!source}>{header}</HasLocalFiles>
       <ToolMain>
-        <div className="border-l-4 border-primary pl-5 sm:pl-8">
-          <h1 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
-            {t.title}
-          </h1>
-          {!source && (
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/80">
-              {t.description}
-            </p>
-          )}
-        </div>
+        <ToolHeading
+          title={t.title}
+          description={t.description}
+          active={!!source}
+        />
         <Card className="mt-8">
           <CardHeader>
             <CardDescription>{t.hint} · JPG, PNG, WebP</CardDescription>
