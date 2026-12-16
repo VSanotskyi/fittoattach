@@ -182,3 +182,71 @@ test.describe("touch editing", () => {
     await expect(undo).toBeDisabled();
   });
 });
+
+test("exports a 12 MP phone photo when native PNG encoding fails", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/blur-photo/");
+  const main = page.locator("main");
+  await main.locator("input").evaluate(async (input: HTMLInputElement) => {
+    const source = document.createElement("canvas");
+    source.width = 4032;
+    source.height = 3024;
+    const ctx = source.getContext("2d")!;
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 4032, 3024);
+    ctx.fillStyle = "red";
+    ctx.fillRect(0, 0, 2016, 3024);
+    const jpeg = await new Promise<Blob | null>((resolve) =>
+      source.toBlob(resolve, "image/jpeg"),
+    );
+    source.width = source.height = 0;
+    const files = new DataTransfer();
+    files.items.add(new File([jpeg!], "phone.jpg", { type: "image/jpeg" }));
+    input.files = files.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  const canvas = main.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await canvas.press("ArrowRight");
+  await canvas.press("Enter");
+  await main.getByRole("radio", { name: "Cover" }).click();
+  for (let i = 0; i < 15; i++) await canvas.press("ArrowRight");
+  await canvas.press("Enter");
+  await canvas.evaluate((c: HTMLCanvasElement) => {
+    c.toBlob = (cb) => cb(null);
+  });
+  await main.getByRole("button", { name: "Prepare PNG" }).click();
+  const link = main.locator("a[download]");
+  await expect(link).toBeVisible({ timeout: 20000 });
+  const result = await link.evaluate(async (el: HTMLAnchorElement) => {
+    const img = await createImageBitmap(await (await fetch(el.href)).blob());
+    const c = document.createElement("canvas");
+    c.width = c.height = 1;
+    const ctx = c.getContext("2d")!;
+    const pixel = (x: number, y: number) => {
+      ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    };
+    const result = [
+      img.width,
+      img.height,
+      pixel(3000, 1512),
+      pixel(4000, 3000),
+      pixel(2016, 1512),
+    ];
+    img.close();
+    return result;
+  });
+  expect(result.slice(0, 4)).toEqual([
+    4032,
+    3024,
+    [0, 0, 0, 255],
+    [255, 255, 255, 255],
+  ]);
+  const green = (result[4] as number[])[1];
+  expect(green).toBeGreaterThan(0);
+  expect(green).toBeLessThan(255);
+});
