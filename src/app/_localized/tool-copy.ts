@@ -44,9 +44,9 @@ export const toolCopy: Record<
       nextStep:
         "Does the form have a separate 100 KB limit for a profile picture?",
       introduction:
-        "Choose up to 20 photos. The 200 KB limit applies to each photo. Keep JPEG selected if your form asks for a JPG.",
+        "Choose up to 20 photos. The 200\u00a0KB limit applies to each photo. Keep JPEG selected if your form asks for a JPG.",
       guide: {
-        heading: "Prepare a photo for a 200 KB upload",
+        heading: "Prepare a photo for a 200\u00a0KB upload",
         steps: [
           "Check the form’s accepted formats and minimum pixel dimensions.",
           "Select your photo and compare the compressed copy with the original.",
@@ -54,9 +54,9 @@ export const toolCopy: Record<
         ],
         questions: [
           {
-            question: "How do I save a JPG under 200 KB?",
+            question: "How do I save a JPG under 200\u00a0KB?",
             answer:
-              "Keep JPEG selected and set Custom limit to 190 KB. Check the saved photo’s pixel dimensions against the form’s requirements.",
+              "Keep JPEG selected and set Custom limit to 190\u00a0KB. Check the saved photo’s pixel dimensions against the form’s requirements.",
           },
         ],
       },
@@ -142,9 +142,9 @@ export const toolCopy: Record<
       nextStep:
         "Need to fit five equally sized photos into 1 MB of file space?",
       introduction:
-        "Choose up to 20 photos to compress on your device. The preset limits each file to 500 KB.",
+        "Choose up to 20 photos to compress on your device. The preset limits each file to 500\u00a0KB.",
       guide: {
-        heading: "How to reduce a photo to 500 KB",
+        heading: "How to reduce a photo to 500\u00a0KB",
         steps: [
           "Choose a photo and keep JPEG for a smaller file. If you need a transparent background, select PNG or WebP instead.",
           "Compare the result with the original. Zoom in on faces or small print to check that important details are clear.",
@@ -152,14 +152,14 @@ export const toolCopy: Record<
         ],
         questions: [
           {
-            question: "Does 500 KB mean 500 × 500 pixels?",
+            question: "Does 500\u00a0KB mean 500 × 500 pixels?",
             answer:
-              "No. The 500 KB limit is 500,000 bytes per file. For a square photo, choose Edit, then Crop. Select 1:1 and click Apply. If the form requires exactly 500 × 500 pixels, check the saved file’s dimensions. Compression can reduce them.",
+              "No. The 500\u00a0KB limit is 500,000 bytes per file. For a square photo, choose Edit, then Crop. Select 1:1 and click Apply. If the form requires exactly 500 × 500 pixels, check the saved file’s dimensions. Compression can reduce them.",
           },
           {
-            question: "How do I compress a JPG to 500 KB or less?",
+            question: "How do I compress a JPG to 500\u00a0KB or less?",
             answer:
-              "Choose your JPG and keep JPEG selected. The preset allows exactly 500 KB. If the form requires less than 500 KB, set Custom limit to 490 KB.",
+              "Choose your JPG and keep JPEG selected. The preset allows exactly 500\u00a0KB. If the form requires less than 500\u00a0KB, set Custom limit to 490\u00a0KB.",
           },
         ],
       },
