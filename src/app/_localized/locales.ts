@@ -99,6 +99,7 @@ export const destinations = [
   "remove-background",
   "resize-image",
   "id-photo",
+  "ocr",
   "pdf",
   "compress-pdf",
   "merge-pdf",

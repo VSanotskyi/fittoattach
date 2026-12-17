@@ -25,6 +25,7 @@ const published = {
   "merge-pdf": "2026-12-16",
   "compress-pdf": "2026-12-16",
   "images-to-pdf": "2026-12-16",
+  ocr: "2026-12-17",
   pdf: "2026-12-16",
   faq: "2026-12-17",
   home: "2026-12-15",

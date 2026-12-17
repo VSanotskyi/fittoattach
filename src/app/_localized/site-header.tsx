@@ -1,3 +1,4 @@
+import { ocrCopy } from "./ocr-copy";
 import { idPhotoCopy } from "./id-photo-copy";
 import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
@@ -17,6 +18,7 @@ import { imagesCopy } from "./images-copy";
 import { WorkspaceLink } from "./workspace-link";
 
 import {
+  ScanText,
   ContactRound,
   Files,
   ListOrdered,
@@ -63,6 +65,7 @@ export function SiteHeader({
     ["remove-exif", copy.metadata, ShieldCheck],
     ["blur-photo", blurCopy[locale].menu, Blend],
     ["watermark-photo", watermarkCopy[locale].menu, Stamp],
+    ["ocr", ocrCopy[locale].menu, ScanText],
     ["pdf", copy.pdfImages, FileText],
     ["images-to-pdf", imagesCopy[locale].menu, FilePlus2],
     ["compress-pdf", compressCopy[locale].menu, FileDown],

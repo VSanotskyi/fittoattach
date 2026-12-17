@@ -17,7 +17,7 @@ describe("static SEO settings", () => {
     );
     for (const field of ["title", "description"] as const) {
       const values = pages.map((page) => page[field]);
-      expect(new Set(values).size).toBe(132);
+      expect(new Set(values).size).toBe(138);
       for (const value of values) expect(value).toMatch(/\S/);
     }
   });
@@ -55,7 +55,7 @@ describe("static SEO settings", () => {
     },
   );
 
-  it("dates the two new tools and FAQ in every locale and only the revised English compression pages", () => {
+  it("dates the three new tools and FAQ in every locale and only the revised English compression pages", () => {
     const origin = "https://fittoattach.com";
     vi.stubEnv("SITE_URL", origin);
     vi.stubEnv("SITE_INDEXABLE", "true");
@@ -63,7 +63,7 @@ describe("static SEO settings", () => {
       sitemap().map(({ url, lastModified }) => [url, lastModified]),
     );
     for (const locale of supportedLocales) {
-      for (const task of ["organize-pdf", "id-photo", "faq"] as const)
+      for (const task of ["organize-pdf", "id-photo", "ocr", "faq"] as const)
         expect(dates.get(origin + localePath(locale, task))).toBe("2026-12-17");
       for (const task of ["kb200", "compress"] as const)
         expect(dates.get(origin + localePath(locale, task))).toBe(
@@ -96,7 +96,7 @@ describe("static SEO settings", () => {
     expect(sitemap()).toEqual([]);
   });
 
-  it("lists 132 unique URLs and reciprocal home alternates", () => {
+  it("lists 138 unique URLs and reciprocal home alternates", () => {
     vi.stubEnv("SITE_URL", "https://fittoattach.com/");
     vi.stubEnv("SITE_INDEXABLE", "true");
     const expected = {
@@ -115,8 +115,8 @@ describe("static SEO settings", () => {
       });
     }
     const all = sitemap();
-    expect(new Set(all.map(({ url }) => url)).size).toBe(132);
-    expect(all).toHaveLength(132);
+    expect(new Set(all.map(({ url }) => url)).size).toBe(138);
+    expect(all).toHaveLength(138);
     const entries = all.filter(({ url }) =>
       Object.values<string>(expected).includes(url),
     );

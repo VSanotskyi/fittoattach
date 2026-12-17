@@ -29,3 +29,4 @@
 .dev.vars.*
 !.dev.vars.example
 /public/ai/runtime/
+/public/ocr/

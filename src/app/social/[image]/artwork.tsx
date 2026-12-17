@@ -25,6 +25,7 @@ export function artwork(
     heic: "HEIC → JPG",
     png: "PNG → JPG",
     webp: "WebP → JPG",
+    ocr: "OCR / TXT",
     pdf: "PDF → JPG / PNG",
     "split-pdf": "PDF → 1, 2, 3",
     "sign-pdf": pdfActions[locale]["sign-pdf"].menu,

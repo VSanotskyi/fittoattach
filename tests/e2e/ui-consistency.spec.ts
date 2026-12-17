@@ -167,5 +167,14 @@ test("file selection has the same priority in every editor", async ({
     await expect(intro, path).toBeHidden();
     await expect(title, path).toHaveCSS("font-size", fontSize);
     await expect(title, path).toBeVisible();
+    if (task === "ocr") {
+      await expect(
+        page.getByRole("combobox", { name: "Text language" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Extract text", exact: true }),
+      ).toHaveAttribute("data-variant", "default");
+      await checkControls(page);
+    }
   }
 });

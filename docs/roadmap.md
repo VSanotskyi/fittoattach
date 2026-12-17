@@ -15,18 +15,18 @@ Help people prepare a file that meets an upload form's format, size and dimensio
 | 9 · Merged     | Watermarks                 | Position text or a logo, preview opacity and apply it to a batch.                                                                                                          |
 | 10 · Merged    | Split PDF                  | Preview individual pages or ranges and save separate PDFs or one ZIP.                                                                                                      |
 | 11 · Merged    | Handwritten PDF signatures | Draw, position, resize or undo a visible signature on one page and save a copy.                                                                                            |
-| 12 · In review | Organize PDF pages         | Open one PDF, reorder, rotate or remove pages, undo changes and preview the revised document before saving it.                                                             |
-| 13 · In review | ID photos                  | Crop a portrait to the required dimensions, check the framing and meet a file size limit. Show the export dimensions without promising acceptance by an issuing authority. |
+| 12 · Merged    | Organize PDF pages         | Open one PDF, reorder, rotate or remove pages, undo changes and preview the revised document before saving it.                                                             |
+| 13 · Merged    | ID photos                  | Crop a portrait to the required dimensions, check the framing and meet a file size limit. Show the export dimensions without promising acceptance by an issuing authority. |
+| 14 · In review | On-device OCR              | Choose a recognition language, extract text from a photo or scanned PDF, review it and copy or save it. Show the language download size before processing.                 |
 
 ## Planned next
 
 | Priority | Capability                      | What the user can do                                                                                                                                                                         |
 | -------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 14       | On-device OCR                   | Choose a recognition language, extract text from a photo or scanned PDF, review it and copy or save it. Show the language download size before processing.                                   |
 | 15       | Installable app and offline use | Install Fit to Attach, see which tools are ready offline and continue working without a connection. Cache app assets and selected models only. Keep personal files out of the offline cache. |
 | 16       | Buy Me a Coffee                 | Follow an optional footer link to support the project. Keep all tools available without payment and load no third-party donation scripts on tool pages.                                      |
 
-Next up is **on-device OCR**. Show download sizes before fetching recognition languages on demand. Check memory use with scanned PDFs on a physical iPhone before release.
+For **on-device OCR**, show download sizes before fetching recognition languages on demand. Check memory use with scanned PDFs on a physical iPhone before release.
 
 ## Later research
 
