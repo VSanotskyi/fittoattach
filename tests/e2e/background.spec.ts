@@ -37,6 +37,10 @@ for (const locale of supportedLocales)
       await page.goto(localePath(locale, "remove-background"));
       const main = page.locator("main");
       await expect(main.locator("h1")).toHaveText(backgroundCopy[locale].title);
+      const notice = main.getByText(backgroundCopy[locale].downloadHint, {
+        exact: true,
+      });
+      await expect(notice).toBeVisible();
       await main.locator("input").setInputFiles(await sample(page));
       await expect(
         main.getByRole("button", {
@@ -44,6 +48,7 @@ for (const locale of supportedLocales)
           exact: true,
         }),
       ).toBeEnabled();
+      await expect(notice).toBeVisible();
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         expect(
