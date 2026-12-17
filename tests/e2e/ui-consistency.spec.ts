@@ -42,6 +42,8 @@ for (const locale of supportedLocales) {
       await page.setViewportSize({ width: 320, height: 740 });
       const text = dictionaries[locale].photo;
       await page.goto(localePath(locale));
+      const conversions = page.locator("main [data-conversions]");
+      await expect(conversions).toBeVisible();
       const summary = page.locator("summary");
       const choose = page.getByRole("button", {
         name: text.choose,
@@ -62,6 +64,7 @@ for (const locale of supportedLocales) {
         .setInputFiles("tests/fixtures/synthetic.bmp");
       await expect(page.locator("a[download]")).toBeVisible();
       await expect(choose).toHaveAttribute("data-variant", "secondary");
+      await expect(conversions).toHaveCount(0);
       await expect(page.locator("a[download]")).toHaveAttribute(
         "data-variant",
         "default",
