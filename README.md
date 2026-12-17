@@ -65,6 +65,7 @@ Use Node.js 24 (see `.node-version`) and pnpm 10.30.0.
 - Start the app: `pnpm dev`, then open [localhost:3000](http://localhost:3000).
 - Check code and types: `pnpm lint` and `pnpm typecheck`.
 - Build the static site: `pnpm build`.
+- Test installation and offline downloads against the build with `pnpm exec playwright test tests/e2e/offline.spec.ts`. The service worker is generated only for the static export. See [offline storage](docs/architecture.md#installable-app-and-offline-storage).
 
 ## Deploy to Cloudflare Workers
 

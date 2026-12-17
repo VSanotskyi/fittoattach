@@ -10,7 +10,7 @@
     "dev": "node scripts/pdf-assets.mjs && node scripts/ai-assets.mjs && node scripts/ocr-assets.mjs && next dev --webpack",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "build": "node scripts/pdf-assets.mjs && node scripts/ai-assets.mjs && node scripts/ocr-assets.mjs && next build --webpack",
+    "build": "node scripts/pdf-assets.mjs && node scripts/ai-assets.mjs && node scripts/ocr-assets.mjs && next build --webpack && node scripts/offline.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",

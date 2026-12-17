@@ -117,7 +117,11 @@ export function localizedMetadata(
 
   return {
     metadataBase: origin ? new URL(origin) : undefined,
-    icons: { icon: { url: "/brand.svg", type: "image/svg+xml", sizes: "any" } },
+    manifest: "/app-assets/" + locale + ".webmanifest",
+    icons: {
+      icon: { url: "/brand.svg", type: "image/svg+xml", sizes: "any" },
+      apple: "/app-assets/icon-180.png",
+    },
     title,
     description,
     openGraph: {

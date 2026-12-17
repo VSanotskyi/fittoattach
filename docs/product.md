@@ -114,3 +114,11 @@ Choose one still JPEG, PNG or WebP (up to 16 megapixels and 8,192 pixels per sid
 Automatic mode reads the existing text of each PDF page in its original languages. Pages without usable text use OCR. A text-only PDF needs no OCR downloads. A PDF text layer may include hidden text or omit words inside images. If the result is incomplete or differs from the visible page, use OCR for all pages.
 
 Review the text in page order. Verify names and numbers against the original, especially in skewed scans, tables and handwriting. Copy the edited text or save the full text as a UTF-8 TXT file. If clipboard access fails, select the text and copy manually. A failed replacement or cancelled retry keeps the existing text.
+
+## Install and use offline
+
+Open "Install & use offline" in the footer. Use the browser's install prompt when available or follow the menu instructions. On iPhone and iPad, add the app to the Home Screen and open it there before preparing offline files. Installation and downloading tools are separate choices.
+
+Download the photo and PDF tools for the current interface language. Background removal and OCR are optional downloads with separate sizes. Choose each OCR language you need. Ukrainian includes English for mixed text. Check for "Ready offline" before disconnecting. You can cancel a download, resume missing files or remove all offline tools and languages after confirmation.
+
+The browser may reclaim space and an app update can require a fresh download. Check the status again before working offline. Original files, edits, signatures, recognized text and results stay out of the offline cache. Save your output before closing the editor.

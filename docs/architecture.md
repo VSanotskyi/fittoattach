@@ -2,7 +2,7 @@
 
 ## Current state
 
-One Next.js App Router application using TypeScript and Tailwind. Cloudflare Workers serves the static export in `out/` using Wrangler's static assets configuration. Node.js is used for development and builds, not to process photos. There is no API, database, storage, or account system.
+One Next.js App Router application using TypeScript and Tailwind. Cloudflare Workers serves the static export in `out/` using Wrangler's static assets configuration. Node.js is used for development and builds, not to process photos. There is no API, database, server-side file storage or account system.
 
 - [src/app/(default)/](../src/app/%28default%29/) serves English at `/`.
 - The static routes [de](../src/app/de/), [fr](../src/app/fr/), [it](../src/app/it/), [es](../src/app/es/), and [uk](../src/app/uk/) each pass a fixed locale to the shared page, document, and metadata.
@@ -95,3 +95,13 @@ The OCR editor checks the file before replacing existing work. Create one same-o
 By default, read the embedded text of each PDF page with PDF.js. Keep explicit spaces, line endings and script changes. Fall back to OCR for blank or unreadable text layers. Users can also force OCR for all pages. Process one page at a time and release the page after extraction. Only pages requiring OCR and upright photos become white-backed PNGs with a maximum long edge of 2,048 pixels. For a single raster scan, also cap rendering at its native pixel density to avoid blurring text. This cap leaves regular PDF image exports unchanged. Transfer its bytes to the worker and retain only the text between pages. The editor revokes the download URL on changes or unmount. It sends no document data to a server and uses no persistent OCR storage.
 
 Before release, use Safari on a physical iPhone to check peak memory and tab reloads with a 20-page synthetic scan. Cancel during model download and recognition, retry and verify the saved text.
+
+## Installable app and offline storage
+
+The static export includes a manifest per locale with a shared app ID and a localized start URL. The PNG icons come from the existing brand SVG. After Next.js exports the pages, `scripts/offline.mjs` generates `out/sw.js` from the TypeScript worker and an allowlist of resources with byte counts and SHA-256 digests. Serve the export at the origin root over HTTPS or on localhost. Keep the resource bytes unchanged at the edge so integrity checks pass.
+
+Opening the footer panel registers a module service worker. The panel sends pack IDs over a MessageChannel. Only an explicit download writes resources to Cache Storage. Fetches omit credentials, reject redirects and verify integrity. The core pack covers the current locale's HTML and route scripts, shared application bundles, icons and PDF.js resources. Background removal and OCR use separate packs. The OCR pack includes the worker, LSTM builds and only the requested language data, including English for Ukrainian. Shared resources count once.
+
+The worker handles only allowlisted same-origin GET paths without queries, authorization headers or byte ranges. Navigation tries the network first and falls back to cached HTML. Other resources use the named cache first. Ordinary requests never populate the cache. Download progress uses uncompressed bytes. Cancellation leaves verified files for retry. Readiness is computed from actual cache keys when the panel opens and after each operation. No editor content or local file identifiers enter the protocol.
+
+Each build has a separate cache. The worker waits for older clients to close before activating and clearing obsolete Fit to Attach caches. Removing offline files clears only the app cache and leaves open editors alone. On a real device, check installation, standalone launch, interrupted downloads, switching offline, reopening the app and recovery after browser storage eviction.
