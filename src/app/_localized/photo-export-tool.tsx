@@ -155,7 +155,12 @@ export function PhotoExportTool({
         />
         <Card className="mt-8">
           <CardHeader>
-            <CardDescription>{t.hint} · JPG, PNG, WebP</CardDescription>
+            <CardDescription>
+              {t.hint} · JPG, PNG, WebP
+              {!privacy && (
+                <p className="mt-2">{backgroundCopy[locale].downloadHint}</p>
+              )}
+            </CardDescription>
             <Input
               ref={picker}
               type="file"

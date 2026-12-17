@@ -5,7 +5,9 @@ export const backgroundCopy = {
     search: "Remove image backgrounds online with local AI",
     description:
       "Remove the background from a JPG, PNG or WebP in your browser. Compare the original and save a transparent PNG. Your photo stays on this device.",
-    hint: "One still image up to 16 MP and 32 MiB. The first run downloads about 16 MB of AI files.",
+    hint: "One still image up to 16\u00a0MP and 32\u00a0MiB.",
+    downloadHint:
+      "The first time you remove a background, your browser downloads about 16\u00a0MB of AI files to your device. Your photo stays on your device.",
     failed:
       "Couldn’t run the model. Check your connection and try again in a recent browser.",
     pixels: "Choose an image up to 16 megapixels.",
@@ -21,7 +23,9 @@ export const backgroundCopy = {
     search: "Видалити фон із фото онлайн за допомогою ШІ",
     description:
       "Прибери фон із JPG, PNG або WebP у браузері. Порівняй з оригіналом і збережи прозорий PNG. Фото залишається на твоєму пристрої.",
-    hint: "Одне статичне фото до 16 Мп і 32 МіБ. Під час першого запуску завантажиться близько 16 МБ файлів ШІ.",
+    hint: "Одне фото без анімації до 16\u00a0Мп і 32\u00a0МіБ.",
+    downloadHint:
+      "Коли ти вперше видаляєш фон, браузер завантажує на твій пристрій близько 16\u00a0МБ файлів ШІ. Фото залишається в тебе.",
     failed:
       "Не вдалося запустити модель. Перевір з’єднання й спробуй знову в оновленому браузері.",
     pixels: "Вибери фото до 16 мегапікселів.",
@@ -36,7 +40,9 @@ export const backgroundCopy = {
     search: "Bildhintergrund online mit lokaler KI entfernen",
     description:
       "Entferne den Hintergrund von JPG, PNG oder WebP im Browser. Vergleiche das Original und speichere ein transparentes PNG. Dein Foto bleibt auf deinem Gerät.",
-    hint: "Ein Standbild bis 16 MP und 32 MiB. Beim ersten Mal werden etwa 16 MB KI-Dateien geladen.",
+    hint: "Ein Standbild bis 16\u00a0MP und 32\u00a0MiB.",
+    downloadHint:
+      "Wenn du zum ersten Mal einen Hintergrund entfernst, lädt dein Browser etwa 16\u00a0MB KI-Dateien auf dein Gerät. Dein Foto bleibt auf deinem Gerät.",
     failed:
       "Das Modell konnte nicht starten. Prüfe die Verbindung und versuche es mit einem aktuellen Browser erneut.",
     pixels: "Wähle ein Bild mit höchstens 16 Megapixeln.",
@@ -52,7 +58,9 @@ export const backgroundCopy = {
     search: "Supprimer le fond d’une image en ligne avec l’IA",
     description:
       "Retirez le fond d’un JPG, PNG ou WebP dans votre navigateur. Comparez avec l’original et enregistrez un PNG transparent. La photo reste sur votre appareil.",
-    hint: "Une image fixe de 16 Mpx et 32 Mio maximum. Au premier lancement, environ 16 Mo de fichiers d’IA sont téléchargés.",
+    hint: "Une image fixe de 16\u00a0Mpx et 32\u00a0Mio maximum.",
+    downloadHint:
+      "La première fois que vous supprimez un fond, votre navigateur télécharge environ 16\u00a0Mo de fichiers d'IA sur votre appareil. Votre photo reste sur votre appareil.",
     failed:
       "Impossible de lancer le modèle. Vérifiez votre connexion et réessayez avec un navigateur récent.",
     pixels: "Choisissez une image de 16 mégapixels maximum.",
@@ -68,7 +76,9 @@ export const backgroundCopy = {
     search: "Quitar el fondo de una imagen con IA en línea",
     description:
       "Elimina el fondo de un JPG, PNG o WebP en el navegador. Compara con el original y guarda un PNG transparente. La foto permanece en tu dispositivo.",
-    hint: "Una imagen fija de hasta 16 MP y 32 MiB. La primera vez se descargan unos 16 MB de archivos de IA.",
+    hint: "Una imagen fija de hasta 16\u00a0MP y 32\u00a0MiB.",
+    downloadHint:
+      "La primera vez que quitas un fondo, tu navegador descarga unos 16\u00a0MB de archivos de IA en tu dispositivo. Tu foto se queda en tu dispositivo.",
     failed:
       "No se pudo iniciar el modelo. Comprueba la conexión y vuelve a intentarlo con un navegador actualizado.",
     pixels: "Elige una imagen de hasta 16 megapíxeles.",
@@ -84,7 +94,9 @@ export const backgroundCopy = {
     search: "Rimuovere lo sfondo di un’immagine online con IA",
     description:
       "Rimuovi lo sfondo da JPG, PNG o WebP nel browser. Confronta l’originale e salva un PNG trasparente. La foto resta sul dispositivo.",
-    hint: "Una sola immagine statica fino a 16 MP e 32 MiB. Al primo utilizzo vengono scaricati circa 16 MB di file per l’IA.",
+    hint: "Una sola immagine statica fino a 16\u00a0MP e 32\u00a0MiB.",
+    downloadHint:
+      "La prima volta che rimuovi uno sfondo, il browser scarica circa 16\u00a0MB di file per l'IA sul tuo dispositivo. La foto resta sul tuo dispositivo.",
     failed:
       "Impossibile avviare il modello. Controlla la connessione e riprova con un browser aggiornato.",
     pixels: "Scegli un’immagine fino a 16 megapixel.",
