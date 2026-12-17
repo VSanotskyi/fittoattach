@@ -15,9 +15,13 @@ import type { OfflineCopy } from "./offline-copy";
 export default function OfflinePacks({
   locale,
   copy,
+  confirming,
+  onConfirmChange,
 }: {
   locale: Locale;
   copy: OfflineCopy;
+  confirming: boolean;
+  onConfirmChange: (show: boolean) => void;
 }) {
   const [language, setLanguage] = useState(locale);
   const [status, setStatus] = useState<OfflineStatus>();
@@ -25,7 +29,6 @@ export default function OfflinePacks({
   const [progress, setProgress] = useState(0);
   const [failed, setFailed] = useState(false);
   const [online, setOnline] = useState(navigator.onLine);
-  const [confirm, setConfirm] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const current = useRef<AbortController | null>(null);
   const supported = "serviceWorker" in navigator && "caches" in window;
@@ -168,18 +171,18 @@ export default function OfflinePacks({
               ref={opener}
               variant="ghost"
               disabled={!!pending}
-              onClick={() => setConfirm(true)}
+              onClick={() => onConfirmChange(true)}
             >
               {copy.remove}
             </Button>
           )}
           <ConfirmReplacement
-            open={confirm}
+            open={confirming}
             opener={opener}
             title={copy.confirm}
             confirm={copy.remove}
             cancel={copy.cancel}
-            dismiss={() => setConfirm(false)}
+            dismiss={() => onConfirmChange(false)}
             accept={() => run({ action: "clear", locale })}
           />
         </>

@@ -31,6 +31,7 @@ export function OfflineTools({
   locale: Locale;
   copy: OfflineCopy;
 }) {
+  const [view, setView] = useState<"closed" | "tools" | "confirm">("closed");
   const [prompt, setPrompt] = useState<InstallEvent>();
   const [installed, setInstalled] = useState(false);
   useEffect(() => {
@@ -56,7 +57,13 @@ export function OfflineTools({
   }, []);
 
   return (
-    <Dialog>
+    <Dialog
+      open={view !== "closed"}
+      onOpenChange={(open) => {
+        // Escape can reach the panel before the confirmation registers its own handler.
+        setView(open || view === "confirm" ? "tools" : "closed");
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="link" size="touch">
           <Download aria-hidden />
@@ -89,7 +96,12 @@ export function OfflineTools({
         )}
         <DialogDescription>{copy.privacy}</DialogDescription>
         <Suspense fallback={<p role="status">{copy.checking}</p>}>
-          <Packs locale={locale} copy={copy} />
+          <Packs
+            locale={locale}
+            copy={copy}
+            confirming={view === "confirm"}
+            onConfirmChange={(show) => setView(show ? "confirm" : "tools")}
+          />
         </Suspense>
       </DialogContent>
     </Dialog>
