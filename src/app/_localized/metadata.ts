@@ -13,12 +13,13 @@ import { resizeCopy } from "./resize-copy";
 import { resizeGuide } from "./resize-guide";
 import { imagesCopy } from "./images-copy";
 import { navigationCopy } from "./navigation-copy";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { dictionaries } from "./dictionaries";
 import { toolCopy } from "./tool-copy";
 import { supportedLocales, type Locale, type Destination } from "./locales";
-import { siteName, siteSeo } from "./seo";
+import { siteName, siteSeo, themeColor } from "./seo";
 
+export const viewport: Viewport = { themeColor };
 export const cardSize = { width: 1200, height: 630 };
 
 const openGraphLocales = {
@@ -117,10 +118,16 @@ export function localizedMetadata(
 
   return {
     metadataBase: origin ? new URL(origin) : undefined,
+    applicationName: siteName,
+    appleWebApp: { capable: true, title: siteName },
     manifest: "/app-assets/" + locale + ".webmanifest",
     icons: {
       icon: { url: "/brand.svg", type: "image/svg+xml", sizes: "any" },
-      apple: "/app-assets/icon-180.png",
+      apple: {
+        url: "/app-assets/icon-180.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
     },
     title,
     description,

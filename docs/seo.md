@@ -64,7 +64,7 @@ In Search Console, filter Web Search by country and landing page separately. A l
 
 Use “Fit to Attach” consistently in the header, page titles and Open Graph metadata. The indexable root page provides a single WebSite object with “FitToAttach” and the canonical hostname as alternative names. [Google’s site name guidance](https://developers.google.com/search/docs/appearance/site-names) covers the label shown above a result. Google chooses that label automatically. This markup cannot guarantee rankings.
 
-Each indexable tool page also describes the free browser tool with a [WebApplication](https://schema.org/WebApplication) JSON-LD object. Its name, description, language and URL follow the page’s H1, meta description, HTML language and canonical URL. FAQ pages omit the application object. Preview builds omit both types of structured data.
+Each indexable tool page also describes the free browser tool with a [WebApplication](https://schema.org/WebApplication) JSON-LD object. Its name, description, language and URL follow the page’s H1, meta description, HTML language and canonical URL. Each tool links to the root `#website` entity and uses its localized social card as the image. FAQ pages omit the application object. Preview builds omit both types of structured data.
 
 ### Social previews
 
@@ -113,6 +113,7 @@ Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant pu
 2. Verify all 138 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 138 canonical URLs. Check that the production pages do not emit `noindex`.
 3. At the DNS provider, remove any parking or forwarding service for `www` and route both hosts through Cloudflare with valid TLS certificates. In Cloudflare Single Redirects, match `(http.host eq "www.fittoattach.com") or (http.host eq "fittoattach.com" and not ssl)`. Return a 301 to `concat("https://fittoattach.com", http.request.uri.path)` with query preservation enabled. Check that both `http://fittoattach.com/uk/?ref=test` and `https://www.fittoattach.com/uk/?ref=test` redirect directly to `https://fittoattach.com/uk/?ref=test` and the destination responds with 200. These zone settings are independent of the static export.
 4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which workflows need refinement.
+5. Check each locale's `/app-assets/{locale}.webmanifest` on the public host. Expect HTTP 200, `application/manifest+json`, and a start URL pointing to that locale's home page. The app ID and scope stay at `/` across languages. Run `pnpm exec playwright test tests/e2e/offline.spec.ts` against the export for Chromium installability, icon and offline checks. Verify installation and launch on physical devices separately.
 
 References: [Google meta tags](https://developers.google.com/search/docs/crawling-indexing/special-tags), [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions), [useful content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content), [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals).
 
@@ -144,7 +145,7 @@ Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing th
 
 Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows short instructions, three to five related tools and one practical answer with a link to the localized FAQ. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. The 200 KB and 500 KB pages and the Ukrainian 1 MB page also show one measured example from the FAQ data below the tool. Keep the full question list in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
 
-On each home page, separate file size and dimension links from format conversion. Keep direct HTML links to the local HEIC, PNG and WebP to JPG converters and to the PDF to JPG or PNG tool. Use the destination headings as link text. Hide both groups during editing to protect the current batch.
+On each home page, separate file size and dimension links from format conversion. Keep direct HTML links to the local HEIC, PNG and WebP to JPG converters, PDF to JPG or PNG, and photos to PDF. Use the destination headings as link text. Hide both groups during editing to protect the current batch.
 
 Check the six PDF converter URLs separately in Search Console after deployment. Record the first crawl of each updated home page and whether Google chose the expected canonical for each converter. Compare impressions for PDF to PNG and PDF to JPG queries in the same market and device category over equal periods. Keep existing search titles and descriptions stable during this change.
 

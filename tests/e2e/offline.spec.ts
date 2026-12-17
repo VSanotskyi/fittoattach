@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { localePath, supportedLocales } from "../../src/app/_localized/locales";
 import { offlineCopy } from "../../src/app/_localized/offline-copy";
@@ -25,10 +25,34 @@ async function contents(page: Page) {
   });
 }
 
+test("Chromium accepts the app for installation from every locale", async ({
+  baseURL,
+}) => {
+  // A regular Playwright context is incognito, which prevents installation.
+  const context = await chromium.launchPersistentContext("", { baseURL });
+  try {
+    const page = await context.newPage();
+    const session = await context.newCDPSession(page);
+    for (const locale of supportedLocales) {
+      await page.goto(localePath(locale, "ocr"));
+      const manifest = await session.send("Page.getAppManifest");
+      expect(manifest.errors, locale).toEqual([]);
+      expect(manifest.url).toBe(
+        new URL(`/app-assets/${locale}.webmanifest`, baseURL).href,
+      );
+      const result = await session.send("Page.getInstallabilityErrors");
+      expect(result.installabilityErrors, locale).toEqual([]);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test("exports localized install manifests and PNG app icons", async ({
   page,
   request,
 }) => {
+  const descriptions = new Set<string>();
   for (const locale of supportedLocales) {
     const path = "/app-assets/" + locale + ".webmanifest";
     await page.goto(localePath(locale, "faq"));
@@ -36,19 +60,40 @@ test("exports localized install manifests and PNG app icons", async ({
       "href",
       path,
     );
-    const manifest = await (await request.get(path)).json();
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(
+      /^application\/manifest\+json\b/,
+    );
+    const manifest = await response.json();
+    expect(manifest.description).toMatch(/\S/);
+    descriptions.add(manifest.description);
     expect(manifest).toMatchObject({
       id: "/",
       name: "Fit to Attach",
+      short_name: "Fit to Attach",
+      theme_color: "#006c5d",
+      background_color: "#ffffff",
       lang: locale,
       scope: "/",
       start_url: localePath(locale),
       display: "standalone",
     });
-    expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(
-      ["180x180", "192x192", "512x512"],
-    );
+    expect(manifest.icons).toEqual([
+      ...[180, 192, 512].map((size) => ({
+        src: "/app-assets/icon-" + size + ".png",
+        sizes: size + "x" + size,
+        type: "image/png",
+      })),
+      {
+        src: "/app-assets/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ]);
   }
+  expect(descriptions.size).toBe(supportedLocales.length);
   for (const size of [180, 192, 512]) {
     const png = await (
       await request.get("/app-assets/icon-" + size + ".png")
@@ -57,6 +102,38 @@ test("exports localized install manifests and PNG app icons", async ({
     expect(png.readUInt32BE(16)).toBe(size);
     expect(png.readUInt32BE(20)).toBe(size);
   }
+  const icon = await page.evaluate(async () => {
+    const file = await fetch("/app-assets/icon-maskable-512.png", {
+      redirect: "error",
+    });
+    const image = await createImageBitmap(await file.blob());
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    image.close();
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const center = (canvas.width - 1) / 2;
+    let maxRadius = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] !== 255) throw new Error("Transparent maskable icon");
+      if (data[i] > 128) {
+        const pixel = i / 4;
+        maxRadius = Math.max(
+          maxRadius,
+          Math.hypot(
+            (pixel % canvas.width) - center,
+            Math.floor(pixel / canvas.width) - center,
+          ),
+        );
+      }
+    }
+    return { width: canvas.width, height: canvas.height, maxRadius };
+  });
+  expect(icon).toMatchObject({ width: 512, height: 512 });
+  expect(icon.maxRadius).toBeGreaterThan(0);
+  expect(icon.maxRadius).toBeLessThanOrEqual(512 * 0.4);
 });
 
 test("saves selected tools, reopens offline and keeps user files out of the cache", async ({
@@ -80,6 +157,12 @@ test("saves selected tools, reopens offline and keeps user files out of the cach
   await save(/Photo and PDF/).click();
   await expect(panel.getByText(copy.ready)).toBeVisible({ timeout: 45_000 });
   const core = await contents(page);
+  expect(core.map((url) => new URL(url).pathname)).toEqual(
+    expect.arrayContaining([
+      "/app-assets/en.webmanifest",
+      "/app-assets/icon-maskable-512.png",
+    ]),
+  );
   expect(
     core.some(
       (url) =>

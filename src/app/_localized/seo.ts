@@ -6,6 +6,7 @@ import {
 } from "./locales";
 
 export const siteName = "Fit to Attach";
+export const themeColor = "#006c5d";
 
 export function siteSeo(task?: Destination) {
   const raw = process.env.SITE_URL;

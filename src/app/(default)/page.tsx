@@ -14,6 +14,7 @@ export default function HomePage() {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
+              "@id": languages[defaultLocale] + "#website",
               name: siteName,
               alternateName: [
                 "FitToAttach",

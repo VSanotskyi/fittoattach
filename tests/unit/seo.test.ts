@@ -11,6 +11,17 @@ import sitemap from "../../src/app/sitemap";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("static SEO settings", () => {
+  it("keeps OCR and watermark search titles concise across locales", () => {
+    for (const locale of supportedLocales) {
+      for (const task of ["ocr", "watermark-photo"] as const) {
+        const title = String(localizedMetadata(locale, task).title);
+        expect(title).toMatch(/ \| Fit to Attach$/);
+        expect(title.length, title).toBeLessThanOrEqual(60);
+        if (task === "ocr") expect(title).toMatch(/PDF/);
+      }
+    }
+  });
+
   it("gives every localized page a distinct title and description", () => {
     const pages = supportedLocales.flatMap((locale) =>
       destinations.map((task) => localizedMetadata(locale, task)),
