@@ -1,3 +1,4 @@
+import { ocrCopy } from "./ocr-copy";
 import { idPhotoCopy } from "./id-photo-copy";
 import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
@@ -105,6 +106,15 @@ export function FaqPage({ locale }: { locale: Locale }) {
       { question: images.question, answer: images.answer },
       ...photoPdfQuestions[locale],
     ],
+  });
+  const ocr = ocrCopy[locale];
+  groups.splice(2, 0, {
+    id: "ocr",
+    topic: ocr.menu,
+    example: <></>,
+    title: ocr.title,
+    href: localePath(locale, "ocr"),
+    questions: [{ question: ocr.question, answer: ocr.answer }],
   });
   const portrait = idPhotoCopy[locale];
   groups.splice(1, 0, {

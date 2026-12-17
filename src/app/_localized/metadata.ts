@@ -1,3 +1,4 @@
+import { ocrCopy } from "./ocr-copy";
 import { idPhotoCopy } from "./id-photo-copy";
 import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
@@ -44,6 +45,10 @@ function pageCopy(locale: Locale, task?: Destination) {
         title: nav.pdfTitle,
         description: nav.pdfDescription,
       };
+    case "ocr": {
+      const { title, search, description } = ocrCopy[locale];
+      return { heading: title, title: search, description };
+    }
     case "id-photo":
     case "organize-pdf": {
       const { title, search, description } =

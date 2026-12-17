@@ -15,7 +15,7 @@ for (const locale of supportedLocales) {
       const sheet = page.getByRole("dialog", { name: t.menu });
       await menu.click();
       await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole("link")).toHaveCount(15);
+      await expect(sheet.getByRole("link")).toHaveCount(16);
       await expect(
         sheet.getByRole("link", { name: t.metadata, exact: true }),
       ).toHaveAttribute("href", localePath(locale, "remove-exif"));

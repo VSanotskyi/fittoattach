@@ -143,3 +143,20 @@ it("discards the ZIP when cancelled while reading the last page", async () => {
     pageArchive([{ name: "page-001.png", blob }], controller.signal),
   ).rejects.toMatchObject({ name: "AbortError" });
 });
+
+it("destroys a failed PDF loading task immediately and preserves the original error", async () => {
+  vi.stubGlobal("location", { origin: "https://example.org" });
+  const controller = new AbortController();
+  const destroy = vi.fn();
+  const error = new DOMException("locked", "PasswordException");
+  loader.getDocument.mockImplementationOnce(() => ({
+    promise: Promise.reject(error),
+    destroy,
+  }));
+  await expect(
+    openPdf(new File(["%PDF-"], "locked.pdf"), controller.signal),
+  ).rejects.toBe(error);
+  expect(destroy).toHaveBeenCalledOnce();
+  controller.abort();
+  expect(destroy).toHaveBeenCalledOnce();
+});

@@ -10,6 +10,7 @@ export default defineConfig([
     "out/**",
     "public/pdfjs/**",
     "public/ai/runtime/**",
+    "public/ocr/**",
     "coverage/**",
     "playwright-report/**",
     "test-results/**",

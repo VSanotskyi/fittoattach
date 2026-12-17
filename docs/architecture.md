@@ -85,3 +85,13 @@ Check cold load, cancellation, peak memory and fine edges on physical iOS and An
 The editor retains the selected files and up to 50 recent edits per photo plus its initial state. Settings store references to local logo files. Only the active preview needs decoded images, sampled to a 1280 px long edge. Preview and export share the same canvas renderer and normalized coordinates.
 
 Prepare PNG renders each original sequentially and closes decoded bitmaps before encoding. It reuses the verified PNG export and fallback encoder from the blur tool. Cancellation discards unfinished results. Editing invalidates prepared links and releases their object URLs. Test a mixed portrait and landscape batch with a transparent logo, cancellation, undo and downloads in mobile Safari.
+
+## On-device OCR
+
+The dev and build scripts copy Tesseract.js 7.0.0, its worker notices, the LSTM builds of tesseract.js-core 7.0.0 and six compressed 4.0.0_best_int language files from the pinned @tesseract.js-data packages into public/ocr. The build checks the file sizes against src/lib/ocr/languages.json. The worker selects one compatible core. The worker and core together are about 4 MB before HTTP compression. See [Tesseract.js](https://github.com/naptha/tesseract.js), [tessdata](https://github.com/naptha/tessdata) and the license files copied alongside the runtime.
+
+The OCR editor checks the file before replacing existing work. Only starting recognition creates a dedicated same-origin worker and loads the selected language. The adapter in src/lib/ocr/engine.ts uses the pinned worker protocol directly so cancellation can terminate the worker during initialization. Recheck the protocol and all six models when upgrading. Each worker request times out after 120 seconds. The worker terminates on success, failure or cancellation.
+
+PDF.js renders one page at a time. Each page or upright photo becomes a white-backed PNG with a maximum long edge of 2,048 pixels. Transfer its bytes to the worker and retain only the text between pages. The editor revokes the download URL on changes or unmount. It sends no document data to a server and uses no persistent OCR storage.
+
+Before release, use Safari on a physical iPhone to check peak memory and tab reloads with a 20-page synthetic scan. Cancel during model download and recognition, retry and verify the saved text.

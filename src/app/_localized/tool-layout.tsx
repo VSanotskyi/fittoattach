@@ -1,3 +1,4 @@
+import { ocrCopy } from "./ocr-copy";
 import { idPhotoCopy } from "./id-photo-copy";
 import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
@@ -111,6 +112,8 @@ function guidance(
   const home = dictionaries[locale].guide;
   const steps = toolSteps[locale];
   switch (task) {
+    case "ocr":
+      return [ocrCopy[locale], ocrCopy[locale]];
     case "watermark-photo":
       return [watermarkCopy[locale], watermarkCopy[locale]];
     case "blur-photo":
@@ -158,13 +161,28 @@ function guidance(
 
 function relatedTasks(task?: Task): (Task | undefined)[] {
   switch (task) {
+    case "ocr":
+      return [
+        "pdf",
+        "split-pdf",
+        "organize-pdf",
+        "compress-pdf",
+        "images-to-pdf",
+      ];
+    case "pdf":
+      return [
+        "ocr",
+        "images-to-pdf",
+        "organize-pdf",
+        "compress-pdf",
+        "split-pdf",
+      ];
     case "split-pdf":
     case "sign-pdf":
     case "merge-pdf":
     case "organize-pdf":
     case "compress-pdf":
     case "images-to-pdf":
-    case "pdf":
       return (
         [
           "pdf",
@@ -178,10 +196,7 @@ function relatedTasks(task?: Task): (Task | undefined)[] {
       ).filter(
         (item) =>
           item !== task &&
-          item !==
-            (task === "pdf" || task === "images-to-pdf"
-              ? "sign-pdf"
-              : "images-to-pdf"),
+          item !== (task === "images-to-pdf" ? "sign-pdf" : "images-to-pdf"),
       );
     case "remove-exif":
     case "remove-background":
@@ -237,6 +252,7 @@ function ToolGuide({ locale, task }: PageProps) {
     "blur-photo": blurCopy[locale].title,
     "watermark-photo": watermarkCopy[locale].title,
     "remove-exif": privacyCopy[locale].title,
+    ocr: ocrCopy[locale].menu,
     "id-photo": idPhotoCopy[locale].menu,
     "resize-image": resizeCopy[locale].title,
     "images-to-pdf": imagesCopy[locale].title,

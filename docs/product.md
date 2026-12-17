@@ -106,3 +106,9 @@ Blur can leave details recognizable. Use an opaque cover for sensitive text and 
 Choose up to ten still JPEG, PNG or WebP files, up to 64 MiB combined. Each photo or logo must fit within 16 MP, 8192 pixels per edge and 32 MiB. Type up to 80 characters or choose an image as a logo. Drag the mark, use the arrow keys or choose one of nine positions. Repeating it sets the spacing automatically. Transparency starts at 25%. Set it to 0% for full strength or up to 95% for a faint mark.
 
 Apply to all copies the current settings to the other photos. Check the placement on each image. Undo, redo and reset affect only the selected photo. Preparing the PNGs processes one photo at a time at its original dimensions. Save each result separately. A visible watermark does not prevent copying.
+
+## On-device OCR
+
+Choose one still JPEG, PNG or WebP (up to 16 megapixels and 8,192 pixels per side) or a PDF with up to 20 pages. The file limit is 32 MiB. Choose English, German, French, Italian, Spanish or Ukrainian independently of the interface language. The tool shows the language download size before recognition starts.
+
+Review the text in page order. Verify names and numbers against the original, especially in skewed scans, tables and handwriting. Copy the edited text or save the full text as a UTF-8 TXT file. If clipboard access fails, select the text and copy manually. A failed replacement or cancelled retry keeps the existing text.

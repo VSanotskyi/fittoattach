@@ -20,14 +20,16 @@ export async function openPdf(file: File, signal: AbortSignal) {
     iccUrl: base + "iccs/",
     canvasMaxAreaInBytes: 32 * 1024 * 1024,
   });
-  signal.addEventListener(
-    "abort",
-    () => {
-      void task.destroy();
-    },
-    { once: true },
-  );
-  return task.promise;
+  const cancel = () => void task.destroy();
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    return await task.promise;
+  } catch (error) {
+    // A failed load has no document owner to release its PDF.js worker.
+    signal.removeEventListener("abort", cancel);
+    if (!signal.aborted) await task.destroy();
+    throw error;
+  }
 }
 
 async function render<T>(

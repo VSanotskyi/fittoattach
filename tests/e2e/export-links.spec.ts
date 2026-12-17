@@ -135,6 +135,7 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
   );
   const base = new URL(page.url()).origin;
   const pdfTools = new Set([
+    "ocr",
     "pdf",
     "images-to-pdf",
     "merge-pdf",
