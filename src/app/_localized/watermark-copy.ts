@@ -50,7 +50,7 @@ export const watermarkCopy = {
   uk: {
     menu: "Водяний знак",
     title: "Додай водяний знак на фото",
-    search: "Водяний знак на фото онлайн — текст або логотип",
+    search: "Водяний знак на фото - текст або логотип",
     description:
       "Додай текст або логотип на 1–10 фото у браузері. Налаштуй розмір, кут і прозорість та збережи кожне фото як PNG без надсилання на сервер.",
     question: "Як додати однаковий водяний знак на кілька фото?",
@@ -99,7 +99,7 @@ export const watermarkCopy = {
   de: {
     menu: "Wasserzeichen",
     title: "Wasserzeichen auf Fotos setzen",
-    search: "Fotos online mit Text oder Logo als Wasserzeichen versehen",
+    search: "Wasserzeichen auf Fotos mit Text oder Logo",
     description:
       "Füge im Browser bis zu 10 Fotos einen Text oder ein Logo hinzu. Passe Größe, Winkel und Transparenz an und speichere jedes Foto ohne Upload als PNG.",
     question: "Wie nutze ich dasselbe Wasserzeichen für mehrere Fotos?",
@@ -148,7 +148,7 @@ export const watermarkCopy = {
   fr: {
     menu: "Filigrane",
     title: "Ajouter un filigrane sur des photos",
-    search: "Ajouter un filigrane texte ou logo sur une photo en ligne",
+    search: "Filigrane sur une photo - texte ou logo",
     description:
       "Ajoutez du texte ou un logo sur 10 photos maximum dans votre navigateur. Réglez la taille, l’angle et la transparence, puis enregistrez chaque photo en PNG sans envoi au serveur.",
     question: "Comment ajouter le même filigrane sur plusieurs photos ?",
@@ -197,7 +197,7 @@ export const watermarkCopy = {
   it: {
     menu: "Filigrana",
     title: "Aggiungi una filigrana alle foto",
-    search: "Aggiungi una filigrana con testo o logo alle foto online",
+    search: "Filigrana sulle foto con testo o logo",
     description:
       "Aggiungi un testo o un logo a un massimo di 10 foto nel browser. Regola dimensioni, angolo e trasparenza e salva ogni foto in PNG senza inviarla al server.",
     question: "Come applico la stessa filigrana a più foto?",
@@ -246,7 +246,7 @@ export const watermarkCopy = {
   es: {
     menu: "Marca de agua",
     title: "Añade una marca de agua a tus fotos",
-    search: "Añade una marca de agua con texto o logo a fotos online",
+    search: "Marca de agua en fotos con texto o logo",
     description:
       "Pon texto o un logo en un máximo de 10 fotos en el navegador. Ajusta el tamaño, el ángulo y la transparencia y guarda cada foto en PNG sin subirla al servidor.",
     question: "¿Cómo aplico la misma marca de agua a varias fotos?",

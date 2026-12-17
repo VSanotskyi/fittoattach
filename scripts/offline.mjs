@@ -25,6 +25,7 @@ const routePrefix = "/_next/static/chunks/app/";
 const common = [
   "/brand.svg",
   ...filesUnder("app-assets", /^icon-\d+\.png$/),
+  "/app-assets/icon-maskable-512.png",
   ...bundles.filter((path) => !path.startsWith(routePrefix)),
   ...filesUnder("pdfjs", /\.(m?js|wasm|bcmap|ttf|pfb|icc)$/),
 ];

@@ -2,7 +2,7 @@ export const ocrCopy = {
   en: {
     menu: "Extract text",
     title: "Extract text from a photo or PDF",
-    search: "Image to text and scanned PDF to text with OCR",
+    search: "Extract text from images and PDFs with OCR",
     description:
       "Turn printed text in a photo or scanned PDF into editable text. Review it, copy it or save a TXT file. Your document stays on this device.",
     heading: "How to copy text from a scan",
@@ -44,7 +44,7 @@ export const ocrCopy = {
   uk: {
     menu: "Розпізнати текст",
     title: "Розпізнай текст із фото або PDF",
-    search: "Розпізнати текст із фото або сканованого PDF онлайн",
+    search: "Розпізнати текст із фото та PDF (OCR)",
     description:
       "Перетвори друкований текст із фото або скану PDF на текст, який можна редагувати. Скопіюй його або збережи у TXT. Файл залишається на пристрої.",
     heading: "Як скопіювати текст зі скану",
@@ -86,7 +86,7 @@ export const ocrCopy = {
   de: {
     menu: "Text erkennen",
     title: "Text aus Fotos oder PDFs erkennen",
-    search: "Text aus Bildern und gescannten PDFs mit OCR extrahieren",
+    search: "Text aus Bildern und PDFs erkennen (OCR)",
     description:
       "Erkenne gedruckten Text in einem Foto oder PDF-Scan. Korrigiere ihn, kopiere ihn oder speichere eine TXT-Datei. Dein Dokument bleibt auf diesem Gerät.",
     heading: "So kopierst du Text aus einem Scan",
@@ -129,7 +129,7 @@ export const ocrCopy = {
   fr: {
     menu: "Extraire le texte",
     title: "Extraire le texte d'une photo ou d'un PDF",
-    search: "Extraire le texte d'une image ou d'un PDF scanné par OCR",
+    search: "Extraire le texte d'images et de PDF (OCR)",
     description:
       "Récupérez le texte imprimé d'une photo ou d'un PDF scanné. Corrigez-le, copiez-le ou enregistrez-le en TXT. Le document reste sur votre appareil.",
     heading: "Comment copier le texte d'un document scanné",
@@ -172,7 +172,7 @@ export const ocrCopy = {
   it: {
     menu: "Estrai testo",
     title: "Estrai il testo da una foto o un PDF",
-    search: "Estrarre testo da immagini e PDF scansionati con OCR",
+    search: "Estrarre testo da immagini e PDF con OCR",
     description:
       "Trasforma il testo stampato di una foto o di un PDF scansionato in testo modificabile. Correggilo, copialo o salvalo in TXT. Il file resta sul dispositivo.",
     heading: "Come copiare il testo da una scansione",
@@ -215,7 +215,7 @@ export const ocrCopy = {
   es: {
     menu: "Extraer texto",
     title: "Extrae texto de una foto o un PDF",
-    search: "Extraer texto de una imagen o un PDF escaneado con OCR",
+    search: "Extraer texto de imágenes y PDF con OCR",
     description:
       "Convierte el texto impreso de una foto o un PDF escaneado en texto editable. Revísalo, cópialo o guárdalo en TXT. El archivo se queda en tu dispositivo.",
     heading: "Cómo copiar el texto de un documento escaneado",

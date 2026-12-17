@@ -41,7 +41,7 @@ export function ToolLayout({
   task,
   children,
 }: PageProps & { children: (props: EditorProps) => ReactNode }) {
-  const { indexable, languages } = siteSeo(task);
+  const { origin, indexable, languages } = siteSeo(task);
   const tool = children({
     locale,
     text: dictionaries[locale].photo,
@@ -51,10 +51,13 @@ export function ToolLayout({
   });
   if (!indexable || !languages) return tool;
 
-  const { heading, description } = socialCard(locale, task);
+  const { heading, description, image } = socialCard(locale, task);
   const application = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": languages[locale] + "#app",
+    isPartOf: { "@id": origin + "/#website" },
+    image: origin + "/social/" + image,
     name: heading,
     description,
     url: languages[locale],
@@ -324,7 +327,7 @@ function ToolGuide({ locale, task }: PageProps) {
           <p className="mt-3 leading-relaxed text-foreground/80">
             {copy.home.hint}
           </p>
-          {toolLinks(["heic", "png", "webp", "pdf"])}
+          {toolLinks(["heic", "png", "webp", "pdf", "images-to-pdf"])}
         </section>
       )}
       <section data-question="" className="mt-10 border-t pt-6">

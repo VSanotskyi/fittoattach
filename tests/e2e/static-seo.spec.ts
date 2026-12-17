@@ -1,4 +1,5 @@
 import { watermarkCopy } from "../../src/app/_localized/watermark-copy";
+import { imagesCopy } from "../../src/app/_localized/images-copy";
 import { formatSize } from "../../src/app/_localized/format-size";
 import { navigationCopy } from "../../src/app/_localized/navigation-copy";
 import { mergeGuide } from "../../src/app/_localized/merge-guide";
@@ -49,7 +50,13 @@ for (const locale of supportedLocales) {
     await expect(page.locator("main [data-related] a")).toHaveCount(5);
     const formats = page.locator("main [data-conversions]");
     await expect(formats.getByRole("heading", { level: 2 })).toBeVisible();
-    await expect(formats.getByRole("link")).toHaveCount(4);
+    await expect(formats.getByRole("link")).toHaveCount(5);
+    await expect(
+      formats.getByRole("link", {
+        name: imagesCopy[locale].title,
+        exact: true,
+      }),
+    ).toHaveAttribute("href", localePath(locale, "images-to-pdf"));
     for (const task of ["heic", "png", "webp", "pdf"] as const) {
       const name =
         task === "pdf"

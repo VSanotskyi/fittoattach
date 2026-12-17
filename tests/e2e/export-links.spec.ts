@@ -71,6 +71,22 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
             (node.textContent ?? "").trim(),
           );
         pages.push({
+          manifests: Array.from(
+            doc.head.querySelectorAll('link[rel="manifest"]'),
+            (link) => link.getAttribute("href"),
+          ),
+          theme: doc.head.querySelector<HTMLMetaElement>(
+            'meta[name="theme-color"]',
+          )?.content,
+          appName: doc.head.querySelector<HTMLMetaElement>(
+            'meta[name="application-name"]',
+          )?.content,
+          appleTitle: doc.head.querySelector<HTMLMetaElement>(
+            'meta[name="apple-mobile-web-app-title"]',
+          )?.content,
+          appleIcon: doc.head
+            .querySelector('link[rel="apple-touch-icon"][sizes="180x180"]')
+            ?.getAttribute("href"),
           skip: texts('body > a:first-of-type[href="#main-content"]'),
           mainCount: doc.querySelectorAll('main#main-content[tabindex="-1"]')
             .length,
@@ -148,6 +164,13 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
   for (const [i, { path, locale, task }] of routes.entries()) {
     const item = pages[i];
     const card = socialCard(locale, task);
+    expect(item.manifests, path).toEqual([
+      "/app-assets/" + locale + ".webmanifest",
+    ]);
+    expect(item.theme, path).toBe("#006c5d");
+    expect(item.appName, path).toBe("Fit to Attach");
+    expect(item.appleTitle, path).toBe(item.appName);
+    expect(item.appleIcon, path).toBe("/app-assets/icon-180.png");
     expect(item.titles, path).toEqual([card.title]);
     expect(item.headings, path).toEqual([card.heading]);
     expect(item.descriptions, path).toEqual([card.description]);
@@ -175,6 +198,7 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
           expect.objectContaining({
             "@context": "https://schema.org",
             "@type": "WebSite",
+            "@id": origin + "/#website",
             name: "Fit to Attach",
             alternateName: ["FitToAttach", new URL(origin!).hostname],
             url: origin + path,
@@ -184,6 +208,9 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
         expect.objectContaining({
           "@context": "https://schema.org",
           "@type": "WebApplication",
+          "@id": origin + path + "#app",
+          isPartOf: { "@id": origin + "/#website" },
+          image: origin + "/social/" + card.image,
           url: origin + path,
           name: item.headings[0],
           description: item.descriptions[0],
