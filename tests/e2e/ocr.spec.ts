@@ -43,10 +43,12 @@ async function open(page: Page, locale: Locale, language: Locale = locale) {
       assets.push(url.pathname);
     if (
       req.method() !== "GET" ||
+      req.postData() !== null ||
       url.origin !== "http://127.0.0.1:4173" ||
       url.search ||
       !(
         url.pathname === path ||
+        url.pathname === "/app-assets/" + locale + ".webmanifest" ||
         url.pathname === "/brand.svg" ||
         url.pathname.startsWith("/_next/static/") ||
         /^\/pdfjs\/[\d.]+\/(legacy\/build\/pdf\.(worker|renderer)\.min\.mjs|wasm\/[\w.-]+)$/.test(
