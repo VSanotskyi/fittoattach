@@ -45,6 +45,8 @@ for (const locale of supportedLocales) {
       await page.goto(localePath(locale));
       const conversions = page.locator("main [data-conversions]");
       await expect(conversions).toBeVisible();
+      const pdfLinks = page.locator("main [data-pdf-tools]");
+      await expect(pdfLinks).toBeVisible();
       const summary = page.locator("summary");
       const choose = page.getByRole("button", {
         name: text.choose,
@@ -66,6 +68,7 @@ for (const locale of supportedLocales) {
       await expect(page.locator("a[download]")).toBeVisible();
       await expect(choose).toHaveAttribute("data-variant", "secondary");
       await expect(conversions).toHaveCount(0);
+      await expect(pdfLinks).toHaveCount(0);
       await expect(page.locator("a[download]")).toHaveAttribute(
         "data-variant",
         "default",
@@ -190,6 +193,7 @@ test("file selection has the same priority in every editor", async ({
     );
     await expect(picker, path).toHaveAttribute("data-variant", "secondary");
     await expect(intro, path).toBeHidden();
+    await expect(page.locator("main [data-pdf-example]"), path).toHaveCount(0);
     await expect(title, path).toHaveCSS("font-size", fontSize);
     await expect(title, path).toBeVisible();
     if (task === "ocr") {

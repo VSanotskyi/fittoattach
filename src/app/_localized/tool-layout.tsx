@@ -7,6 +7,7 @@ import { socialCard } from "./metadata";
 import { siteSeo } from "./seo";
 import { mergeGuide } from "./merge-guide";
 import { toolSteps } from "./tool-steps";
+import { pdfExamples } from "./pdf-examples";
 import { GuideExample } from "./guide-example";
 import { exportGuides } from "./export-guide";
 import { backgroundCopy } from "./background-copy";
@@ -247,6 +248,8 @@ function relatedTasks(task?: Task): (Task | undefined)[] {
 
 function ToolGuide({ locale, task }: PageProps) {
   const [guide, faq] = guidance(locale, task);
+  const examples: Partial<Record<Task, string>> = pdfExamples[locale];
+  const example = task && examples[task];
   const labels: Record<string, string> = {
     ...Object.fromEntries(
       tools.map((key) => [key, toolCopy[locale][key].heading]),
@@ -280,7 +283,9 @@ function ToolGuide({ locale, task }: PageProps) {
             >
               <a href={localePath(locale, other)}>
                 <ArrowRight data-icon="inline-start" />
-                {other ? labels[other] : dictionaries[locale].heading}
+                {task && other
+                  ? labels[other]
+                  : socialCard(locale, other).heading}
               </a>
             </Button>
           </li>
@@ -302,6 +307,14 @@ function ToolGuide({ locale, task }: PageProps) {
             </li>
           ))}
         </ol>
+        {example && (
+          <p
+            data-pdf-example=""
+            className="mt-4 leading-relaxed text-foreground/80"
+          >
+            {example}
+          </p>
+        )}
         {(task === "kb200" || task === "compress") && (
           <GuideExample locale={locale} task={task} />
         )}
@@ -328,6 +341,21 @@ function ToolGuide({ locale, task }: PageProps) {
             {copy.home.hint}
           </p>
           {toolLinks(["heic", "png", "webp", "pdf", "images-to-pdf"])}
+        </section>
+      )}
+      {!task && (
+        <section data-pdf-tools="" className="mt-10 border-t pt-6">
+          <h2 className="text-xl font-semibold tracking-tight">
+            {copy.home.pdf}
+          </h2>
+          {toolLinks([
+            "compress-pdf",
+            "organize-pdf",
+            "merge-pdf",
+            "split-pdf",
+            "sign-pdf",
+            "ocr",
+          ])}
         </section>
       )}
       <section data-question="" className="mt-10 border-t pt-6">

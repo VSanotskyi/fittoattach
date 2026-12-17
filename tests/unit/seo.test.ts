@@ -59,7 +59,14 @@ describe("static SEO settings", () => {
         alternates: { canonical: url },
       });
       expect(sitemap().find((entry) => entry.url === url)?.lastModified).toBe(
-        ["id-photo", "organize-pdf", "kb200", "compress"].includes(task)
+        [
+          "id-photo",
+          "organize-pdf",
+          "kb200",
+          "compress",
+          "compress-pdf",
+          "pdf",
+        ].includes(task)
           ? "2026-12-17"
           : "2026-12-16",
       );
@@ -77,6 +84,9 @@ describe("static SEO settings", () => {
       for (const task of [
         undefined,
         "organize-pdf",
+        "pdf",
+        "compress-pdf",
+        "images-to-pdf",
         "id-photo",
         "ocr",
         "faq",

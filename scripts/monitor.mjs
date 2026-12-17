@@ -1,4 +1,5 @@
 import { appendFile, writeFile } from "node:fs/promises";
+import { sitemapEntries } from "./indexnow.mjs";
 import {
   destinations,
   localePath,
@@ -6,6 +7,7 @@ import {
 } from "../src/app/_localized/locales.ts";
 
 const origin = "https://fittoattach.com";
+const sitemapUrl = origin + "/sitemap.xml";
 export const productionUrls = supportedLocales.flatMap((locale) =>
   destinations.map((task) => origin + localePath(locale, task)),
 );
@@ -44,7 +46,25 @@ function metadata(html) {
   return { canonicals, noindex };
 }
 
+function checkSitemap(xml, issues) {
+  let entries;
+  try {
+    entries = sitemapEntries(xml);
+  } catch {
+    issues.push("Invalid sitemap");
+    return;
+  }
+  const listed = new Set(entries.map(({ url }) => url));
+  if (listed.size !== entries.length) issues.push("Duplicate sitemap URLs");
+  // Remove expected URLs so any remaining entries identify stale routes.
+  for (const url of productionUrls) {
+    if (!listed.delete(url)) issues.push("Missing URL: " + url);
+  }
+  if (listed.size) issues.push("Unexpected sitemap URLs");
+}
+
 export async function checkPage(url) {
+  const sitemap = url === sitemapUrl;
   const startedAt = new Date().toISOString();
   const start = performance.now();
   const result = {
@@ -63,24 +83,36 @@ export async function checkPage(url) {
       signal: AbortSignal.timeout(15000),
       headers: {
         "user-agent": "FitToAttach-Production-Monitor/1.0",
-        accept: "text/html",
+        accept: sitemap ? "application/xml, text/xml" : "text/html",
       },
     });
     result.status = response.status;
     result.cfRay = response.headers.get("cf-ray");
     result.cache = response.headers.get("cf-cache-status");
     if (response.status !== 200) result.issues.push("HTTP " + response.status);
-    const html = await response.text();
-    const { canonicals, noindex } = metadata(html);
-    result.canonicals = canonicals;
-    result.noindex =
-      noindex || blocksIndexing(response.headers.get("x-robots-tag"));
-    if (response.status === 200) {
-      if (!/^text\/html\b/i.test(response.headers.get("content-type")))
-        result.issues.push("Expected HTML");
-      if (canonicals.length !== 1 || canonicals[0] !== url)
-        result.issues.push("Invalid canonical");
-      if (result.noindex) result.issues.push("Indexing blocked");
+    const body = await response.text();
+    if (sitemap) {
+      if (response.status === 200) {
+        if (
+          !/^(application|text)\/xml(?:;|$)/i.test(
+            response.headers.get("content-type"),
+          )
+        )
+          result.issues.push("Expected XML");
+        checkSitemap(body, result.issues);
+      }
+    } else {
+      const { canonicals, noindex } = metadata(body);
+      result.canonicals = canonicals;
+      result.noindex =
+        noindex || blocksIndexing(response.headers.get("x-robots-tag"));
+      if (response.status === 200) {
+        if (!/^text\/html\b/i.test(response.headers.get("content-type")))
+          result.issues.push("Expected HTML");
+        if (canonicals.length !== 1 || canonicals[0] !== url)
+          result.issues.push("Invalid canonical");
+        if (result.noindex) result.issues.push("Indexing blocked");
+      }
     }
   } catch (error) {
     result.issues.push(
@@ -99,6 +131,7 @@ export async function monitor() {
       ...(await Promise.all(productionUrls.slice(i, i + 4).map(checkPage))),
     );
   }
+  results.push(await checkPage(sitemapUrl));
   return results;
 }
 

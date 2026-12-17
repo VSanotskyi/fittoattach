@@ -2,6 +2,17 @@ import { afterEach, expect, it, vi } from "vitest";
 import { checkPage, monitor, productionUrls } from "../../scripts/monitor.mjs";
 
 const url = "https://fittoattach.com/fr/convertir-heic-en-jpg/";
+const sitemapUrl = "https://fittoattach.com/sitemap.xml";
+const pdfUrl = "https://fittoattach.com/uk/organize-pdf/";
+function sitemap(urls: string[]) {
+  const entries = urls.map(
+    (loc) => `<url><loc>${loc}</loc><lastmod>2026-12-17</lastmod></url>`,
+  );
+  return new Response(
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join("\n")}</urlset>`,
+    { headers: { "Content-Type": "application/xml; charset=utf-8" } },
+  );
+}
 const canonical = `<link href='${url}' rel="canonical">`;
 function html(head: string, robots = "") {
   return new Response(`<html><head>${head}</head><body></body></html>`, {
@@ -16,6 +27,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("records a 500 with its Cloudflare ID and still checks all 138 pages exactly once", async () => {
   const request = vi.fn(async (target: string) => {
+    if (target === sitemapUrl) return sitemap(productionUrls);
     if (target === url)
       return new Response("server error", {
         status: 500,
@@ -25,9 +37,12 @@ it("records a 500 with its Cloudflare ID and still checks all 138 pages exactly 
   });
   vi.stubGlobal("fetch", request);
   const results = await monitor();
-  expect(results).toHaveLength(138);
+  expect(results).toHaveLength(139);
   expect(new Set(productionUrls).size).toBe(138);
-  expect(request.mock.calls.map(([target]) => target)).toEqual(productionUrls);
+  expect(request.mock.calls.map(([target]) => target)).toEqual([
+    ...productionUrls,
+    sitemapUrl,
+  ]);
   expect(request).toHaveBeenCalledWith(
     url,
     expect.objectContaining({
@@ -46,6 +61,45 @@ it("records a 500 with its Cloudflare ID and still checks all 138 pages exactly 
     startedAt: expect.stringMatching(/Z$/),
     durationMs: expect.any(Number),
   });
+});
+
+it("detects a missing PDF page even when another URL takes its place", async () => {
+  const swapped = productionUrls.map((target) =>
+    target === pdfUrl ? url : target,
+  );
+  vi.stubGlobal("fetch", async () => sitemap(swapped));
+  const row = await checkPage(sitemapUrl);
+  expect(row.issues).toContain("Missing URL: " + pdfUrl);
+  expect(row.issues).toContain("Duplicate sitemap URLs");
+});
+
+it("flags stale routes without requesting any sitemap target", async () => {
+  const request = vi.fn(async () =>
+    sitemap([...productionUrls, "https://fittoattach.com/old/"]),
+  );
+  vi.stubGlobal("fetch", request);
+  expect((await checkPage(sitemapUrl)).issues).toEqual([
+    "Unexpected sitemap URLs",
+  ]);
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it("rejects an HTML fallback, an invalid sitemap and a redirected sitemap", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(html(canonical))
+      .mockResolvedValueOnce(
+        new Response("<urlset></urlset>", {
+          headers: { "Content-Type": "text/xml" },
+        }),
+      )
+      .mockResolvedValueOnce(Response.redirect(url, 302)),
+  );
+  expect((await checkPage(sitemapUrl)).issues).toContain("Expected XML");
+  expect((await checkPage(sitemapUrl)).issues).toContain("Invalid sitemap");
+  expect((await checkPage(sitemapUrl)).issues).toEqual(["HTTP 302"]);
 });
 
 it.each([

@@ -10,13 +10,14 @@ export const toolCopy: Record<
   Locale,
   {
     related: string;
-    home: { sizes: string; formats: string; hint: string };
+    home: { sizes: string; formats: string; hint: string; pdf: string };
   } & Record<Tool, ToolCopy>
 > = {
   en: {
     home: {
       sizes: "File size and dimensions",
       formats: "Does the form reject your file format?",
+      pdf: "What do you need to do with your PDF?",
       hint: "Choose the format of your original file. For PDF pages, use JPG for photos and PNG for small text or diagrams.",
     },
     kb100: {
@@ -207,6 +208,7 @@ export const toolCopy: Record<
     home: {
       sizes: "Dateigröße und Bildmaße",
       formats: "Akzeptiert das Formular dein Dateiformat nicht?",
+      pdf: "Was möchtest du mit deiner PDF machen?",
       hint: "Wähle das Format deiner Originaldatei. Speichere PDF-Seiten mit Fotos als JPG und Seiten mit kleiner Schrift oder Diagrammen als PNG.",
     },
     kb100: {
@@ -403,6 +405,7 @@ export const toolCopy: Record<
     home: {
       sizes: "Poids et dimensions de l'image",
       formats: "Le formulaire refuse le format du fichier ?",
+      pdf: "Que voulez-vous faire avec votre PDF ?",
       hint: "Choisissez le format du fichier d'origine. Pour les pages d'un PDF, privilégiez le JPG pour les photos et le PNG pour les petits caractères ou les schémas.",
     },
     kb100: {
@@ -592,6 +595,7 @@ export const toolCopy: Record<
     home: {
       sizes: "Peso e dimensioni della foto",
       formats: "Il modulo non accetta il formato del file?",
+      pdf: "Cosa vuoi fare con il tuo PDF?",
       hint: "Scegli il formato del file originale. Per le pagine di un PDF, usa JPG per le foto e PNG per i caratteri piccoli o i grafici.",
     },
     kb100: {
@@ -780,6 +784,7 @@ export const toolCopy: Record<
     home: {
       sizes: "Peso y dimensiones de la imagen",
       formats: "¿El formulario rechaza el formato del archivo?",
+      pdf: "¿Qué quieres hacer con tu PDF?",
       hint: "Elige el formato del archivo original. Para las páginas de un PDF, usa JPG si contienen fotos y PNG si tienen letra pequeña o diagramas.",
     },
     kb100: {
@@ -970,6 +975,7 @@ export const toolCopy: Record<
     home: {
       sizes: "Розмір файлу та роздільність фото",
       formats: "Форма не приймає формат файлу?",
+      pdf: "Що потрібно зробити з PDF?",
       hint: "Обери формат оригіналу. Сторінки PDF з фотографіями збережи у JPG, а з дрібним текстом чи схемами - у PNG.",
     },
     kb100: {

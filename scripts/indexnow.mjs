@@ -15,15 +15,18 @@ function validateDate(date) {
 }
 
 // Accept only the static export's simple, dated, trailing-slash URLs.
-export function publishedUrls(xml, date) {
-  validateDate(date);
-  const urls = new Set();
-  const entries = xml.split("<url>");
-  if (entries.length < 2 || !xml.trimEnd().endsWith("</urlset>"))
+export function sitemapEntries(xml) {
+  const body = xml
+    .trim()
+    .match(
+      /^(?:<\?xml\s[^>]*>\s*)?<urlset(?:\s[^>]*)?>([\s\S]*)<\/urlset>$/,
+    )?.[1];
+  const entries = body?.split("<url>");
+  if (!entries || entries.length < 2 || entries[0].trim())
     throw new Error("Missing sitemap entries");
-  for (const entry of entries.slice(1)) {
+  return entries.slice(1).map((entry) => {
     const match = entry.match(
-      /^\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>\s*(?:<\/urlset>\s*)?$/,
+      /^\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>\s*$/,
     );
     if (!match) throw new Error("Unexpected sitemap entry");
     const [, url, modified] = match;
@@ -33,9 +36,16 @@ export function publishedUrls(xml, date) {
       !/^\/(?:[a-z0-9-]+\/)*$/.test(url.slice(origin.length))
     )
       throw new Error("Unexpected sitemap URL");
-    if (modified === date) urls.add(url);
-  }
-  return [...urls];
+    return { url, modified };
+  });
+}
+
+export function publishedUrls(xml, date) {
+  validateDate(date);
+  const urls = sitemapEntries(xml)
+    .filter((entry) => entry.modified === date)
+    .map((entry) => entry.url);
+  return [...new Set(urls)];
 }
 
 async function readProduction(path) {

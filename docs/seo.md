@@ -147,6 +147,10 @@ Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before sele
 
 On each home page, separate file size and dimension links from format conversion. Keep direct HTML links to the local HEIC, PNG and WebP to JPG converters, PDF to JPG or PNG, and photos to PDF. Use the destination headings as link text. Hide both groups during editing to protect the current batch.
 
+The PDF section on each home page links to compression, page organization, merging, splitting, signing and OCR. Together with the two converters, all eight destinations must be reachable from the main content in one click without JavaScript. The two converters, PDF compression and page organization each include a localized example below their steps. Hide these links and examples once editing starts.
+
+After deployment, check the production monitor for sitemap omissions and confirm when Google next reads the sitemap. Inspect each localized URL in Search Console. For unknown URLs, verify the live canonical and incoming links. For pages already crawled, check Google's selected canonical and the rendered content before changing the page. Record the first recrawl separately from the first confirmed index entry.
+
 Check the six PDF converter URLs separately in Search Console after deployment. Record the first crawl of each updated home page and whether Google chose the expected canonical for each converter. Compare impressions for PDF to PNG and PDF to JPG queries in the same market and device category over equal periods. Keep existing search titles and descriptions stable during this change.
 
 The localized home titles and H1s target the 2 MB limit. Keep the strict 1.9 MB shortcut in the home description. Keep related links within the same workflow. The sidebar and FAQ connect photo and PDF tools. The PDF title names both image formats. The FAQ explains which format to choose for photos or small print. The FAQ links directly to the importer and explains how to crop an imported page. The exported file is an image. The original PDF stays unchanged.
