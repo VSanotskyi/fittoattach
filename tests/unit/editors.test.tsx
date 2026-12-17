@@ -1,3 +1,5 @@
+import { IdPhotoTool } from "@/app/_localized/id-photo-tool";
+import { idPhotoCopy } from "@/app/_localized/id-photo-copy";
 import { PDFDocument } from "pdf-lib";
 import {
   props,
@@ -7,7 +9,7 @@ import {
   links,
   download,
 } from "./editor-helpers";
-import { expect, it } from "vitest";
+import { expect, it, vi, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { PhotoTool } from "@/app/_localized/photo-tool";
 import { BlurTool } from "@/app/_localized/blur-tool";
@@ -171,4 +173,113 @@ it("reorders PDF pages, preserves the file on cancel and regenerates it on remov
   await button("Remove · Page 1").click();
   await dialog.getByRole("button", { name: "Remove", exact: true }).click();
   await expect.poll(orientations).toEqual(["wide"]);
+});
+
+it("keeps an ID portrait cropped to exact pixels and preserves a good file on invalid replacement", async () => {
+  const t = idPhotoCopy.en;
+  mount(<IdPhotoTool {...props} copy={t} />);
+  select(await photo());
+  await button(t.prepare).click();
+  await expect.poll(() => links().length).toBe(1);
+  expect(await dimensions()).toEqual([600, 600, "image/jpeg"]);
+  expect((await download()).size).toBeLessThanOrEqual(200000);
+  const first = links()[0].href;
+  select(new File(["invalid"], "bad.jpg"));
+  await expect.element(page.getByRole("alert")).toBeVisible();
+  expect(links()[0].href).toBe(first);
+  select(await photo("new.png"));
+  await expect.element(button("Cancel")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(button(props.text.choose)).toHaveFocus();
+  expect(links()[0].href).toBe(first);
+  await button(t.guide).click();
+  expect(links()[0].href).toBe(first);
+  const surface = page.getByRole("application", { name: t.move });
+  (surface.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Shift>}{ArrowLeft}{/Shift}");
+  expect(links()).toHaveLength(0);
+});
+it("checks the exact file limit and allows a retry", async () => {
+  const t = idPhotoCopy.en;
+  mount(<IdPhotoTool {...props} copy={t} />);
+  select(await photo());
+  const kb = page.getByRole("textbox", { name: /Size limit/ });
+  await kb.fill("0");
+  await expect.element(page.getByRole("alert")).toHaveTextContent(t.invalid);
+  await expect.element(button(t.prepare)).not.toBeInTheDocument();
+  await kb.fill("1");
+  await button(t.prepare).click();
+  await expect
+    .element(page.getByRole("alert"))
+    .toHaveTextContent("This photo could not fit within 1 KB.");
+  expect(links()).toHaveLength(0);
+  await kb.fill("100");
+  await button(t.prepare).click();
+  await expect.poll(() => links().length).toBe(1);
+  expect(await dimensions()).toEqual([600, 600, "image/jpeg"]);
+  await button("Reset").click();
+});
+it("exports custom ID dimensions and discards the output after replacement", async () => {
+  const t = idPhotoCopy.en;
+  mount(<IdPhotoTool {...props} copy={t} />);
+  select(await photo());
+  const dimensionsChoice = page.getByRole("combobox", { name: t.dimensions });
+  await expect.element(dimensionsChoice).toBeVisible();
+  (dimensionsChoice.element() as HTMLElement).focus();
+  await userEvent.keyboard("{ArrowDown}{End}{Enter}");
+  await page.getByRole("textbox", { name: /Width/ }).fill("4001");
+  await expect.element(button(t.prepare)).not.toBeInTheDocument();
+  await page.getByRole("textbox", { name: /Width/ }).fill("320");
+  await page.getByRole("textbox", { name: /Height/ }).fill("420");
+  await button(t.prepare).click();
+  await expect.poll(() => links().length).toBe(1);
+  expect(await dimensions()).toEqual([320, 420, "image/jpeg"]);
+  select(await photo("new.png"));
+  await button(t.confirm).click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  expect(links()).toHaveLength(0);
+});
+it("requires explicit white background approval before exporting a transparent ID photo", async () => {
+  const t = idPhotoCopy.en;
+  mount(<IdPhotoTool {...props} copy={t} />);
+  const canvas = document.createElement("canvas");
+  const blob = await new Promise<Blob>((resolve) =>
+    canvas.toBlob((b) => resolve(b!)),
+  );
+  select(new File([blob], "transparent.png", { type: "image/png" }));
+  await button(t.prepare).click();
+  await expect.element(button(props.text.confirm)).toBeVisible();
+  expect(links()).toHaveLength(0);
+  await button(props.text.cancel).click();
+  await button(t.prepare).click();
+  await button(props.text.confirm).click();
+  await expect.poll(() => links().length).toBe(1);
+  expect(await dimensions()).toEqual([600, 600, "image/jpeg"]);
+});
+
+it("ignores a late ID photo after cancellation and releases the previous download", async () => {
+  const copy = idPhotoCopy.en;
+  mount(<IdPhotoTool {...props} copy={copy} />);
+  const slow = await photo();
+  const data = await slow.arrayBuffer();
+  const pending = Promise.withResolvers<ArrayBuffer>();
+  vi.spyOn(slow, "arrayBuffer").mockReturnValue(pending.promise);
+  select(slow);
+  await button(props.text.cancel).click();
+  select(await photo("new.png"));
+  await expect.element(button(copy.prepare)).toBeVisible();
+  const close = vi.spyOn(ImageBitmap.prototype, "close");
+  const revoke = vi.spyOn(URL, "revokeObjectURL");
+  onTestFinished(() => {
+    close.mockRestore();
+    revoke.mockRestore();
+  });
+  pending.resolve(data);
+  await expect.poll(() => close.mock.calls.length).toBe(1);
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await button(copy.prepare).click();
+  await expect.poll(() => links().length).toBe(1);
+  const href = links()[0].href;
+  await page.getByRole("textbox", { name: /Size limit/ }).fill("300");
+  await expect.poll(() => revoke.mock.calls).toContainEqual([href]);
 });

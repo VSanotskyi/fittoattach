@@ -104,7 +104,7 @@ Keep `contentDates` in `src/app/sitemap.ts` aligned with the last significant pu
 ## Release checklist
 
 1. Build with the real HTTPS origin in `SITE_URL` and `SITE_INDEXABLE=true` only for production. Preview builds emit `noindex` and do not advertise their empty sitemap. Crawlers must be allowed to read the directive; use access protection if a preview should be private.
-2. Verify all 120 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 120 canonical URLs. Check that the production pages do not emit `noindex`.
+2. Verify all 132 HTML pages have self-canonical URLs and reciprocal hreflang; verify `robots.txt` points to the production `sitemap.xml` listing all 132 canonical URLs. Check that the production pages do not emit `noindex`.
 3. At the DNS provider, remove any parking or forwarding service for `www` and route both hosts through Cloudflare with valid TLS certificates. In Cloudflare Single Redirects, match `(http.host eq "www.fittoattach.com") or (http.host eq "fittoattach.com" and not ssl)`. Return a 301 to `concat("https://fittoattach.com", http.request.uri.path)` with query preservation enabled. Check that both `http://fittoattach.com/uk/?ref=test` and `https://www.fittoattach.com/uk/?ref=test` redirect directly to `https://fittoattach.com/uk/?ref=test` and the destination responds with 200. These zone settings are independent of the static export.
 4. Verify the live property in [Search Console](https://search.google.com/search-console/about), submit the sitemap, and inspect the home page and each translation. After data accumulates, compare impressions, clicks, and actual queries by locale and country. Use that evidence to decide which workflows need refinement.
 
@@ -142,7 +142,9 @@ The localized home titles and H1s target the 2 MB limit. Keep the strict 1.9 MB 
 
 The header links to separate photo and PDF pages in the current language. Each localized PDF converter (for example, /pdf/ or /uk/pdf/) has a canonical URL and reciprocal language links. Old photo links ending in #pdf open the localized PDF page. The FAQ keeps its own #pdf topic. Help opens separately from the editor so navigating to it keeps the current batch in memory.
 
-The `split-pdf/` pages cover extracting pages and creating separate PDFs by range. The `sign-pdf/` pages explain how to draw a handwritten signature and its verification limits. Each tool has one canonical page per language. Link all six PDF workflows within the current locale and keep page numbers and signature settings out of URLs.
+The `split-pdf/` pages cover extracting pages and creating separate PDFs by range. The `sign-pdf/` pages explain how to draw a handwritten signature and its verification limits. Each tool has one canonical page per language. Use `organize-pdf/` for changing the order or rotation of pages in one document. Link related PDF workflows within each locale and keep page numbers and signature settings out of URLs.
+
+Use `id-photo/` for portrait framing and pixel requirements. Link to the general resize tool for other images. Keep the presets on the same canonical page. Explain the issuer’s role in acceptance and avoid claims that a photo meets every requirement.
 
 Each locale has one images-to-PDF page at its local `images-to-pdf/` path. It covers combining JPG, PNG and HEIC images, page order, paper sizes and total file size. Keep these options on one canonical URL. Compare impressions, clicks and CTR by page, country and query after launch.
 

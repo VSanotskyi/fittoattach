@@ -36,6 +36,10 @@ An edit replaces the affected job and revokes its previous download URL. The que
 3. Before reporting success, verify both the encoded container and Blob MIME type against the requested format and that `Blob.size <= maxOutputBytes`. The download extension must match the actual type. Return an error if the limit cannot be reached at the supported encoding settings.
 4. Do not send contents, filenames, or metadata over the network or store files in localStorage. Release temporary resources and object URLs after use. For HEIC/HEIF, try the native decoder first. On failure, load a separate local Web Worker using heic-to/csp; terminate it on cancellation or timeout. The worker ships with the static site and does not send the file to any server.
 
+### ID photo framing
+
+Validate one still photo with `decodePhoto`. Close the decoded bitmap after reading its dimensions. Derive each crop from the original size, the requested aspect ratio, zoom and center. Keep the guides in the preview layer. Use `prepareImage` to encode JPEG at the requested dimensions and check the byte limit. Revoke replaced preview and download URLs and ignore late results after cancellation.
+
 ## Release checks
 
 - Review the HEIC decoder’s [upstream license](https://github.com/hoppergee/heic-to) and distribution requirements before publishing the browser bundle.
@@ -62,7 +66,7 @@ The compression action dynamically imports pdf-lib. PDF.js extracts page text be
 
 ## Local PDF editing
 
-Merge, split and sign share input validation and output checks in `pdf-edit.ts`. Split loads one document, copies each range into a fresh PDF and checks for extra page objects reachable through links. It processes groups sequentially and caps the total output before offering downloads. The ZIP action stores the prepared PDFs without recompressing them.
+Merge, organize, split and sign share input validation and output checks in `pdf-edit.ts`. Organize uses the merge editor in single-document mode. A confirmed replacement starts a new history. The exporter copies PDF pages and applies rotation without rasterizing text. Split loads one document, copies each range into a fresh PDF and checks for extra page objects reachable through links. It processes groups sequentially and caps the total output before offering downloads. The ZIP action stores the prepared PDFs without recompressing them.
 
 The signature preview uses the PDF.js viewport for the selected page. The export maps pad coordinates through the crop box and viewer rotation and adds vector strokes to that page with pdf-lib. The original page content remains selectable. Never persist or log ink, preview images or filenames.
 

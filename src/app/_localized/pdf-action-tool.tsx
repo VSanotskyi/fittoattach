@@ -4,12 +4,7 @@ import { Download, FilePlus2, Fullscreen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmReplacement } from "./confirm-replacement";
 import {
   openPdf,
   pageLimit,
@@ -241,40 +236,17 @@ export function PdfActionTool({
             <FilePlus2 data-icon="inline-start" />
             {pdf.choose}
           </FilePickerButton>
-          <Dialog
+          <ConfirmReplacement
             open={!!pending}
-            onOpenChange={(open) => {
-              if (!open) setPending(undefined);
+            opener={opener}
+            title={copy.replace}
+            confirm={copy.confirm}
+            cancel={text.cancel}
+            dismiss={() => setPending(undefined)}
+            accept={() => {
+              if (pending) replace(pending);
             }}
-          >
-            <DialogContent
-              aria-describedby={undefined}
-              onCloseAutoFocus={(e) => {
-                e.preventDefault();
-                opener.current?.focus();
-              }}
-            >
-              <DialogTitle>{copy.replace}</DialogTitle>
-              <div className="flex flex-wrap gap-2">
-                <DialogClose asChild>
-                  <Button size="touch" variant="outline">
-                    {text.cancel}
-                  </Button>
-                </DialogClose>
-                <DialogClose asChild>
-                  <Button
-                    size="touch"
-                    variant="destructive"
-                    onClick={() => {
-                      if (pending) replace(pending);
-                    }}
-                  >
-                    {copy.confirm}
-                  </Button>
-                </DialogClose>
-              </div>
-            </DialogContent>
-          </Dialog>
+          />
           {source && (
             <fieldset disabled={busy} className="grid min-w-0 gap-4">
               {source.view ? (

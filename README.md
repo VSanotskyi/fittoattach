@@ -25,6 +25,8 @@ In this example, a 1.65 MB image fits a 500 KB limit after compression. Open eit
 | A JPG for a form                | Convert [HEIC](https://fittoattach.com/heic-to-jpg/), [PNG](https://fittoattach.com/png-to-jpg/), or [WebP](https://fittoattach.com/webp-to-jpg/) to JPG.                |
 | A picture of a PDF page         | [Convert PDF to JPG or PNG](https://fittoattach.com/pdf/). Select the pages you need and save them separately or together in a ZIP.                                      |
 | One document from several scans | [Turn photos into a PDF](https://fittoattach.com/images-to-pdf/). Arrange the pages, choose margins and paper size, and preview the document.                            |
+| A portrait for a form           | [Crop an ID photo](https://fittoattach.com/id-photo/). Check the framing and save a JPEG with exact dimensions and a file size limit.                                    |
+| Pages in the wrong order        | [Organize PDF pages](https://fittoattach.com/organize-pdf/). Move, rotate or delete pages and save a copy.                                                               |
 | Selected PDF pages              | [Split a PDF](https://fittoattach.com/split-pdf/). Save individual pages or ranges as separate documents or in one ZIP.                                                  |
 | A handwritten signature         | [Sign a PDF](https://fittoattach.com/sign-pdf/). Draw a visible signature on one page. The drawing provides no cryptographic verification.                               |
 | A smaller PDF                   | [Compress a PDF](https://fittoattach.com/compress-pdf/). Start with Lossless to preserve image quality. For JPEG scans, try Balanced or Strong and check the fine print. |

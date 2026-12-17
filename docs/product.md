@@ -71,6 +71,14 @@ Choose a local PDF of up to 32 MiB and 20 pages at /compress-pdf/. Lossless keep
 
 The tool checks page count and extracted text before offering a smaller file. This check cannot guarantee identical rendering or interactive behavior. Keep the original. Password-protected and digitally signed documents are unsupported.
 
+## ID photos
+
+Open a still JPEG, PNG or WebP up to 32 MiB, 16 megapixels and 8,192 pixels per side. Choose 600 × 600, 413 × 531 or custom dimensions from 32 to 4,000 pixels per side. Set a limit from 1 to 10,000 KB (1 KB = 1,000 bytes). Move the photo with a pointer or arrow keys, zoom and check the optional guides. Only the photo appears in the exported JPEG. Confirm a white background for transparent images. If the size limit cannot be met, adjust it or the dimensions and try again. Check the issuing authority’s requirements before submitting.
+
+## Organize PDF pages
+
+Open one PDF up to 20 pages and 32 MiB. Drag pages or use the move buttons, rotate in 90° steps and remove pages. Undo and redo changes, preview the result and save a new PDF. Confirm before replacing the document. The editor rejects encrypted files, interactive forms and existing digital signatures.
+
 ## Split PDF
 
 Choose a PDF with up to 20 pages and 32 MiB. Each comma starts a new file. For example, `1–3, 5` exports pages 1 through 3 together and page 5 separately. A page can appear only once. Check the groups, prepare the PDFs and save a single document or download all parts in a ZIP. The combined output limit is 32 MiB because separate PDFs can duplicate fonts and images.

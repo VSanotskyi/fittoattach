@@ -156,6 +156,7 @@ test("file selection has the same priority in every editor", async ({
     await chooser.setFiles(
       task === "pdf" ||
         task === "compress-pdf" ||
+        task === "organize-pdf" ||
         task === "merge-pdf" ||
         task === "split-pdf" ||
         task === "sign-pdf"

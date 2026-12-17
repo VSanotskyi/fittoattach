@@ -1,3 +1,5 @@
+import { idPhotoCopy } from "./id-photo-copy";
+import { organizeCopy } from "./organize-copy";
 import { pdfActions } from "./pdf-actions-copy";
 import { mergeGuide } from "./merge-guide";
 import { mergeCopy } from "./merge-copy";
@@ -42,6 +44,12 @@ function pageCopy(locale: Locale, task?: Destination) {
         title: nav.pdfTitle,
         description: nav.pdfDescription,
       };
+    case "id-photo":
+    case "organize-pdf": {
+      const { title, search, description } =
+        task === "id-photo" ? idPhotoCopy[locale] : organizeCopy[locale];
+      return { heading: title, title: search, description };
+    }
     case "split-pdf":
     case "sign-pdf": {
       const { title, description, search } = pdfActions[locale][task];

@@ -138,6 +138,7 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     "pdf",
     "images-to-pdf",
     "merge-pdf",
+    "organize-pdf",
     "split-pdf",
     "sign-pdf",
     "compress-pdf",
