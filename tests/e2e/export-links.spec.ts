@@ -92,6 +92,10 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
             .length,
           footers: texts("footer"),
           steps: texts("main section[data-guide] ol li"),
+          pdfExamples: texts("main [data-guide] [data-pdf-example]"),
+          mainLinks: Array.from(doc.querySelectorAll("main a[href]"), (link) =>
+            link.getAttribute("href"),
+          ),
           related: Array.from(
             doc.querySelectorAll("main section[data-related] ul a"),
             (a) => a.getAttribute("href"),
@@ -150,7 +154,7 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     indexable ? routes.map(({ path }) => origin! + path).sort() : [],
   );
   const base = new URL(page.url()).origin;
-  const pdfTools = new Set([
+  const pdfTools = [
     "ocr",
     "pdf",
     "images-to-pdf",
@@ -159,11 +163,33 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
     "split-pdf",
     "sign-pdf",
     "compress-pdf",
-  ]);
+  ] as const;
+  const pdfTasks = new Set<string>(pdfTools);
+  const examples = new Set<string>();
   const targets = new Map(pages.map((item) => [item.path, item.ids]));
   for (const [i, { path, locale, task }] of routes.entries()) {
     const item = pages[i];
     const card = socialCard(locale, task);
+    if (!task) {
+      for (const tool of pdfTools) {
+        const target = localePath(locale, tool);
+        expect(
+          item.mainLinks.filter((href) => href === target),
+          path + " to " + target,
+        ).toEqual([target]);
+      }
+    }
+    if (
+      task &&
+      ["pdf", "images-to-pdf", "compress-pdf", "organize-pdf"].includes(task)
+    ) {
+      expect(item.pdfExamples, path).toEqual([expect.stringMatching(/\S/)]);
+      const [example] = item.pdfExamples;
+      expect(examples.has(example), path).toBe(false);
+      examples.add(example);
+    } else {
+      expect(item.pdfExamples, path).toEqual([]);
+    }
     expect(item.manifests, path).toEqual([
       "/app-assets/" + locale + ".webmanifest",
     ]);
@@ -241,7 +267,7 @@ test("sitemap, crawlable HTML and local help anchors agree across all languages"
           (other) =>
             other !== task &&
             other !== "faq" &&
-            pdfTools.has(other ?? "home") === pdfTools.has(task ?? "home"),
+            pdfTasks.has(other ?? "home") === pdfTasks.has(task ?? "home"),
         )
         .map((other) => localePath(locale, other));
       expect(item.related.length, path).toBeGreaterThanOrEqual(3);

@@ -51,6 +51,21 @@ for (const locale of supportedLocales) {
     const formats = page.locator("main [data-conversions]");
     await expect(formats.getByRole("heading", { level: 2 })).toBeVisible();
     await expect(formats.getByRole("link")).toHaveCount(5);
+    const pdf = page.locator("main [data-pdf-tools]");
+    await expect(pdf.getByRole("heading", { level: 2 })).toContainText("PDF");
+    await expect(pdf.getByRole("link")).toHaveCount(6);
+    for (const task of [
+      "organize-pdf",
+      "compress-pdf",
+      "merge-pdf",
+      "split-pdf",
+      "sign-pdf",
+      "ocr",
+    ] as const) {
+      const link = pdf.locator(`a[href="${localePath(locale, task)}"]`);
+      await expect(link).toBeVisible();
+      await expect(link).toContainText(/\S/);
+    }
     await expect(
       formats.getByRole("link", {
         name: imagesCopy[locale].title,

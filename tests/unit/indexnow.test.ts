@@ -11,6 +11,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 it("filters and deduplicates canonical URLs by publication day", () => {
   expect(publishedUrls(xml, date)).toEqual([url]);
+  expect(
+    publishedUrls(`<?xml version="1.0" encoding="UTF-8"?>\n${xml}`, date),
+  ).toEqual([url]);
+  expect(() => publishedUrls(xml.replace("<urlset>", ""), date)).toThrow();
+  expect(() =>
+    publishedUrls(xml.replace(entry, entry + "</urlset>"), date),
+  ).toThrow();
   expect(() => publishedUrls(xml, "2026-02-30")).toThrow();
   expect(() => publishedUrls("<urlset></urlset>", date)).toThrow();
   expect(() =>
