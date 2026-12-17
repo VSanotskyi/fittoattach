@@ -74,6 +74,10 @@ When changing headings or the card layout, review long translations and Cyrillic
 
 After Google recrawls the root page, filter Search Console web queries using the custom regular expression `(?i)fit[ -]*to[ -]*attach`. Compare branded impressions and clicks by country with the previous period. Inspect the Pages tab for the landing URLs. Record an empty query table as insufficient evidence because [Search Console omits anonymized queries](https://support.google.com/webmasters/answer/7576553). A `site:` result alone cannot establish visibility for a brand query.
 
+## English photo limits
+
+Track `/compress-image-to-200kb/` and `/compress-image-to-500kb/` separately. The description, introduction and FAQ explain the JPEG default, per-file limits and how to meet a strict cutoff. Keep titles, H1s, routes and links stable during this test. Track “200 kb convert”, “convert jpg to 500kb” and “image compressor to 500kb” separately. Record publication and the first subsequent crawl before comparing periods.
+
 ## Localized search tests
 
 The 2026-12-16 OpenSEO keyword research informed four changes to existing pages. Keep the same canonical URL for variants of each query.

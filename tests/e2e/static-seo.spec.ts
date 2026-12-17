@@ -145,6 +145,28 @@ for (const locale of supportedLocales) {
         await expect(example).toContainText(formatSize(10_498_543, locale));
         await expect(example).toContainText("1600 × 2400 px");
         const strict = task === "kb200";
+        if (locale === "en") {
+          const limit = strict ? 200 : 500;
+          await expect(page.locator("main h1")).toHaveText(
+            `Compress an image to ${limit} KB`,
+          );
+          await expect(page.locator("main h1 + p")).toContainText(
+            strict ? /JPEG.*JPG/ : /20.*500\u00a0KB/,
+          );
+          await expect(
+            page.locator('meta[name="description"]'),
+          ).toHaveAttribute(
+            "content",
+            strict ? /200 KB.*JPG.*pixel dimensions/ : /JPG.*PNG.*500 KB.*20/,
+          );
+          await expect(page.locator("[data-guide] h2")).toContainText(
+            strict ? /200\u00a0KB/ : /500\u00a0KB/,
+          );
+          if (!strict)
+            await expect(page.locator("[data-question] p")).toContainText(
+              /JPEG.*490\u00a0KB/,
+            );
+        }
         await expect(example).toContainText(
           formatSize(strict ? 159_992 : 498_654, locale),
         );
@@ -397,6 +419,14 @@ for (const locale of supportedLocales) {
     await expect(answers).toHaveCount(3);
     await expect(answers.last()).toHaveText(/JPG.*PNG/);
     await expect(answers.first()).toContainText("ZIP");
+    if (locale === "en") {
+      await expect(page.locator("#kb200 dd")).toContainText(
+        /JPEG.*190\u00a0KB/,
+      );
+      await expect(
+        page.locator("#compress dd").filter({ hasText: "490 KB" }),
+      ).toContainText("JPEG");
+    }
     const { edit, crop, apply } = cropLabels[locale];
     for (const label of [edit, crop, apply])
       await expect(answers.nth(1)).toContainText(label);
