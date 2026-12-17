@@ -56,10 +56,14 @@ for (const locale of supportedLocales) {
         if (url.protocol === "blob:" || url.protocol === "data:") return;
         if (
           request.method() !== "GET" ||
-          url.hostname !== "127.0.0.1" ||
+          request.postData() !== null ||
+          url.origin !== "http://127.0.0.1:4173" ||
           url.search ||
-          !/^\/(?:_next\/static\/|pdfjs\/|brand\.svg$|(?:\w{2}\/)?(?:split|sign)-pdf\/$)/.test(
-            url.pathname,
+          !(
+            url.pathname === "/app-assets/" + locale + ".webmanifest" ||
+            url.pathname === localePath(locale, "split-pdf") ||
+            url.pathname === localePath(locale, "sign-pdf") ||
+            /^\/(?:_next\/static\/|pdfjs\/|brand\.svg$)/.test(url.pathname)
           )
         )
           requests.push(url.pathname);

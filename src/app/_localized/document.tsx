@@ -3,6 +3,11 @@ import type { Locale } from "./locales";
 
 import "../globals.css";
 import { themeKey } from "./theme";
+import { OfflineTools } from "./offline-tools";
+import { offlineCopy } from "./offline-copy";
+import { ocrCopy } from "./ocr-copy";
+import { backgroundCopy } from "./background-copy";
+import { dictionaries } from "./dictionaries";
 
 const skipToContent = {
   en: "Skip to content",
@@ -50,6 +55,16 @@ export function Document({
         </a>
         {children}
         <footer className="border-t border-border/60 bg-background px-5 py-6 text-center text-sm leading-relaxed text-muted-foreground">
+          <OfflineTools
+            locale={locale}
+            copy={{
+              ...offlineCopy[locale],
+              background: backgroundCopy[locale].menu,
+              ocr: ocrCopy[locale].menu,
+              language: ocrCopy[locale].language,
+              cancel: dictionaries[locale].photo.cancel,
+            }}
+          />
           <p className="text-balance">
             <span className="whitespace-nowrap">
               © {new Date().getUTCFullYear()} Fit to Attach.

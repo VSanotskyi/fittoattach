@@ -1,3 +1,4 @@
+import { offlineCopy } from "../../src/app/_localized/offline-copy";
 import { test, expect, type Page } from "@playwright/test";
 import {
   destinations,
@@ -93,6 +94,27 @@ for (const locale of supportedLocales) {
       await page.goto(localePath(locale, "pdf"));
       await checkControls(page);
       await page.goto(localePath(locale, "faq"));
+      const offline = offlineCopy[locale];
+      const trigger = page.getByRole("button", { name: offline.title });
+      await trigger.press("Enter");
+      const tools = page.getByRole("dialog", { name: offline.title });
+      await expect(
+        tools.getByRole("button", { name: offline.download, exact: true }),
+      ).toHaveCount(3);
+      await expect(
+        tools.getByRole("button", { name: offline.close }),
+      ).toBeFocused();
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        expect(
+          await tools.evaluate(
+            (node) => node.scrollWidth <= node.clientWidth + 1,
+          ),
+        ).toBe(true);
+        await checkControls(page);
+      }
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
       await checkControls(page);
     },
   );

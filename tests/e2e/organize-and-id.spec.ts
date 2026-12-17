@@ -1,7 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
-import { localePath, supportedLocales } from "../../src/app/_localized/locales";
+import {
+  localePath,
+  supportedLocales,
+  type Locale,
+} from "../../src/app/_localized/locales";
 import { dictionaries } from "../../src/app/_localized/dictionaries";
 import { imagesCopy } from "../../src/app/_localized/images-copy";
 import { idPhotoCopy } from "../../src/app/_localized/id-photo-copy";
@@ -10,17 +14,24 @@ import { pdfLabels } from "../../src/app/_localized/pdf-labels";
 import { pdfActions } from "../../src/app/_localized/pdf-actions-copy";
 import { inspectImage } from "../../src/lib/image-processing/inspect";
 
-async function openEditor(page: Page, path: string) {
+async function openEditor(
+  page: Page,
+  locale: Locale,
+  tool: "organize-pdf" | "id-photo",
+) {
+  const path = localePath(locale, tool);
   const unexpected: string[] = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
     if (url.protocol === "blob:" || url.protocol === "data:") return;
     if (
       req.method() !== "GET" ||
+      req.postData() !== null ||
       url.origin !== "http://127.0.0.1:4173" ||
       url.search ||
       !(
         url.pathname === path ||
+        url.pathname === "/app-assets/" + locale + ".webmanifest" ||
         /^\/(?:brand\.svg$|_next\/static\/|pdfjs\/)/.test(url.pathname)
       )
     )
@@ -53,10 +64,7 @@ for (const locale of supportedLocales) {
   test(
     "organize one PDF and check the revised document in " + locale + smoke,
     async ({ page }) => {
-      const unexpected = await openEditor(
-        page,
-        localePath(locale, "organize-pdf"),
-      );
+      const unexpected = await openEditor(page, locale, "organize-pdf");
       const source = await PDFDocument.create();
       for (const width of [320, 400, 440]) {
         const sheet = source.addPage([width, 620]);
@@ -120,7 +128,7 @@ for (const locale of supportedLocales) {
   test(
     "frame an ID photo and verify JPEG pixels in " + locale + smoke,
     async ({ page }) => {
-      const unexpected = await openEditor(page, localePath(locale, "id-photo"));
+      const unexpected = await openEditor(page, locale, "id-photo");
       const bytes = await page.evaluate(() => {
         const c = document.createElement("canvas");
         c.width = 1200;
