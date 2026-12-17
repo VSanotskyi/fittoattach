@@ -23,6 +23,8 @@ describe("static SEO settings", () => {
   });
 
   it.each([
+    ["en", "kb200", "Compress an Image to 200 KB Online"],
+    ["en", "compress", "Compress JPG or PNG to 500 KB"],
     ["uk", "compress-pdf", "Стиснути PDF онлайн без завантаження на сервер"],
     ["en", "split-pdf", "Split PDF online by page range or extract pages"],
     ["uk", "id-photo", "Фото на документи онлайн за розміром у пікселях"],
@@ -46,10 +48,29 @@ describe("static SEO settings", () => {
         alternates: { canonical: url },
       });
       expect(sitemap().find((entry) => entry.url === url)?.lastModified).toBe(
-        "2026-12-16",
+        ["id-photo", "organize-pdf", "kb200", "compress"].includes(task)
+          ? "2026-12-17"
+          : "2026-12-16",
       );
     },
   );
+
+  it("dates the two new tools and FAQ in every locale and only the revised English compression pages", () => {
+    const origin = "https://fittoattach.com";
+    vi.stubEnv("SITE_URL", origin);
+    vi.stubEnv("SITE_INDEXABLE", "true");
+    const dates = new Map(
+      sitemap().map(({ url, lastModified }) => [url, lastModified]),
+    );
+    for (const locale of supportedLocales) {
+      for (const task of ["organize-pdf", "id-photo", "faq"] as const)
+        expect(dates.get(origin + localePath(locale, task))).toBe("2026-12-17");
+      for (const task of ["kb200", "compress"] as const)
+        expect(dates.get(origin + localePath(locale, task))).toBe(
+          locale === "en" ? "2026-12-17" : "2026-12-15",
+        );
+    }
+  });
 
   it.each([
     undefined,

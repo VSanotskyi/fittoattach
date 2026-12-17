@@ -40,11 +40,11 @@ export const toolCopy: Record<
       heading: "Compress an image to 200 KB",
       title: "Compress an Image to 200 KB Online",
       description:
-        "Shrink a JPG or phone photo to 200 KB in your browser. Choose 190 KB for a strict cutoff and check the pixel dimensions before submitting.",
+        "Compress an image to 200 KB or less in your browser. Save it as a JPG and check the file size and pixel dimensions before submitting your form.",
       nextStep:
         "Does the form have a separate 100 KB limit for a profile picture?",
       introduction:
-        "The 200 KB limit applies to each photo. You can select up to 20 at once.",
+        "Choose up to 20 photos. The 200 KB limit applies to each photo. Keep JPEG selected if your form asks for a JPG.",
       guide: {
         heading: "Prepare a photo for a 200 KB upload",
         steps: [
@@ -54,9 +54,9 @@ export const toolCopy: Record<
         ],
         questions: [
           {
-            question: "What if the form says under 200 KB?",
+            question: "How do I save a JPG under 200 KB?",
             answer:
-              "Choose a custom limit of 190 KB to leave room below the cutoff.",
+              "Keep JPEG selected and set Custom limit to 190 KB. Check the saved photo’s pixel dimensions against the form’s requirements.",
           },
         ],
       },
@@ -138,11 +138,11 @@ export const toolCopy: Record<
       heading: "Compress an image to 500 KB",
       title: "Compress JPG or PNG to 500 KB",
       description:
-        "Reduce photos to 500 KB each for online forms. Preview small text and choose PNG or WebP to keep transparent areas. Files stay on your device.",
+        "Compress JPG and PNG images to 500 KB or less per file. Choose up to 20 photos, preview each result and save it on your device.",
       nextStep:
         "Need to fit five equally sized photos into 1 MB of file space?",
       introduction:
-        "The 500 KB limit is already selected. Choose up to 20 photos to compress on your device.",
+        "Choose up to 20 photos to compress on your device. The preset limits each file to 500 KB.",
       guide: {
         heading: "How to reduce a photo to 500 KB",
         steps: [
@@ -157,9 +157,9 @@ export const toolCopy: Record<
               "No. The 500 KB limit is 500,000 bytes per file. For a square photo, choose Edit, then Crop. Select 1:1 and click Apply. If the form requires exactly 500 × 500 pixels, check the saved file’s dimensions. Compression can reduce them.",
           },
           {
-            question: "What if my file must be under 500 KB?",
+            question: "How do I compress a JPG to 500 KB or less?",
             answer:
-              "The preset allows exactly 500 KB. For a strict cutoff, choose Custom limit and enter 490 KB.",
+              "Choose your JPG and keep JPEG selected. The preset allows exactly 500 KB. If the form requires less than 500 KB, set Custom limit to 490 KB.",
           },
         ],
       },
