@@ -1,4 +1,4 @@
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 
 export const pageLimit = 20;
 export const pdfByteLimit = 32 * 1024 * 1024;
@@ -32,6 +32,28 @@ export async function openPdf(file: File, signal: AbortSignal) {
   }
 }
 
+// Upscaling a single scan blurs letter shapes. Cap the OCR scale at the
+// original pixel density. Leave multi-image and vector pages at full quality.
+async function scanScale(page: PDFPageProxy, scale: number) {
+  const { OPS, Util } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const { fnArray, argsArray } = await page.getOperatorList();
+  let matrix = page.getViewport({ scale: 1 }).transform;
+  let native: number | undefined;
+  for (const [index, op] of fnArray.entries()) {
+    if (op === OPS.dependency || op === OPS.save) continue;
+    if (op === OPS.restore && native !== undefined) continue;
+    if (op === OPS.transform) {
+      matrix = Util.transform(matrix, argsArray[index]);
+      continue;
+    }
+    if (op !== OPS.paintImageXObject || native !== undefined) return scale;
+    const [, width, height] = argsArray[index];
+    const [a, b, c, d] = matrix;
+    native = Math.min(width / Math.hypot(a, b), height / Math.hypot(c, d));
+  }
+  return native && native > 0 ? Math.min(scale, native) : scale;
+}
+
 async function render<T>(
   pdf: PDFDocumentProxy,
   number: number,
@@ -47,6 +69,7 @@ async function render<T>(
     },
   ) => T,
   rotation = 0,
+  purpose: "export" | "ocr" = "export",
 ) {
   signal.throwIfAborted();
   const page = await pdf.getPage(number);
@@ -56,8 +79,11 @@ async function render<T>(
     const { width, height } = page.getViewport({ scale: 1 });
     if (!Number.isFinite(width + height) || width <= 0 || height <= 0)
       throw new Error("Invalid page size");
+    const target = edge / Math.max(width, height);
+    const scale = purpose === "ocr" ? await scanScale(page, target) : target;
+    signal.throwIfAborted();
     const viewport = page.getViewport({
-      scale: edge / Math.max(width, height),
+      scale,
       rotation: page.rotate + rotation,
     });
     canvas.width = Math.ceil(viewport.width);
@@ -93,6 +119,7 @@ export async function pageFile(
   number: number,
   signal: AbortSignal,
   rotation = 0,
+  purpose: "export" | "ocr" = "export",
 ) {
   const blob = await render(
     pdf,
@@ -108,6 +135,7 @@ export async function pageFile(
         );
       }),
     rotation,
+    purpose,
   );
   return new File([blob], `page-${String(number).padStart(3, "0")}.png`, {
     type: "image/png",

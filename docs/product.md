@@ -109,6 +109,8 @@ Apply to all copies the current settings to the other photos. Check the placemen
 
 ## On-device OCR
 
-Choose one still JPEG, PNG or WebP (up to 16 megapixels and 8,192 pixels per side) or a PDF with up to 20 pages. The file limit is 32 MiB. Choose English, German, French, Italian, Spanish or Ukrainian independently of the interface language. The tool shows the language download size before recognition starts.
+Choose one still JPEG, PNG or WebP (up to 16 megapixels and 8,192 pixels per side) or a PDF with up to 20 pages. The file limit is 32 MiB. Choose English, German, French, Italian, Spanish or Ukrainian independently of the interface language. The Ukrainian option includes English for mixed-script photos and scans. The tool shows the total language download size before recognition starts.
+
+Automatic mode reads the existing text of each PDF page in its original languages. Pages without usable text use OCR. A text-only PDF needs no OCR downloads. A PDF text layer may include hidden text or omit words inside images. If the result is incomplete or differs from the visible page, use OCR for all pages.
 
 Review the text in page order. Verify names and numbers against the original, especially in skewed scans, tables and handwriting. Copy the edited text or save the full text as a UTF-8 TXT file. If clipboard access fails, select the text and copy manually. A failed replacement or cancelled retry keeps the existing text.

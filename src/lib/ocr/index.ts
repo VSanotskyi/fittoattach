@@ -2,6 +2,7 @@ import { checkPhoto } from "../image-processing/still-photo";
 import { openPdf, pageFile, pageLimit, pdfByteLimit } from "../pdf-pages";
 import { withRecognizer, type OcrLanguage } from "./engine";
 
+export type PdfTextMode = "auto" | "scan";
 export type OcrSource = { file: File; kind: "photo" | "pdf"; count: number };
 
 export async function checkSource(file: File, signal: AbortSignal) {
@@ -60,11 +61,42 @@ async function photoPng(file: File, signal: AbortSignal) {
   }
 }
 
+// PDF.js represents spaces explicitly and may split a single word across
+// fonts. Joining every item with a space would break URLs and mixed scripts.
+async function embeddedText(
+  pdf: Awaited<ReturnType<typeof openPdf>>,
+  number: number,
+  signal: AbortSignal,
+) {
+  const page = await pdf.getPage(number);
+  try {
+    signal.throwIfAborted();
+    const { items } = await page.getTextContent({ disableNormalization: true });
+    signal.throwIfAborted();
+    let text = "";
+    for (const item of items) {
+      if (!("str" in item)) continue;
+      text += item.str;
+      if (item.hasEOL) text += "\n";
+    }
+    // Missing character maps may produce replacement or private-use glyphs.
+    if (/[\uFFFD\p{Co}\u0000]/u.test(text) || !/[\p{L}\p{N}]/u.test(text))
+      return "";
+    return text.trim();
+  } catch {
+    signal.throwIfAborted();
+    return "";
+  } finally {
+    page.cleanup();
+  }
+}
+
 export async function recognize(
   source: OcrSource,
   language: OcrLanguage,
   signal: AbortSignal,
   progress: (page: number) => void,
+  mode: PdfTextMode = "auto",
 ) {
   return withRecognizer(language, signal, async (read) => {
     signal.throwIfAborted();
@@ -78,8 +110,13 @@ export async function recognize(
       for (let page = 1; page <= source.count; page++) {
         signal.throwIfAborted();
         progress(page);
-        const png = await pageFile(pdf, page, signal);
-        pages.push(await read(png));
+        const original =
+          mode === "auto" ? await embeddedText(pdf, page, signal) : "";
+        if (original) pages.push(original);
+        else {
+          const png = await pageFile(pdf, page, signal, 0, "ocr");
+          pages.push(await read(png));
+        }
       }
       return pages.join("\n\n").trim();
     } finally {

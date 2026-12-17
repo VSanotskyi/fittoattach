@@ -178,6 +178,11 @@ test("file selection has the same priority in every editor", async ({
         page.getByRole("button", { name: "Extract text", exact: true }),
       ).toHaveAttribute("data-variant", "default");
       await checkControls(page);
+      const mode = page.getByRole("combobox", { name: "PDF text" });
+      await expect(mode).toHaveCount(0);
+      await page.locator("main input[type=file]").setInputFiles(documentFile);
+      await expect(mode).toHaveText("Automatic");
+      await checkControls(page);
     }
   }
 });

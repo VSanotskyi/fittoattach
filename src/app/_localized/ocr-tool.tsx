@@ -5,8 +5,13 @@ import { Copy, Download, FilePlus2, ScanText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { checkSource, recognize, type OcrSource } from "@/lib/ocr";
-import languages from "@/lib/ocr/languages.json";
+import {
+  checkSource,
+  recognize,
+  type OcrSource,
+  type PdfTextMode,
+} from "@/lib/ocr";
+import { recognitionPack } from "@/lib/ocr/engine";
 import { Choice } from "./choice";
 import { ConfirmReplacement } from "./confirm-replacement";
 import type { Dictionary } from "./dictionaries";
@@ -18,6 +23,11 @@ import type { ocrCopy } from "./ocr-copy";
 import { pdfLabels } from "./pdf-labels";
 import { ToolHeading, ToolMain } from "./tool-main";
 import { HasLocalFiles } from "./workspace-link";
+
+const recognitionLanguages = {
+  ...locales,
+  uk: locales.uk + " + " + locales.en,
+};
 
 type Result = { value: string; language: Locale };
 type OcrCopy = (typeof ocrCopy)[Locale];
@@ -114,6 +124,7 @@ export function OcrTool({
   const [source, setSource] = useState<OcrSource>();
   const [pending, setPending] = useState<OcrSource | "rerun">();
   const [language, setLanguage] = useState(locale);
+  const [pdfMode, setPdfMode] = useState<PdfTextMode>("auto");
   const [result, setResult] = useState<Result>();
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -126,6 +137,7 @@ export function OcrTool({
 
   function replace(next: OcrSource) {
     setSource(next);
+    setPdfMode("auto");
     setResult(undefined);
   }
   function cancel() {
@@ -155,10 +167,16 @@ export function OcrTool({
         } else if (result?.value) setPending(next);
         else replace(next);
       } else if (source) {
-        const value = await recognize(source, language, signal, (page) => {
-          if (!signal.aborted)
-            setStatus(`${pdf.page} ${page} / ${source.count}`);
-        });
+        const value = await recognize(
+          source,
+          language,
+          signal,
+          (page) => {
+            if (!signal.aborted)
+              setStatus(`${pdf.page} ${page} / ${source.count}`);
+          },
+          pdfMode,
+        );
         if (signal.aborted) return;
         if (value) setResult({ value, language });
         else setError(copy.empty);
@@ -231,10 +249,28 @@ export function OcrTool({
                 </span>
               </p>
               <fieldset disabled={busy} className="grid min-w-0 gap-3">
+                {source.kind === "pdf" && (
+                  <>
+                    <Choice<PdfTextMode>
+                      label={copy.pdfMode}
+                      value={pdfMode}
+                      options={{ auto: copy.auto, scan: copy.scan }}
+                      change={(mode) => {
+                        setPdfMode(mode);
+                        setError("");
+                      }}
+                    />
+                    {pdfMode === "auto" && (
+                      <p className="text-sm text-muted-foreground">
+                        {copy.pdfHint}
+                      </p>
+                    )}
+                  </>
+                )}
                 <Choice<Locale>
                   label={copy.language}
                   value={language}
-                  options={locales}
+                  options={recognitionLanguages}
                   change={(v) => {
                     setLanguage(v);
                     setError("");
@@ -247,7 +283,7 @@ export function OcrTool({
                   <p>
                     {copy.pack}{" "}
                     <span className="whitespace-nowrap">
-                      {formatSize(languages[language].bytes, locale)}
+                      {formatSize(recognitionPack(language).bytes, locale)}
                     </span>
                   </p>
                   <p>

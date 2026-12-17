@@ -55,7 +55,9 @@ async function open(page: Page, locale: Locale, language: Locale = locale) {
         /^\/ocr\/(worker\.min\.js|tesseract-core-(?:simd-|relaxedsimd-)?lstm\.wasm\.js)$/.test(
           url.pathname,
         ) ||
-        url.pathname === "/ocr/" + languages[language].code + ".traineddata.gz"
+        url.pathname ===
+          "/ocr/" + languages[language].code + ".traineddata.gz" ||
+        (language === "uk" && url.pathname === "/ocr/eng.traineddata.gz")
       )
     )
       unexpected.push(req.url());
@@ -85,9 +87,14 @@ for (const locale of supportedLocales) {
       const input = page.locator("main input[type=file]");
       await input.setInputFiles(await picture(page, samples[locale] + " 2026"));
       const select = page.getByRole("combobox", { name: copy.language });
-      await expect(select).toHaveText(locales[locale]);
+      await expect(select).toHaveText(
+        locale === "uk" ? "Українська + English" : locales[locale],
+      );
       await expect(page.locator("main")).toContainText(
-        formatSize(languages[locale].bytes, locale),
+        formatSize(
+          languages[locale].bytes + (locale === "uk" ? languages.en.bytes : 0),
+          locale,
+        ),
       );
       expect(assets).toEqual([]);
       await page.getByRole("button", { name: copy.start, exact: true }).click();
@@ -105,9 +112,11 @@ for (const locale of supportedLocales) {
       const output = await download;
       expect(output.suggestedFilename()).toBe("text.txt");
       expect(await readFile(await output.path())).toEqual(Buffer.from(edited));
-      expect(assets.filter((path) => path.endsWith(".gz"))).toEqual([
-        "/ocr/" + languages[locale].code + ".traineddata.gz",
-      ]);
+      expect(assets.filter((path) => path.endsWith(".gz")).sort()).toEqual(
+        locale === "uk"
+          ? ["/ocr/eng.traineddata.gz", "/ocr/ukr.traineddata.gz"]
+          : ["/ocr/" + languages[locale].code + ".traineddata.gz"],
+      );
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(320);
@@ -141,7 +150,7 @@ test("reads scanned pages in order using the selected language and preserves edi
     buffer: Buffer.from(await pdf.save()),
   });
   await page.getByRole("combobox", { name: copy.language }).click();
-  await page.getByRole("option", { name: "English" }).click();
+  await page.getByRole("option", { name: "English", exact: true }).click();
   await expect(page.locator("main")).toContainText(
     formatSize(languages.en.bytes, "uk"),
   );
@@ -217,5 +226,88 @@ test("cancel a language download, recover from a network error and retry", async
     "Another try",
     { timeout: 15000 },
   );
+  expect(unexpected).toEqual([]);
+});
+
+test("keeps printed English words with Ukrainian selected", async ({
+  page,
+}) => {
+  const { unexpected } = await open(page, "uk");
+  const t = ocrCopy.uk;
+  const words = "Україна Google";
+  await page
+    .locator("main input[type=file]")
+    .setInputFiles(await picture(page, words));
+  await page.getByRole("button", { name: t.start, exact: true }).click();
+  await expect(page.getByRole("textbox", { name: t.result })).toHaveValue(
+    words,
+    { timeout: 10000 },
+  );
+  expect(unexpected).toEqual([]);
+});
+
+test("reads original PDF text without loading OCR on the Ukrainian page", async ({
+  page,
+}) => {
+  const { assets, unexpected } = await open(page, "uk");
+  const t = ocrCopy.uk;
+  const pdf = await PDFDocument.create();
+  const original = [
+    "Search Console / CTR 18.5%",
+    "https://example.org/files/200kb/",
+  ];
+  for (const line of original)
+    pdf.addPage([490, 200]).drawText(line, { x: 20, y: 140, size: 20 });
+  await page.locator("main input[type=file]").setInputFiles({
+    name: "synthetic.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await pdf.save()),
+  });
+  await page.getByRole("button", { name: t.start, exact: true }).click();
+  await expect(page.getByRole("textbox", { name: t.result })).toHaveValue(
+    original.join("\n\n"),
+    { timeout: 10000 },
+  );
+  expect(assets).toEqual([]);
+  await expect(page.getByText(t.pdfHint)).toBeVisible();
+  await page.getByRole("combobox", { name: t.pdfMode }).click();
+  await page.getByRole("option", { name: t.scan }).click();
+  await expect(page.getByText(t.pdfHint)).toHaveCount(0);
+  expect(unexpected).toEqual([]);
+});
+
+test("uses OCR only for scanned pages in a mixed document", async ({
+  page,
+}) => {
+  const { assets, unexpected } = await open(page, "uk");
+  const t = ocrCopy.uk;
+  await page.setViewportSize({ width: 320, height: 740 });
+  const pdf = await PDFDocument.create();
+  pdf
+    .addPage([490, 200])
+    .drawText("File size: 200 KB", { x: 20, y: 140, size: 20 });
+  const words = "Україна Google";
+  const scan = await pdf.embedPng((await picture(page, words)).buffer);
+  pdf
+    .addPage([1100, 400])
+    .drawImage(scan, { x: 0, y: 100, width: 1100, height: 230 });
+  pdf.addPage([490, 200]).drawText("CTR 3.25%", { x: 20, y: 140, size: 20 });
+  await page.locator("main input[type=file]").setInputFiles({
+    name: "mixed.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await pdf.save()),
+  });
+  await expect(page.getByRole("combobox", { name: t.pdfMode })).toHaveText(
+    t.auto,
+  );
+  await page.getByRole("button", { name: t.start, exact: true }).click();
+  await expect(page.getByRole("textbox", { name: t.result })).toHaveValue(
+    "File size: 200 KB\n\n" + words + "\n\nCTR 3.25%",
+    { timeout: 15000 },
+  );
+  expect(assets.filter((path) => path.endsWith(".gz")).sort()).toEqual([
+    "/ocr/eng.traineddata.gz",
+    "/ocr/ukr.traineddata.gz",
+  ]);
   expect(unexpected).toEqual([]);
 });
