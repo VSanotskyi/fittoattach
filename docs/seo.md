@@ -41,7 +41,7 @@ Google Autocomplete samples on 2026-12-14 used language and country parameters. 
 | Ukraine             | стиснути фото до 500 кб          | heic в jpg онлайн             |
 | US Spanish          | comprimir foto a menos de 500 kb | heic a jpg online             |
 
-The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. The dedicated PDF page imports selected pages as images. Keep the existing routes focused on their original tasks. Only the images-to-PDF tool exports PDF files. Reserve exact pixel dimensions for the resize tool. Avoid claims of lossless JPEG.
+The size pages distinguish a byte limit from pixel dimensions and explain strict limits. The conversion pages cover choosing an original on a phone or computer, saving an actual JPEG, and avoiding repeated lossy compression. The images-to-PDF tool combines photos into a document. The PDF-to-image converter saves selected pages as individual images or a ZIP. Keep the existing routes focused on their original tasks. Reserve exact pixel dimensions for the resize tool. Avoid claims of lossless JPEG.
 
 The six localized resize pages cover pixel dimensions and percentage scaling. Link from photo tools to the local resizer and from the resizer to the matching Q&A section. Keep the 600 × 600 px and 200 KB example on the tool page. A dimension is not a guarantee that the output will fit a byte limit.
 
@@ -143,6 +143,10 @@ Preview a batch with `node scripts/indexnow.mjs --date=2026-12-15`, replacing th
 ## Help navigation
 
 Each locale has a static FAQ page (for example, /faq/ and /uk/faq/). Before selection, each tool shows short instructions, three to five related tools and one practical answer with a link to the localized FAQ. During editing those sections disappear and a contextual link points to the photo task or PDF section of the localized FAQ. The 200 KB and 500 KB pages and the Ukrainian 1 MB page also show one measured example from the FAQ data below the tool. Keep the full question list in the FAQ. Topic fragments share the page canonical. Language navigation stays within the FAQ group and the sitemap includes the six FAQ URLs.
+
+On each home page, separate file size and dimension links from format conversion. Keep direct HTML links to the local HEIC, PNG and WebP to JPG converters and to the PDF to JPG or PNG tool. Use the destination headings as link text. Hide both groups during editing to protect the current batch.
+
+Check the six PDF converter URLs separately in Search Console after deployment. Record the first crawl of each updated home page and whether Google chose the expected canonical for each converter. Compare impressions for PDF to PNG and PDF to JPG queries in the same market and device category over equal periods. Keep existing search titles and descriptions stable during this change.
 
 The localized home titles and H1s target the 2 MB limit. Keep the strict 1.9 MB shortcut in the home description. Keep related links within the same workflow. The sidebar and FAQ connect photo and PDF tools. The PDF title names both image formats. The FAQ explains which format to choose for photos or small print. The FAQ links directly to the importer and explains how to crop an imported page. The exported file is an image. The original PDF stays unchanged.
 

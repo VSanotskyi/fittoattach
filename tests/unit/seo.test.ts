@@ -55,7 +55,7 @@ describe("static SEO settings", () => {
     },
   );
 
-  it("dates the three new tools and FAQ in every locale and only the revised English compression pages", () => {
+  it("dates home, new tools and FAQ in all locales and the revised compression pages only in English", () => {
     const origin = "https://fittoattach.com";
     vi.stubEnv("SITE_URL", origin);
     vi.stubEnv("SITE_INDEXABLE", "true");
@@ -63,7 +63,13 @@ describe("static SEO settings", () => {
       sitemap().map(({ url, lastModified }) => [url, lastModified]),
     );
     for (const locale of supportedLocales) {
-      for (const task of ["organize-pdf", "id-photo", "ocr", "faq"] as const)
+      for (const task of [
+        undefined,
+        "organize-pdf",
+        "id-photo",
+        "ocr",
+        "faq",
+      ] as const)
         expect(dates.get(origin + localePath(locale, task))).toBe("2026-12-17");
       for (const task of ["kb200", "compress"] as const)
         expect(dates.get(origin + localePath(locale, task))).toBe(

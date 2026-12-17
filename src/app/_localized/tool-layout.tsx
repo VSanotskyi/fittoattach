@@ -264,6 +264,28 @@ function ToolGuide({ locale, task }: PageProps) {
     pdf: navigationCopy[locale].pdfHeading,
   };
   const copy = toolCopy[locale];
+  function toolLinks(items: readonly (Task | undefined)[]) {
+    return (
+      <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+        {items.map((other) => (
+          <li key={other ?? "home"}>
+            <Button
+              asChild
+              variant="link"
+              size="touch"
+              className="justify-start"
+            >
+              <a href={localePath(locale, other)}>
+                <ArrowRight data-icon="inline-start" />
+                {other ? labels[other] : dictionaries[locale].heading}
+              </a>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <>
       <section data-guide="" className="mt-12 border-t pt-8">
@@ -289,25 +311,22 @@ function ToolGuide({ locale, task }: PageProps) {
         )}
       </section>
       <section data-related="" className="mt-10 border-t pt-6">
-        <h2 className="text-xl font-semibold tracking-tight">{copy.related}</h2>
-        <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2">
-          {relatedTasks(task).map((other) => (
-            <li key={other ?? "home"}>
-              <Button
-                asChild
-                variant="link"
-                size="touch"
-                className="justify-start"
-              >
-                <a href={localePath(locale, other)}>
-                  <ArrowRight data-icon="inline-start" />
-                  {other ? labels[other] : dictionaries[locale].heading}
-                </a>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <h2 className="text-xl font-semibold tracking-tight">
+          {task ? copy.related : copy.home.sizes}
+        </h2>
+        {toolLinks(relatedTasks(task))}
       </section>
+      {!task && (
+        <section data-conversions="" className="mt-10 border-t pt-6">
+          <h2 className="text-xl font-semibold tracking-tight">
+            {copy.home.formats}
+          </h2>
+          <p className="mt-3 leading-relaxed text-foreground/80">
+            {copy.home.hint}
+          </p>
+          {toolLinks(["heic", "png", "webp", "pdf"])}
+        </section>
+      )}
       <section data-question="" className="mt-10 border-t pt-6">
         <h2 className="text-xl font-semibold tracking-tight">
           {navigationCopy[locale].title}

@@ -8,16 +8,49 @@ type Reply = {
   data: { text?: string };
 };
 
-// Tesseract.js 7 hands out a worker only after initialization. Own the
-// worker from the first request so even a stalled model download can stop.
+export function recognitionPack(language: OcrLanguage) {
+  if (language !== "uk") return languages[language];
+  return {
+    code: languages.uk.code + "+" + languages.en.code,
+    bytes: languages.uk.bytes + languages.en.bytes,
+  };
+}
+
+type Reader = (image: Blob) => Promise<string>;
+
+// Start once, on the first image. Text-only PDFs never need the OCR runtime.
 export async function withRecognizer<T>(
   language: OcrLanguage,
   signal: AbortSignal,
-  run: (read: (image: Blob) => Promise<string>) => Promise<T>,
+  run: (read: Reader) => Promise<T>,
 ) {
   signal.throwIfAborted();
-  const path = new URL("/ocr/", location.origin).href;
-  const worker = new Worker(path + "worker.min.js");
+  let worker: Worker | undefined;
+  let ready: Promise<Reader> | undefined;
+  try {
+    return await run(async (image) => {
+      signal.throwIfAborted();
+      if (!ready) {
+        const path = new URL("/ocr/", location.origin).href;
+        worker = new Worker(path + "worker.min.js");
+        ready = initialize(worker, path, language, signal);
+      }
+      const read = await ready;
+      return read(image);
+    });
+  } finally {
+    worker?.terminate();
+  }
+}
+
+// Own the worker before Tesseract.js finishes loading so cancellation can
+// interrupt a stalled language download.
+async function initialize(
+  worker: Worker,
+  path: string,
+  language: OcrLanguage,
+  signal: AbortSignal,
+): Promise<Reader> {
   let jobId = 0;
   async function request(
     action: Action,
@@ -52,33 +85,30 @@ export async function withRecognizer<T>(
     }
   }
 
-  try {
-    const langs = languages[language].code;
-    await request("load", { options: { corePath: path, lstmOnly: true } });
-    await request("loadLanguage", {
-      langs,
-      options: {
-        langPath: path,
-        cacheMethod: "none",
-        gzip: true,
-        lstmOnly: true,
+  const langs = recognitionPack(language).code;
+  await request("load", { options: { corePath: path, lstmOnly: true } });
+  await request("loadLanguage", {
+    langs,
+    options: {
+      langPath: path,
+      cacheMethod: "none",
+      gzip: true,
+      lstmOnly: true,
+    },
+  });
+  await request("initialize", { langs, oem: 1, config: {} });
+  return async (image) => {
+    signal.throwIfAborted();
+    const bytes = await image.arrayBuffer();
+    const result = await request(
+      "recognize",
+      {
+        image: new Uint8Array(bytes),
+        options: {},
+        output: { text: true },
       },
-    });
-    await request("initialize", { langs, oem: 1, config: {} });
-    return await run(async (image) => {
-      const bytes = await image.arrayBuffer();
-      const result = await request(
-        "recognize",
-        {
-          image: new Uint8Array(bytes),
-          options: {},
-          output: { text: true },
-        },
-        [bytes],
-      );
-      return (result.text ?? "").trim();
-    });
-  } finally {
-    worker.terminate();
-  }
+      [bytes],
+    );
+    return (result.text ?? "").trim();
+  };
 }

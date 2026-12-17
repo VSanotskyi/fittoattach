@@ -47,6 +47,18 @@ for (const locale of supportedLocales) {
       ).toBeVisible();
     await expect(page.locator("main h1 + p")).toContainText("Fit to Attach");
     await expect(page.locator("main [data-related] a")).toHaveCount(5);
+    const formats = page.locator("main [data-conversions]");
+    await expect(formats.getByRole("heading", { level: 2 })).toBeVisible();
+    await expect(formats.getByRole("link")).toHaveCount(4);
+    for (const task of ["heic", "png", "webp", "pdf"] as const) {
+      const name =
+        task === "pdf"
+          ? navigationCopy[locale].pdfHeading
+          : toolCopy[locale][task].heading;
+      await expect(
+        formats.getByRole("link", { name, exact: true }),
+      ).toHaveAttribute("href", localePath(locale, task));
+    }
     expect(metadata.description).toContain(
       "2 " + dictionaries[locale].photo.megabytes,
     );

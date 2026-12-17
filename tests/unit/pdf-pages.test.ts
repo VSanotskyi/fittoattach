@@ -7,6 +7,14 @@ import { pageArchive } from "../../src/lib/page-archive";
 const loader = vi.hoisted(() => ({ destroy: vi.fn(), getDocument: vi.fn() }));
 vi.mock("pdfjs-dist/legacy/build/pdf.mjs", () => ({
   version: "test",
+  OPS: {
+    save: 1,
+    restore: 2,
+    transform: 3,
+    dependency: 4,
+    paintImageXObject: 5,
+  },
+  Util: { transform: (_: number[], next: number[]) => next },
   GlobalWorkerOptions: {},
   getDocument: loader.getDocument,
 }));
@@ -160,3 +168,34 @@ it("destroys a failed PDF loading task immediately and preserves the original er
   controller.abort();
   expect(destroy).toHaveBeenCalledOnce();
 });
+
+it.each([
+  { imageWidth: 1024, extra: undefined, expected: 1024 },
+  { imageWidth: 2048, expected: 2048 },
+  { imageWidth: 2049, expected: 2048 },
+  { imageWidth: 1024, extra: 5, expected: 2048 },
+  { imageWidth: 1024, extra: 6, expected: 2048 },
+])(
+  "bounds single-image OCR at native resolution and keeps composite pages at full scale: %o",
+  async ({ imageWidth, expected, extra }) => {
+    const { pdf, page, signal } = setup(600, 300);
+    const getOperatorList = vi.fn().mockResolvedValue({
+      fnArray: [1, 3, 4, 5, 2, ...(extra ? [extra] : [])],
+      argsArray: [
+        null,
+        [600, 0, 0, 300, 0, 0],
+        ["img"],
+        ["img", imageWidth, imageWidth / 2],
+        null,
+      ],
+    });
+    Object.assign(page, { getOperatorList });
+    await pageFile(pdf, 1, signal, 0, "ocr");
+    expect(page.render).toHaveBeenCalledWith(
+      expect.objectContaining({
+        viewport: { width: expected, height: expected / 2 },
+      }),
+    );
+    expect(page.cleanup).toHaveBeenCalledOnce();
+  },
+);
