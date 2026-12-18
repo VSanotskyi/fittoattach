@@ -1,7 +1,8 @@
 import languages from "./languages.json";
 
 export type OcrLanguage = keyof typeof languages;
-type Action = "load" | "loadLanguage" | "initialize" | "recognize";
+type Action =
+  "load" | "loadLanguage" | "initialize" | "recognize" | "setParameters";
 type Reply = {
   jobId: number;
   status: "progress" | "resolve" | "reject";
@@ -97,6 +98,8 @@ async function initialize(
     },
   });
   await request("initialize", { langs, oem: 1, config: {} });
+  // PSM 3 uses automatic page segmentation for mixed layouts.
+  await request("setParameters", { params: { tessedit_pageseg_mode: "3" } });
   return async (image) => {
     signal.throwIfAborted();
     const bytes = await image.arrayBuffer();

@@ -313,3 +313,39 @@ test("uses OCR only for scanned pages in a mixed document", async ({
   ]);
   expect(unexpected).toEqual([]);
 });
+
+const fixedOcrSamples = [
+  {
+    locale: "en" as const,
+    file: "site-dark.png",
+    patterns: [/to\s*2\s*MB\s*or\s*less/i, /choose a photo/i],
+  },
+  {
+    locale: "en" as const,
+    file: "columns-dark.png",
+    patterns: [
+      /ALPHA/i,
+      /BETA/i,
+      /Red apple/i,
+      /Blue pear/i,
+      /Green leaf/i,
+      /Gold star/i,
+    ],
+  },
+  { locale: "en" as const, file: "light-en.png", patterns: [/Summer 2026/i] },
+  { locale: "uk" as const, file: "light-uk.png", patterns: [/Україна 2026/i] },
+];
+for (const sample of fixedOcrSamples) {
+  test(`OCR keeps text in ${sample.file}`, async ({ page }) => {
+    await open(page, sample.locale);
+    const copy = ocrCopy[sample.locale];
+    await page
+      .locator("main input[type=file]")
+      .setInputFiles(`tests/fixtures/ocr/${sample.file}`);
+    await page.getByRole("button", { name: copy.start, exact: true }).click();
+    const result = page.getByRole("textbox", { name: copy.result });
+    for (const pattern of sample.patterns) {
+      await expect(result).toHaveValue(pattern, { timeout: 20000 });
+    }
+  });
+}
