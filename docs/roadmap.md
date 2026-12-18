@@ -36,6 +36,8 @@ Revisit voluntary contributions once organic traffic is steady and a provider su
 
 ## Later research
 
+Evaluate Ukrainian OCR language data that can emit Ґ/ґ. The bundled Ukrainian LSTM unicharset lacks both characters; do not replace Г/г mechanically. Before changing the model, compare candidates on a representative corpus including Ґ/ґ and Г/г, other languages, layouts and browser paths; measure accuracy, download size, memory and licensing, and add regression coverage.
+
 Revisit certificate-based PDF signing and verification if users need proof of identity or document integrity. Establish the target jurisdictions, trust requirements and key handling first. Keep the handwritten signature tool separate.
 
 ## Release criteria

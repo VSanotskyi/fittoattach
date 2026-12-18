@@ -147,12 +147,19 @@ test("rebuilds after drag, page edits, layout, limit, and invalid file removal",
     true,
     ["MediaBox [0 0 612.0000 792.0000]", "MediaBox [0 0 792.0000 612.0000]"],
   ]);
+  // Simulate a competing route announcement outside the tool.
+  await page.evaluate(() =>
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div role="alert">Route announcement</div>',
+    ),
+  );
   await input.setInputFiles({
     name: "bad.png",
     mimeType: "image/png",
     buffer: Buffer.from("bad"),
   });
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator("main").getByRole("alert")).toBeVisible();
   await expect(link).toHaveCount(0);
   await rows
     .last()
