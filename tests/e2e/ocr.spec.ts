@@ -134,8 +134,12 @@ for (const locale of supportedLocales) {
 
 test("reads scanned pages in order using the selected language and preserves edits after invalid input", async ({
   page,
-  context,
+  browserName,
 }) => {
+  if (browserName === "chromium")
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
   const { assets, unexpected } = await open(page, "uk", "en");
   const copy = ocrCopy.uk;
   const pdf = await PDFDocument.create();
@@ -162,13 +166,16 @@ test("reads scanned pages in order using the selected language and preserves edi
   await expect(result).toHaveValue("First page\n\nSecond page", {
     timeout: 20000,
   });
+  await result.fill("Sentinel");
+  await result.press("ControlOrMeta+A");
+  await result.press("ControlOrMeta+C");
   await result.fill("Reviewed");
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.getByRole("button", { name: copy.copy }).click();
+  await page.getByText(copy.copy).and(page.locator("button")).click();
   await expect(page.getByText(copy.copied)).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "Reviewed",
-  );
+  await result.fill("Sentinel");
+  await result.press("ControlOrMeta+A");
+  await result.press("ControlOrMeta+V");
+  await expect(result).toHaveValue("Reviewed");
   await input.setInputFiles({
     name: "bad.png",
     mimeType: "image/png",
