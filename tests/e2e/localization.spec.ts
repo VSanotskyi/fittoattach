@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { dictionaries } from "../../src/app/_localized/dictionaries";
+import { localePath, supportedLocales } from "../../src/app/_localized/locales";
 
 test("switches languages from an accessible narrow header", async ({
   page,
@@ -41,6 +43,81 @@ test("switches languages from an accessible narrow header", async ({
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(switcher).toHaveText("Français");
 });
+
+test.describe("mobile language suggestion", () => {
+  test.use({ locale: "uk-UA", viewport: { width: 320, height: 740 } });
+
+  test("keeps the photo picker in place while the app loads", async ({
+    page,
+  }) => {
+    const bundles = Promise.withResolvers<void>();
+    await page.route("**/_next/static/**/*.js", async (route) => {
+      await bundles.promise;
+      await route.continue();
+    });
+    const picker = page.getByRole("button", { name: "Choose a photo" });
+    const suggestion = page.getByRole("link", {
+      name: dictionaries.uk.suggestion,
+    });
+    const top = () =>
+      picker.evaluate((button) => button.getBoundingClientRect().top);
+    let initialTop;
+    try {
+      await page.goto("/", { waitUntil: "commit" });
+      await expect(picker).toHaveCSS("min-height", "44px");
+      initialTop = await top();
+    } finally {
+      bundles.resolve();
+    }
+    await page.waitForLoadState("load");
+    await expect(suggestion).toBeVisible();
+    expect(await top()).toBe(initialTop);
+    await page.getByRole("button", { name: dictionaries.uk.dismiss }).click();
+    await expect(suggestion).toBeHidden();
+    await page.reload();
+    await expect(suggestion).toBeHidden();
+    expect(await top()).toBeLessThan(initialTop);
+  });
+
+  test("offers one matching language even when storage is blocked", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          throw new Error("Storage denied");
+        },
+      });
+    });
+    await page.goto("/");
+    const prompt = page.locator("main a[hreflang]:visible");
+    await expect(prompt).toHaveAttribute("href", "/uk/");
+    await prompt.click();
+    await expect(page).toHaveURL(/\/uk\/$/);
+  });
+});
+
+for (const locale of supportedLocales) {
+  test.describe(`browser language ${locale}`, () => {
+    test.use({ locale });
+
+    test("shows only the matching suggestion before hydration", async ({
+      page,
+    }) => {
+      await page.route("**/_next/static/**/*.js", (route) => route.abort());
+      await page.goto("/");
+      const prompt = page.locator("main a[hreflang]:visible");
+      if (locale === "en") {
+        await expect(prompt).toHaveCount(0);
+      } else {
+        await expect(prompt).toHaveAttribute("href", localePath(locale));
+        await expect(prompt).toHaveAccessibleName(
+          dictionaries[locale].suggestion,
+        );
+      }
+    });
+  });
+}
 
 test.describe("browser locale", () => {
   test.use({ locale: "de-DE" });

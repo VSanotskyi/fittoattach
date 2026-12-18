@@ -15,7 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { defaultResize, type Resize } from "@/lib/image-processing/resize";
 import type { Locale } from "./locales";
 import { cropLabels } from "./crop-labels";
-import { resizeCopy } from "./resize-copy";
+import type { resizeCopy } from "./resize-copy";
 
 type Settings = {
   mode: "percent" | "width" | "height" | "exact";
@@ -56,14 +56,15 @@ function request(s: Settings): Resize | null {
 
 export function ResizeControls({
   locale,
+  copy: t,
   onChange,
 }: {
   locale: Locale;
+  copy: (typeof resizeCopy)[Locale];
   onChange: (value: Resize | null) => void;
 }) {
   const id = useId();
-  const t = resizeCopy[locale],
-    c = cropLabels[locale];
+  const c = cropLabels[locale];
   const [steps, setSteps] = useState([initial]);
   const [index, setIndex] = useState(0);
   const [typing, setTyping] = useState(false);

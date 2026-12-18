@@ -550,6 +550,9 @@ for (const locale of supportedLocales) {
         await expect(page.locator("main h1")).toHaveText(
           resizeCopy[locale].title,
         );
+        await expect(
+          page.getByRole("combobox", { name: resizeCopy[locale].mode }),
+        ).toBeVisible();
         await expect(page.locator("main ol li")).toHaveCount(3);
         await expect(page.locator("main ol")).toContainText("600");
         await expect(

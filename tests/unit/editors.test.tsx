@@ -11,6 +11,7 @@ import {
 } from "./editor-helpers";
 import { expect, it, vi, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { resizeCopy } from "@/app/_localized/resize-copy";
 import { PhotoTool } from "@/app/_localized/photo-tool";
 import { BlurTool } from "@/app/_localized/blur-tool";
 import { WatermarkTool } from "@/app/_localized/watermark-tool";
@@ -73,7 +74,7 @@ it("invalidates a resize above 400% and recovers at the boundary", async () => {
   mount(
     <PhotoTool
       {...props}
-      resizing
+      resizing={resizeCopy.en}
       pdf={false}
       title="Edit photo"
       description="Choose a photo"
