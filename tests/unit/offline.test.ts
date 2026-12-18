@@ -22,7 +22,7 @@ const catalog = {
 };
 
 describe("offline allowlist", () => {
-  it("limits requests to exact, uncredentialed same-origin GET paths", () => {
+  it("limits requests to catalogued, uncredentialed same-origin GET paths", () => {
     const path = (url: string, init?: RequestInit) =>
       allowedPath(new Request(url, init), origin, catalog.assets);
     expect(path(origin + "/app.js")).toBe("/app.js");
@@ -41,6 +41,24 @@ describe("offline allowlist", () => {
     expect(
       path(origin, { headers: { authorization: "synthetic" } }),
     ).toBeUndefined();
+    const navigation = new Request(origin + "/uk/?utm_source=bookmark");
+    Object.defineProperty(navigation, "mode", { value: "navigate" });
+    expect(allowedPath(navigation, origin, catalog.assets)).toBe("/uk/");
+    const slashless = new Request(origin + "/uk?utm_source=bookmark");
+    Object.defineProperty(slashless, "mode", { value: "navigate" });
+    expect(allowedPath(slashless, origin, catalog.assets)).toBe("/uk/");
+    const asset = new Request(origin + "/app.js?name=test");
+    Object.defineProperty(asset, "mode", { value: "navigate" });
+    expect(allowedPath(asset, origin, catalog.assets)).toBeUndefined();
+    const unknown = new Request(origin + "/other/?name=test");
+    Object.defineProperty(unknown, "mode", { value: "navigate" });
+    expect(allowedPath(unknown, origin, catalog.assets)).toBeUndefined();
+    const restricted = new Request(origin + "/uk/?name=test", {
+      headers: { authorization: "synthetic" },
+    });
+    Object.defineProperty(restricted, "mode", { value: "navigate" });
+    expect(allowedPath(restricted, origin, catalog.assets)).toBeUndefined();
+    expect(path(origin + "/uk/?name=test")).toBeUndefined();
   });
 
   it("counts only missing bytes for this locale and selected OCR dependencies", () => {
