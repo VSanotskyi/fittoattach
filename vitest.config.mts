@@ -20,6 +20,10 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        // Match the App Router's next/dynamic resolution during static rendering.
+        resolve: {
+          alias: { "next/dynamic": "next/dist/shared/lib/app-dynamic" },
+        },
         test: { name: "node", include: ["tests/unit/**/*.test.ts"] },
       },
       {

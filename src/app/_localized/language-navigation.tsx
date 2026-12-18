@@ -3,10 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { WorkspaceLink } from "./workspace-link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import {
-  defaultLocale,
-  isLocale,
   localePath,
   locales,
   supportedLocales,
@@ -28,54 +26,59 @@ function saveLanguageChoice() {
   }
 }
 
-function getSuggestedLocale() {
+// Select the matching row as the static HTML is parsed, before the picker paints.
+// Only the home page supplies suggestions. The URL still determines the page language.
+const showSuggestion = `(() => {
   try {
-    if (localStorage.getItem(preferenceKey)) return null;
-  } catch {
-    // The browser language is still available without storage.
-  }
-
+    if (localStorage.getItem("${preferenceKey}")) return;
+  } catch {}
   const language = navigator.language.toLowerCase().split("-")[0];
-  return isLocale(language) && language !== defaultLocale ? language : null;
-}
-
-const subscribe = () => () => {};
-const getServerSuggestion = () => null;
+  if (${JSON.stringify(supportedLocales)}.includes(language)) {
+    document.documentElement.style.setProperty("--suggest-" + language, "flex");
+  }
+})();`;
 
 export function LanguageSuggestion({ labels }: { labels: SuggestionLabels }) {
-  const [dismissed, setDismissed] = useState(false);
-  function dismiss() {
-    saveLanguageChoice();
-    setDismissed(true);
-  }
-
-  const locale = useSyncExternalStore(
-    subscribe,
-    getSuggestedLocale,
-    getServerSuggestion,
-  );
-  const text = locale ? labels[locale] : undefined;
-
-  if (dismissed || !locale || !text) return null;
-
   return (
-    <div
-      lang={locale}
-      className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
-    >
-      <Button asChild variant="link" size="touch">
-        <WorkspaceLink
-          href={localePath(locale)}
-          hrefLang={locale}
-          onClick={dismiss}
-        >
-          {text.suggestion}
-        </WorkspaceLink>
-      </Button>
-      <Button variant="ghost" size="touch" type="button" onClick={dismiss}>
-        {text.dismiss}
-      </Button>
-    </div>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: showSuggestion }} />
+      {supportedLocales.map((locale) => {
+        const text = labels[locale];
+        if (!text) return null;
+
+        function dismiss() {
+          saveLanguageChoice();
+          document.documentElement.style.removeProperty(`--suggest-${locale}`);
+        }
+
+        return (
+          <div
+            key={locale}
+            lang={locale}
+            style={{ display: `var(--suggest-${locale}, none)` }}
+            className="mt-5 flex-wrap items-center gap-x-4 gap-y-2 text-sm"
+          >
+            <Button asChild variant="link" size="touch">
+              <WorkspaceLink
+                href={localePath(locale)}
+                hrefLang={locale}
+                onClick={dismiss}
+              >
+                {text.suggestion}
+              </WorkspaceLink>
+            </Button>
+            <Button
+              variant="ghost"
+              size="touch"
+              type="button"
+              onClick={dismiss}
+            >
+              {text.dismiss}
+            </Button>
+          </div>
+        );
+      })}
+    </>
   );
 }
 

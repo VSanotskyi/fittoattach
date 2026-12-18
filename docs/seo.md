@@ -9,6 +9,26 @@ Organic search is the first product priority. Use this order when deciding what 
 
 **Performance comes next and remains a release requirement.** Keep file processing local, limit JavaScript, and validate mobile responsiveness and layout stability. Monitor LCP, INP, and CLS when real-user data becomes available.
 
+## Mobile performance
+
+On the English home page, the browser can offer a different language before the first paint. Keep the file picker in the same position through hydration, including when the two language controls wrap onto separate lines. Visitors who dismissed the suggestion should see no empty space. The URL determines the page language.
+
+- After `pnpm build`, run `pnpm exec playwright test tests/e2e/localization.spec.ts tests/e2e/export-links.spec.ts tests/e2e/static-seo.spec.ts`. These tests delay or block JavaScript to check the initial layout, localized controls and crawlable links. Repeat the SEO checks with the [indexable build](../README.md#tests-and-ci).
+- For a cold load, compare three runs with an empty browser cache, the same network and CPU settings, and the same compression. Check `/` with `uk-UA` at 320 px and `de-DE` at 390 px. Compare with `en-US` and the localized home page. Include the 200 KB, PDF, resize and OCR tools. Count all JavaScript requested before input, including preloads.
+- Record layout shifts, largest contentful paint and the response to opening the language menu. A single interaction is a lab diagnostic. Assess field INP in Search Console once enough visits are available. The [Core Web Vitals targets](https://web.dev/articles/vitals) at the 75th percentile are LCP at most 2.5 s, INP at most 200 ms and CLS at most 0.1. Check mobile and desktop separately.
+
+### Home page lab results
+
+On 2026-12-18 we compared the default static export of `fa5b6bf` with the changes for milestone 17. We used Chromium 156.0.8078.79 with a 4x CPU slowdown, 120 ms latency, a 1.6 Mbps download limit and three cold loads per case. Each run produced the same picker displacement and initial CLS.
+
+| Browser locale | Viewport (CSS px) | Picker shift before | Picker shift after | CLS before | CLS after |
+| -------------- | ----------------- | ------------------- | ------------------ | ---------- | --------- |
+| uk-UA          | 320 x 844         | 116 px              | 0 px               | 0.064      | 0         |
+| de-DE          | 390 x 844         | 64 px               | 0 px               | 0.042      | 0         |
+| en-US          | 390 x 844         | 0 px                | 0 px               | 0          | 0         |
+
+Splitting the PDF import and resize controls reduced initial JavaScript on `/` from 229,211 to 225,825 bytes with gzip. The browser requested one additional script. Rendering the language options in advance increased the compressed HTML from 16,252 to 16,861 bytes. These are local measurements. Check field performance separately after release.
+
 ## Search intent and keyword map
 
 Public search results checked on 2026-12-11 show that tools already target a 2 MB limit in all six languages. These are search formulations and examples of competing pages, not verified monthly search volumes, Google rank positions, or a ranking of countries. The precise upload limit is a closer match to this product than broad image-compression terms.

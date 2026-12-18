@@ -1,9 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { resizeCopy } from "./resize-copy";
 import { FilePickerButton } from "./file-picker-button";
 import { ToolHeading, ToolMain } from "./tool-main";
-import { ResizeControls } from "./resize-controls";
-import { resizeCopy } from "./resize-copy";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -33,10 +33,18 @@ import { formatSize } from "./format-size";
 import { PhotoPreview } from "./photo-preview";
 
 import { PdfPreview } from "./pdf-preview";
-import { PdfImport } from "./pdf-import";
 import { SavePages } from "./save-pages";
 import { CropControls } from "./crop-editor";
 import { usePhotoBatch } from "./use-photo-batch";
+
+// Keep each route's initial controls in its static HTML without shipping both
+// editors on every compression and conversion page.
+const PdfImport = dynamic(() =>
+  import("./pdf-import").then((m) => m.PdfImport),
+);
+const ResizeControls = dynamic(() =>
+  import("./resize-controls").then((m) => m.ResizeControls),
+);
 
 const maxPhotos = 20;
 const strictLimitBytes = 1_900_000;
@@ -93,7 +101,7 @@ function BatchFilename({ name }: { name: string }) {
 }
 
 type ToolProps = {
-  resizing?: boolean;
+  resizing?: (typeof resizeCopy)[Locale];
   initialLimit?: number;
   text: Dictionary["photo"];
   locale: Locale;
@@ -117,7 +125,7 @@ export function PhotoTool({
   help: ReactNode;
   pdf: boolean;
 }) {
-  const batch = usePhotoBatch(false, props.resizing);
+  const batch = usePhotoBatch(false, !!props.resizing);
   const [pending, setPending] = useState(false);
   const hasFiles = pending || batch.entries.length > 0;
   const { locale } = props;
@@ -130,7 +138,7 @@ export function PhotoTool({
       <HasLocalFiles value={hasFiles}>{header}</HasLocalFiles>
       <ToolMain>
         <ToolHeading
-          title={props.resizing && hasFiles ? resizeCopy[locale].menu : title}
+          title={props.resizing && hasFiles ? props.resizing.menu : title}
           description={description}
           active={hasFiles}
         >
@@ -167,7 +175,7 @@ function PhotoCard({
   const [revision, setRevision] = useState(0);
   const { entries } = batch;
   const errors = resizing
-    ? { ...text.errors, limitUnreachable: resizeCopy[locale].conflict }
+    ? { ...text.errors, limitUnreachable: resizing.conflict }
     : text.errors;
   function cropControls(entry: (typeof entries)[number]) {
     if (!entry.editor || limitBytes === undefined) return null;
@@ -330,6 +338,7 @@ function PhotoCard({
           {resizing && (
             <ResizeControls
               locale={locale}
+              copy={resizing}
               onChange={(request) =>
                 batch.changeResize(request, output, limitBytes)
               }

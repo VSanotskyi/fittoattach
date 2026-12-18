@@ -41,14 +41,14 @@ export function PageContent({
     <ToolLayout locale={locale} task={task}>
       {(common) => {
         if (task === "resize-image") {
-          const { title, description } = resizeCopy[locale];
+          const resize = resizeCopy[locale];
           return (
             <PhotoTool
               {...common}
-              resizing
+              resizing={resize}
               pdf={false}
-              title={title}
-              description={description}
+              title={resize.title}
+              description={resize.description}
             />
           );
         }
