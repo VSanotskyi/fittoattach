@@ -85,6 +85,7 @@ Wrangler serves `out/` as static assets, enforces trailing slashes on HTML route
 
 - [Product features and limits](docs/product.md)
 - [Product roadmap](docs/roadmap.md)
+- [Deferred release stability plan](docs/release-stability-plan.md)
 - [Repository security and branch rules](docs/repository-security.md)
 - [Architecture and release checks](docs/architecture.md)
 - [SEO strategy and keyword map](docs/seo.md)
