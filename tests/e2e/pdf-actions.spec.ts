@@ -118,6 +118,25 @@ for (const locale of supportedLocales) {
       await button(sign.undo).click();
       await expect(placement).toHaveCount(0);
       await button(sign.place).click();
+      const previewInk = await placement.locator("path").evaluate((path) => {
+        if (!(path instanceof SVGGraphicsElement)) throw Error("Missing ink");
+        const matrix = path.getScreenCTM();
+        const page = path.ownerSVGElement?.parentElement?.parentElement;
+        if (!matrix || !page) throw Error("Missing page geometry");
+        const frame = page.getBoundingClientRect();
+        const bounds = path.getBBox();
+        const a = new DOMPoint(bounds.x, bounds.y).matrixTransform(matrix);
+        const b = new DOMPoint(
+          bounds.x + bounds.width,
+          bounds.y + bounds.height,
+        ).matrixTransform(matrix);
+        return {
+          minX: (Math.min(a.x, b.x) - frame.left) / frame.width,
+          maxX: (Math.max(a.x, b.x) - frame.left) / frame.width,
+          minY: (Math.min(a.y, b.y) - frame.top) / frame.height,
+          maxY: (Math.max(a.y, b.y) - frame.top) / frame.height,
+        };
+      });
       await button(copy.prepare).click();
       await expect(downloads).toHaveCount(1);
       await layout(page);
@@ -141,19 +160,25 @@ for (const locale of supportedLocales) {
         const ctx = canvas.getContext("2d")!;
         ctx.drawImage(img, 0, 0);
         const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-        const ys = [];
+        const xs = [],
+          ys = [];
         for (let i = 0; i < data.length; i += 4)
-          if (data[i + 2] - data[i] > 40)
+          if (data[i + 2] - data[i] > 40) {
+            xs.push(((i / 4) % canvas.width) / canvas.width);
             ys.push(Math.floor(i / 4 / canvas.width) / canvas.height);
+          }
         return {
           pixels: ys.length,
-          min: Math.min(...ys),
-          max: Math.max(...ys),
+          minX: Math.min(...xs),
+          maxX: Math.max(...xs),
+          minY: Math.min(...ys),
+          maxY: Math.max(...ys),
         };
       });
       expect(ink.pixels).toBeGreaterThan(100);
-      expect(ink.min).toBeGreaterThan(0.62);
-      expect(ink.max).toBeLessThan(0.81);
+      for (const key of ["minX", "maxX", "minY", "maxY"] as const) {
+        expect(Math.abs(ink[key] - previewInk[key])).toBeLessThan(0.025);
+      }
       await page.keyboard.press("Escape");
       await placement.scrollIntoViewIfNeeded();
       const box = (await placement.boundingBox())!;
