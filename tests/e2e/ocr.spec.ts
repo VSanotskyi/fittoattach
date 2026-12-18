@@ -349,3 +349,74 @@ for (const sample of fixedOcrSamples) {
     }
   });
 }
+
+// Evaluation reports errors against transcripts; it does not assert known OCR mistakes as correct.
+const evaluationSamples = [
+  {
+    locale: "fr" as const,
+    file: "fr-light.png",
+    reference:
+      "VOYAGE À PARIS\nÉté, café et crème brûlée\nDépart : 18 décembre 2026\nÀ bientôt sur la Côte d’Azur",
+  },
+  {
+    locale: "de" as const,
+    file: "de-columns-light.png",
+    reference: "LINKS RECHTS\nGröße München\nStraße Frühstück\nÜber 42 Öffnung",
+    columns:
+      "LINKS\nGröße\nStraße\nÜber 42\nRECHTS\nMünchen\nFrühstück\nÖffnung",
+  },
+  {
+    locale: "uk" as const,
+    file: "uk-light.png",
+    reference:
+      "ПОВІДОМЛЕННЯ\nКиїв, 18 грудня 2026\nЇжак і ґанок\nЄдність — важлива",
+  },
+];
+function normalized(text: string) {
+  return text.normalize("NFC").replace(/\s+/gu, " ").trim();
+}
+function characterErrorRate(reference: string, actual: string) {
+  const a = Array.from(normalized(reference));
+  const b = Array.from(normalized(actual));
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(
+        row[j] + 1,
+        next[j - 1] + 1,
+        row[j - 1] + Number(a[i - 1] !== b[j - 1]),
+      );
+    }
+    row = next;
+  }
+  return row[b.length] / a.length;
+}
+for (const sample of evaluationSamples) {
+  test(`OCR evaluation ${sample.file}`, async ({ page }, testInfo) => {
+    test.setTimeout(60000);
+    await open(page, sample.locale);
+    const copy = ocrCopy[sample.locale];
+    await page
+      .locator("main input[type=file]")
+      .setInputFiles(`tests/fixtures/ocr/${sample.file}`);
+    await page.getByRole("button", { name: copy.start, exact: true }).click();
+    const result = page.getByRole("textbox", { name: copy.result });
+    await expect(result).not.toHaveValue("", { timeout: 30000 });
+    const actual = await result.inputValue();
+    const report = {
+      file: sample.file,
+      reference: sample.reference,
+      actual,
+      rowCER: characterErrorRate(sample.reference, actual),
+      columnCER: sample.columns
+        ? characterErrorRate(sample.columns, actual)
+        : undefined,
+    };
+    console.log(JSON.stringify(report));
+    await testInfo.attach("ocr-evaluation.json", {
+      body: JSON.stringify(report, null, 2),
+      contentType: "application/json",
+    });
+  });
+}
