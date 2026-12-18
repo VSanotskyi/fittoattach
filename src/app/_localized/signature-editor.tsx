@@ -3,6 +3,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, PenLine, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  inkBounds,
   inkPath,
   padHeight,
   padWidth,
@@ -41,6 +42,7 @@ function ink(path: string) {
       stroke="#142959"
       strokeWidth={2}
       strokeLinecap="round"
+      strokeLinejoin="round"
     />
   );
 }
@@ -69,7 +71,8 @@ export function SignatureEditor({
   const drag = useRef<Point | null>(null);
   const t = pdfLabels[locale],
     path = inkPath(strokes);
-  const box = signatureBox(position, view.aspect);
+  const bounds = inkBounds(strokes);
+  const box = bounds && signatureBox(position, view.aspect, bounds);
   function append(p: Point) {
     const last = strokes.at(-1);
     if (!last || (last.at(-1)?.x === p.x && last.at(-1)?.y === p.y)) return;
@@ -192,7 +195,7 @@ export function SignatureEditor({
           backgroundSize: "100% 100%",
         }}
       >
-        {placed && (
+        {placed && bounds && box && (
           <div
             role="application"
             tabIndex={busy ? -1 : 0}
@@ -231,9 +234,9 @@ export function SignatureEditor({
           >
             <svg
               className="pointer-events-none block w-full h-full"
-              viewBox={`0 0 ${padWidth} ${padHeight}`}
+              viewBox={`0 0 ${bounds.width} ${bounds.height}`}
             >
-              {ink(path)}
+              {ink(inkPath(strokes, bounds))}
             </svg>
           </div>
         )}

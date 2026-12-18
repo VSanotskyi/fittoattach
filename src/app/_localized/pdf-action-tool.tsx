@@ -13,7 +13,6 @@ import {
   thumbnail,
 } from "@/lib/pdf-pages";
 import { pageGroups } from "@/lib/pdf-ranges";
-import { inkPath } from "@/lib/signature";
 import { FilePickerButton } from "./file-picker-button";
 import { ToolHeading, ToolMain } from "./tool-main";
 import { HasLocalFiles } from "./workspace-link";
@@ -78,7 +77,7 @@ async function prepare(
       source.file,
       source.view.number,
       source.view,
-      inkPath(signature.strokes),
+      signature.strokes,
       signature.position,
       signal,
     );
