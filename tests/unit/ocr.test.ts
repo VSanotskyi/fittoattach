@@ -132,6 +132,7 @@ it("uses a single local worker and transfers one page at a time in document orde
     "load",
     "loadLanguage",
     "initialize",
+    "setParameters",
     "recognize",
     "recognize",
   ]);
@@ -140,7 +141,8 @@ it("uses a single local worker and transfers one page at a time in document orde
     options: { langPath: origin + "/ocr/", cacheMethod: "none" },
   });
   expect(send.mock.calls[2][0].payload.langs).toBe("ukr+eng");
-  for (const [job, transfer] of send.mock.calls.slice(3))
+  expect(send.mock.calls[3][0].payload.params.tessedit_pageseg_mode).toBe("3");
+  for (const [job, transfer] of send.mock.calls.slice(4))
     expect(transfer[0]).toBe(job.payload.image.buffer);
   expect(terminate).toHaveBeenCalledOnce();
   expect(destroy).toHaveBeenCalledOnce();
@@ -175,6 +177,7 @@ it("closes the bitmap and releases a bounded canvas even if encoding fails", asy
     "load",
     "loadLanguage",
     "initialize",
+    "setParameters",
     "recognize",
   ]);
   expect(canvas).toMatchObject({ width: 0, height: 0 });
