@@ -195,7 +195,13 @@ test("saves selected tools, reopens offline and keeps user files out of the cach
   await page.keyboard.press("Escape");
   await expect(page.locator("a[download]")).toBeVisible();
 
-  await page.goto("/pdf/");
+  await page.goto("/pdf/?utm_source=bookmark");
+  expect(new URL(page.url()).search).toBe("?utm_source=bookmark");
+  await page.goto("/pdf?utm_source=bookmark");
+  expect(new URL(page.url()).pathname).toBe("/pdf/");
+  expect(new URL(page.url()).search).toBe("?utm_source=bookmark");
+  await page.goto("/pdf");
+  expect(new URL(page.url()).pathname).toBe("/pdf/");
   const pdf = await PDFDocument.create();
   pdf.addPage().drawText("Example");
   await page.locator('main input[accept*="application/pdf"]').setInputFiles({

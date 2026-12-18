@@ -27,17 +27,24 @@ export function allowedPath(
   assets: Catalog["assets"],
 ) {
   const url = new URL(request.url);
+  const path =
+    request.mode === "navigate" &&
+    !url.pathname.endsWith("/") &&
+    !Object.hasOwn(assets, url.pathname)
+      ? url.pathname + "/"
+      : url.pathname;
+  // Query-bearing navigations may fall back only to catalogued static pages.
   if (
     request.method !== "GET" ||
     url.origin !== origin ||
-    url.search ||
+    (url.search && (request.mode !== "navigate" || !path.endsWith("/"))) ||
     url.hash ||
     request.headers.has("range") ||
     request.headers.has("authorization") ||
-    !Object.hasOwn(assets, url.pathname)
+    !Object.hasOwn(assets, path)
   )
     return;
-  return url.pathname;
+  return path;
 }
 
 export function plan(catalog: Catalog, locale: string, cached: Set<string>) {
@@ -133,6 +140,12 @@ export function startOffline(catalog: Catalog) {
           return await fetch(request);
         } catch (error) {
           const fallback = await cached();
+          // Keep relative URLs anchored to the canonical page path.
+          if (fallback && path !== new URL(request.url).pathname) {
+            const url = new URL(request.url);
+            url.pathname = path;
+            return Response.redirect(url.href, 308);
+          }
           if (fallback) return fallback;
           throw error;
         }
