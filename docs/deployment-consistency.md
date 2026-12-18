@@ -26,3 +26,23 @@ The destination must not exist and must be outside the inputs. The tool copies t
 4. Plan rollback using a compatible artifact containing the same static union. Do not roll back to a bare old manifest after new HTML may have escaped. Define retention and pruning only after accounting for caches, open tabs, offline clients, storage limits and rollback windows.
 
 This covers only `_next/static` paths. Unversioned public assets, route data, HTML, service-worker caches, headers, redirects and runtime configuration can also differ across versions and require their own compatibility analysis. It is not a general guarantee against all version skew. The observed missing chunk demonstrates a skew mechanism, not whether the incident's old HTML came from propagation or caching.
+
+## Artifact capture rehearsal (not a deployment)
+
+`release-manifest.mjs` records relative paths, sizes and SHA-256 hashes of all regular files in a frozen export. It rejects symlinks and empty trees. Create the manifest outside the export, archive the same frozen tree, restore into an empty directory and verify before using it:
+
+```sh
+node scripts/release-manifest.mjs create EXPORT MANIFEST.json
+tar -C EXPORT -cf EXPORT.tar .
+mkdir RESTORED
+tar -C RESTORED -xf EXPORT.tar
+node scripts/release-manifest.mjs verify RESTORED MANIFEST.json
+```
+
+Keep the authenticated manifest digest and archive digest separately with the build ID, commit, tool versions, effective non-secret configuration and eventual Worker version/deployment IDs. Preserve the archive and manifest in authenticated, immutable storage with a tested restore and retention policy. Verification detects changed, added or removed files; it does not authenticate the manifest, prove that Cloudflare deployed those bytes, include runtime configuration, or prevent concurrent mutation. Build once, freeze the data, and deploy the verified restored tree without rebuilding. Record and verify the deployment mapping separately.
+
+A possible future delivery path is a serialized GitHub Actions release job: build once, archive and verify, then deploy the verified staged trees using a narrowly scoped Cloudflare credential. Persist stage1 and stage2 plus their manifests and provenance. GitHub Actions artifacts have finite retention, so they are not by themselves a permanent release store. Disable any parallel Cloudflare Git auto-deploy before enabling such a path, and test storage, restore, locking, preview, failure and rollback first. This repository does not yet implement or activate that path; no credential or build setting is changed by this helper.
+
+The existing Cloudflare Git build uses its own output; an independently rebuilt CI artifact is not evidence of its bytes. The current production export has not been recovered. Stop before stage1 unless a complete, provenance-verified deployed export is obtained. If recovery is impossible, a separately reviewed bootstrap release must explicitly accept the remaining single-stage skew risk and establish a retained baseline; crawling a few paths or matching one hash is not proof of completeness. For stage1-to-stage2, a fixed wait or a few regional probes are evidence only, not proof of global convergence. Do not automate promotion on that basis. A rollback after stage2 must retain its union of static assets; a bare old version can break already-open new pages.
+
+Authenticate the archive digest before extraction and use a trusted archive in an isolated empty directory. Treat any failed capture as partial; do not deploy it.
