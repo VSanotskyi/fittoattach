@@ -377,3 +377,21 @@ test.describe("full-screen PDF reading", () => {
     }
   });
 });
+test("shows selected output filenames for PDF pages", async ({ page }) => {
+  await page.goto("/pdf/");
+  await (await openPicker(page)).setInputFiles(sample(2));
+  await page.getByRole("button", { name: "Import (2)" }).click();
+  await expect(page.getByText("page-001.jpg", { exact: true })).toBeVisible();
+  await expect(page.getByText("page-002.jpg", { exact: true })).toBeVisible();
+  await expect(page.locator('a[download="page-001.jpg"]')).toBeVisible();
+  const format = page.getByRole("combobox", { name: "Output format" });
+  await format.click();
+  await page.getByRole("option", { name: "WebP" }).click();
+  await expect(page.getByText("page-001.webp", { exact: true })).toBeVisible();
+  await expect(page.getByText("page-002.webp", { exact: true })).toBeVisible();
+  await expect(page.locator('a[download="page-001.webp"]')).toBeVisible();
+  await format.click();
+  await page.getByRole("option", { name: "PNG" }).click();
+  await expect(page.getByText("page-001.png", { exact: true })).toBeVisible();
+  await expect(page.locator('a[download="page-001.png"]')).toBeVisible();
+});

@@ -624,7 +624,9 @@ function PhotoCard({
                       </div>
                     )}
                     <div className="min-w-0 text-sm wrap-anywhere">
-                      <BatchFilename name={entry.file.name} />
+                      <BatchFilename
+                        name={entry.pdfPage ? download : entry.file.name}
+                      />
                       <p
                         role="status"
                         tabIndex={-1}
